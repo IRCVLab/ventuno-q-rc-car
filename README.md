@@ -17,6 +17,12 @@ Arduino VENTUNO Q용 키보드 주행 테스트. Ubuntu에서 조종 페이지�
 
 테스트 듀티는 약 30%이며 출발 때 서서히 올린다. 탭이 포커스를 잃으면 조종을 해제한다. STM32는 유효 명령이 300ms 동안 없으면 구동을 멈추고 조향을 중립으로 돌린다. 조종 코드는 앱을 시작할 때마다 새로 발급된다.
 
+## 2026-12-08 차량 제원과 설계
+
+- 조향 범위, PWM, 축거, 윤거를 확인할 수 있습니다. [차량 제원](hardware/vehicle-spec.md)
+- ZIP 전체를 풀고 폴더 구조를 유지한 채 `RC_Chassis_Assembly.CATProduct`를 엽니다. 조립에 필요한 CATPart, 참조 부품, 치수 도면, STEP·STL, P1S·P2S 3MF를 함께 담았습니다. [CATIA 설계 패키지](hardware/rc-catia-20261208.zip)
+- MG90S 어댑터 아래턱 끝을 0.15 mm 줄였습니다. P2S 슬라이스에서 수정 경로를 확인했고, 실물 끼움은 미확인입니다. 단품 파일에 기존 베드 온도 경고 `1000C001`이 남아 있습니다. [P2S 어댑터 단품](hardware/mg90s-adapter-lip-p2s.gcode.3mf) · [단면 비교](hardware/mg90s-adapter-lip-section.png)
+
 ## 차량과 회로
 
 | 파일 | 용도 |

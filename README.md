@@ -2,11 +2,21 @@
 
 Arduino VENTUNO Q용 키보드 주행 테스트. Ubuntu에서 조종 페이지를 열고, STM32가 후륜 모터 두 개와 앞바퀴 조향 서보를 제어한다. 화면에서 양쪽 엔코더 누적 카운트를 확인할 수 있다.
 
-## 실행
+## VENTUNO Q 보드 터미널에서 실행
 
-1. [릴리스의 App Lab ZIP](https://github.com/Choihyunseok1/ventuno-q-rc-car/releases/latest)을 내려받아 Arduino App Lab의 **Import App**으로 가져온다. VENTUNO Q를 선택하고 **Run**을 누른다.
-2. PC와 보드를 같은 신뢰할 수 있는 네트워크에 연결한다. PC 브라우저에서 `http://<보드-IP>:8765`를 열고, App Lab의 **Python** 콘솔에 표시되는 조종 코드를 입력한다. 보드에서 직접 열 때는 `http://localhost:8765`를 사용한다.
-3. 차를 들어 바퀴를 띄운 상태에서 방향과 조향 간섭을 먼저 확인한다. 펌웨어의 `kLeftDriveSign` / `kRightDriveSign`은 모터 방향, `kLeftEncoderSign` / `kRightEncoderSign`은 엔코더 부호, `kSteerCenterUs` / `kSteerSign`은 조향 중립과 방향을 바꾼다.
+```sh
+git clone --depth 1 --filter=blob:none --sparse https://github.com/IRCVLab/ventuno-q-rc-car.git
+cd ventuno-q-rc-car
+git sparse-checkout set python sketch tools hardware/steering
+arduino-app-cli app start "$PWD"
+```
+
+`sketch/sketch.ino`는 STM32 핀·모터·엔코더·서보 제어, `python/main.py`는 Bridge 및 HTTP 서버, `python/keyboard.html`은 조종 화면이다. 코드 수정 뒤 `arduino-app-cli app restart "$PWD"`를 실행한다. 새 커밋을 받을 때는 `git pull --ff-only`를 사용한다. [Arduino App CLI](https://docs.arduino.cc/software/app-lab/cli/cli)
+
+PC와 보드를 같은 신뢰할 수 있는 네트워크에 연결한다. PC 브라우저에서 `http://<보드-IP>:8765`를 열고, Python 로그에 표시되는 조종 코드를 입력한다. 보드 브라우저에서는 `http://localhost:8765`를 열면 된다. 로그는 `arduino-app-cli app logs "$PWD" --follow`로 본다. App Lab GUI에서는 [키보드 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/tag/v0.1.0)을 받아 Import App으로 열 수 있다.
+
+바퀴를 띄운 상태에서 방향과 조향 간섭을 확인한다. `kLeftDriveSign` / `kRightDriveSign`은 모터 방향, `kLeftEncoderSign` / `kRightEncoderSign`은 엔코더 부호다. **조향 코드용 CAD 혼 범위는 ±32°**다. 좌회전 끝에서 왼쪽 앞바퀴 31.60°·오른쪽 23.60°, 우회전 끝에서 왼쪽 23.50°·오른쪽 31.40°다. [조향각·PWM 보정](hardware/steering/README.md)
+
 
 | 입력 | 동작 |
 | --- | --- |
@@ -25,12 +35,10 @@ Arduino VENTUNO Q용 키보드 주행 테스트. Ubuntu에서 조종 페이지�
 
 ## 차량과 회로
 
-| 파일 | 용도 |
-| --- | --- |
-| [실측 반영 메인바디 STEP](hardware/chassis.step) · [STL](hardware/chassis.stl) | 차체 수정 및 출력 |
-| [나머지 출력 부품 3MF](hardware/print-parts-except-chassis.3mf) | 커버, 모터 클램프, 너클, 조향 링크 등 |
-| [전체 조립 참고 STEP](hardware/vehicle-assembly-reference.step) | 전후륜, 차체, 배터리 등 배치 참고. 11월 25일 실측 반영 메인바디는 위 개별 파일 사용 |
-| [듀얼 배터리 배선도 SVG](hardware/dual-battery-wiring.svg) · [PNG](hardware/dual-battery-wiring.png) | 커넥터와 전원, STM32 핀 배치 |
+[12월 8일 CAD·출력 파일·BOM](hardware/README.md) · [듀얼 배터리 배선도 SVG](hardware/dual-battery-wiring.svg) · [PNG](hardware/dual-battery-wiring.png)
+
+보드의 sparse checkout에 CAD와 출력 자료도 내려받으려면 `git sparse-checkout add hardware`를 실행한다. [CSI 카메라 테스트 코드](https://github.com/IRCVLab/ventuno-q-rc-car/pull/3)는 별도 PR에 있다.
+
 
 | VENTUNO Q | 연결 |
 | --- | --- |

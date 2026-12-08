@@ -3,3 +3,9 @@
 *.3mf binary
 *.png binary
 *.svg binary
+*.stp binary
+*.CATPart binary
+*.CATProduct binary
+*.CATDrawing binary
+*.pdf binary
+hardware/print/*.csv text eol=lf

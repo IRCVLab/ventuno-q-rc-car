@@ -1,0 +1,98 @@
+분류,부품명,규격,한 대 수량,조립 STEP ID
+3D 출력,Knuckle MR63ZZ Capture L,,1,Knuckle_MR63ZZ_Capture_L
+3D 출력,Knuckle MR63ZZ Capture R,,1,Knuckle_MR63ZZ_Capture_R
+3D 출력,왼쪽 후륜 모터 덮개,,1,Motor_Clamp_L
+3D 출력,오른쪽 후륜 모터 덮개,,1,Motor_Clamp_R
+3D 출력,차체,,1,Open_Chassis
+3D 출력,Servo Pushrod Dual Snap,,1,Servo_Pushrod_Dual_Snap
+3D 출력,Single Arm Slide Adapter,,1,Single_Arm_Slide_Adapter
+3D 출력,Tie Rod Low Snap Pin,,1,Tie_Rod_Low_Snap_Pin
+구매 또는 기보유,Battery A Board,,1,Battery_A_Board
+구매 또는 기보유,Battery B Motors,,1,Battery_B_Motors
+구매 또는 기보유,Camera Module L,,1,Camera_Module_L
+구매 또는 기보유,Camera Module R,,1,Camera_Module_R
+구매 또는 기보유,Delivered Single Arm 16,,1,Delivered_Single_Arm_16
+구매 또는 기보유,Front Bearing L1,"MR63ZZ 3×6×2.5 mm, 안쪽 홈에 Y방향으로 먼저 끼운 뒤 Ø3 축을 휠 쪽에서 X방향으로 삽입",1,Front_Bearing_L1
+구매 또는 기보유,Front Bearing L2,"MR63ZZ 3×6×2.5 mm, 휠 쪽 홈에 Y방향으로 먼저 끼운 뒤 Ø3 축을 휠 쪽에서 X방향으로 삽입",1,Front_Bearing_L2
+구매 또는 기보유,Front Bearing R1,"MR63ZZ 3×6×2.5 mm, 안쪽 홈에 Y방향으로 먼저 끼운 뒤 Ø3 축을 휠 쪽에서 X방향으로 삽입",1,Front_Bearing_R1
+구매 또는 기보유,Front Bearing R2,"MR63ZZ 3×6×2.5 mm, 휠 쪽 홈에 Y방향으로 먼저 끼운 뒤 Ø3 축을 휠 쪽에서 X방향으로 삽입",1,Front_Bearing_R2
+구매 또는 기보유,Front Hub L,,1,Front_Hub_L
+구매 또는 기보유,Front Hub R,,1,Front_Hub_R
+구매 또는 기보유,Front Shaft 3x20 L,,1,Front_Shaft_3x20_L
+구매 또는 기보유,Front Shaft 3x20 R,,1,Front_Shaft_3x20_R
+구매 또는 기보유,Front Wheel L,,1,Front_Wheel_L
+구매 또는 기보유,Front Wheel R,,1,Front_Wheel_R
+구매 또는 기보유,모터 드라이버 Cytron MDD3A,기존 Ø3 스냅 네 개와 차체 일체형 모서리 벽,1,MDD3A_Cytron
+구매 또는 기보유,Motor L Bracket Foot 3mm L,,1,Motor_L_Bracket_Foot_3mm_L
+구매 또는 기보유,Motor L Bracket Foot 3mm R,,1,Motor_L_Bracket_Foot_3mm_R
+구매 또는 기보유,Rear Hub L,,1,Rear_Hub_L
+구매 또는 기보유,Rear Hub R,,1,Rear_Hub_R
+구매 또는 기보유,Rear Motor L,,1,Rear_Motor_L
+구매 또는 기보유,Rear Motor R,,1,Rear_Motor_R
+구매 또는 기보유,Rear Wheel L,,1,Rear_Wheel_L
+구매 또는 기보유,Rear Wheel R,,1,Rear_Wheel_R
+구매 또는 기보유,Steering Servo,,1,Steering_Servo
+구매 또는 기보유,메인 보드 VENTUNO Q,,1,VENTUNO_Q
+체결,Camera Mount Back Washer 0,,1,Camera_Mount_Back_Washer_0
+체결,Camera Mount Back Washer 1,,1,Camera_Mount_Back_Washer_1
+체결,Camera Mount Back Washer 2,,1,Camera_Mount_Back_Washer_2
+체결,Camera Mount Back Washer 3,,1,Camera_Mount_Back_Washer_3
+체결,Camera Mount Back Washer 4,,1,Camera_Mount_Back_Washer_4
+체결,Camera Mount Back Washer 5,,1,Camera_Mount_Back_Washer_5
+체결,Camera Mount Back Washer 6,,1,Camera_Mount_Back_Washer_6
+체결,Camera Mount Back Washer 7,,1,Camera_Mount_Back_Washer_7
+체결,Camera Mount Bolt 0,,1,Camera_Mount_Bolt_0
+체결,Camera Mount Bolt 1,,1,Camera_Mount_Bolt_1
+체결,Camera Mount Bolt 2,,1,Camera_Mount_Bolt_2
+체결,Camera Mount Bolt 3,,1,Camera_Mount_Bolt_3
+체결,Camera Mount Bolt 4,,1,Camera_Mount_Bolt_4
+체결,Camera Mount Bolt 5,,1,Camera_Mount_Bolt_5
+체결,Camera Mount Bolt 6,,1,Camera_Mount_Bolt_6
+체결,Camera Mount Bolt 7,,1,Camera_Mount_Bolt_7
+체결,Camera Mount Front Washer 0,,1,Camera_Mount_Front_Washer_0
+체결,Camera Mount Front Washer 1,,1,Camera_Mount_Front_Washer_1
+체결,Camera Mount Front Washer 2,,1,Camera_Mount_Front_Washer_2
+체결,Camera Mount Front Washer 3,,1,Camera_Mount_Front_Washer_3
+체결,Camera Mount Front Washer 4,,1,Camera_Mount_Front_Washer_4
+체결,Camera Mount Front Washer 5,,1,Camera_Mount_Front_Washer_5
+체결,Camera Mount Front Washer 6,,1,Camera_Mount_Front_Washer_6
+체결,Camera Mount Front Washer 7,,1,Camera_Mount_Front_Washer_7
+체결,Camera Mount Nut 0,,1,Camera_Mount_Nut_0
+체결,Camera Mount Nut 1,,1,Camera_Mount_Nut_1
+체결,Camera Mount Nut 2,,1,Camera_Mount_Nut_2
+체결,Camera Mount Nut 3,,1,Camera_Mount_Nut_3
+체결,Camera Mount Nut 4,,1,Camera_Mount_Nut_4
+체결,Camera Mount Nut 5,,1,Camera_Mount_Nut_5
+체결,Camera Mount Nut 6,,1,Camera_Mount_Nut_6
+체결,Camera Mount Nut 7,,1,Camera_Mount_Nut_7
+체결,Motor Bracket M4 Thread8 L00,,1,Motor_Bracket_M4_Thread8_L00
+체결,Motor Bracket M4 Thread8 L01,,1,Motor_Bracket_M4_Thread8_L01
+체결,Motor Bracket M4 Thread8 L10,,1,Motor_Bracket_M4_Thread8_L10
+체결,Motor Bracket M4 Thread8 L11,,1,Motor_Bracket_M4_Thread8_L11
+체결,Motor Bracket M4 Thread8 R00,,1,Motor_Bracket_M4_Thread8_R00
+체결,Motor Bracket M4 Thread8 R01,,1,Motor_Bracket_M4_Thread8_R01
+체결,Motor Bracket M4 Thread8 R10,,1,Motor_Bracket_M4_Thread8_R10
+체결,Motor Bracket M4 Thread8 R11,,1,Motor_Bracket_M4_Thread8_R11
+체결,Motor Cap Bolt L0,,1,Motor_Cap_Bolt_L0
+체결,Motor Cap Bolt L1,,1,Motor_Cap_Bolt_L1
+체결,Motor Cap Bolt R0,,1,Motor_Cap_Bolt_R0
+체결,Motor Cap Bolt R1,,1,Motor_Cap_Bolt_R1
+체결,Motor Cap Insert L0,,1,Motor_Cap_Insert_L0
+체결,Motor Cap Insert L1,,1,Motor_Cap_Insert_L1
+체결,Motor Cap Insert R0,,1,Motor_Cap_Insert_R0
+체결,Motor Cap Insert R1,,1,Motor_Cap_Insert_R1
+체결,Motor Face Screw L0,,1,Motor_Face_Screw_L0
+체결,Motor Face Screw L1,,1,Motor_Face_Screw_L1
+체결,Motor Face Screw R0,,1,Motor_Face_Screw_R0
+체결,Motor Face Screw R1,,1,Motor_Face_Screw_R1
+체결,PCB HeatSet Insert 0,,1,PCB_HeatSet_Insert_0
+체결,PCB HeatSet Insert 1,,1,PCB_HeatSet_Insert_1
+체결,PCB HeatSet Insert 2,,1,PCB_HeatSet_Insert_2
+체결,PCB HeatSet Insert 3,,1,PCB_HeatSet_Insert_3
+체결,PCB Insert Bolt 0,M3×8,1,PCB_Insert_Bolt_0
+체결,PCB Insert Bolt 1,M3×8,1,PCB_Insert_Bolt_1
+체결,PCB Insert Bolt 2,M3×8,1,PCB_Insert_Bolt_2
+체결,PCB Insert Bolt 3,M3×8,1,PCB_Insert_Bolt_3
+체결,서보 고정 직접 체결 스크류,"M2×6, 기보유",1,Servo_Ear_M2x6_A
+체결,서보 고정 직접 체결 스크류,"M2×6, 기보유",1,Servo_Ear_M2x6_B
+체결,Servo Horn Center Screw,,1,Servo_Horn_Center_Screw

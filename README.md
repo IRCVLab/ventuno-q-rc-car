@@ -1,4 +1,10 @@
-# VENTUNO Q RC카
+# 임베디드 AI TA
+
+## Arduino Uno 모형 도로 신호등
+
+800 mm 교차로에 설치하는 가로형 직진·좌회전등과 세로형 우회전등입니다. 베이스에 Arduino Uno와 강철 추를 넣고 USB 전원으로 구동합니다. [제원·조립·배선·코드·출력 파일](hardware/traffic-signal/사용법.md)
+
+## VENTUNO Q RC카
 
 Arduino VENTUNO Q용 키보드 주행 테스트. Ubuntu에서 조종 페이지를 열고, STM32가 후륜 모터 두 개와 앞바퀴 조향 서보를 제어한다. 화면에서 양쪽 엔코더 누적 카운트를 확인할 수 있다.
 

@@ -16,6 +16,8 @@ BASE_SEAM = 21
 TRAY_TOP = 29
 DECK_TOP = TRAY_TOP + 2.4
 UNO_X, UNO_Y = -29.1, -21.0
+DC_JACK_Y = UNO_Y + 7.8
+DC_ACCESS_WIDTH = 13.2
 UNO_HOLES = ((15.24, 50.8), (13.97, 2.54), (66.04, 35.56), (66.04, 7.62))
 BASE_OUTLINE = [(-34,-22), (-31,-25), (39,-25), (48,-9), (48,33),
                 (45,36), (-31,36), (-34,33)]
@@ -77,6 +79,10 @@ def side_hole(x, z, y0, y1, radius, roof):
 def base():
     tray = footprint(0, 0, BASE_SEAM).fuse(footprint(2.65, BASE_SEAM - .2, TRAY_TOP))
     tray = tray.cut(footprint(5.4, 2.8, TRAY_TOP + 1))
+    # A low divider separates the snap battery and wires from the steel ballast.
+    tray = tray.fuse(block(-29, 39, 7.5, 9.5, 2.6, 12.8))
+    # Slip the two wires through the rim before putting the deck on the tray.
+    tray = tray.cut(block(-35, -27.9, DC_JACK_Y-2.5, DC_JACK_Y+2.5, 25.5, TRAY_TOP+1))
 
     deck = footprint(3.15, TRAY_TOP, DECK_TOP)
     for index, (u, v) in enumerate(UNO_HOLES):
@@ -98,6 +104,8 @@ def base():
     # The USB-B plug can be inserted from outside, even with the cover installed.
     usb_y = UNO_Y + 38.1
     cover = cover.cut(block(-35, -31, usb_y-9.7, usb_y+9.7, BASE_SEAM-.1, 53))
+    half_dc = DC_ACCESS_WIDTH / 2
+    cover = cover.cut(block(-35, -31, DC_JACK_Y-half_dc, DC_JACK_Y+half_dc, BASE_SEAM-.1, 52))
     for x in (-9,-3,3,9):
         cover = cover.cut(block(x-1.15, x+1.15, 32, 37, BASE_SEAM-.1, 40.6))
     for x in (-19, 22):
@@ -105,6 +113,14 @@ def base():
             tray = tray.cut(side_hole(x, 25.3, y0, y1, 1.08, 1))
             cover = cover.cut(side_hole(x, 25.3, y0, y1, 1.45, -1))
     return tray.clean(), deck.clean(), cover.clean()
+
+
+def power_reference():
+    """Nominal PP3, snap, and steel envelopes for checking the packed tray."""
+    battery = clipped_box(48.5, 26.5, 1.5, 3.0, 20.5, x=4.25, y=-5.95)
+    snap = block(-27.5, -19.9, -19.1, 7.1, 3.0, 20.5)
+    ballast = block(-26.5, 36.5, 9.5, 29.5, 3.0, 28.0)
+    return battery, snap, ballast
 
 
 def uno_reference():

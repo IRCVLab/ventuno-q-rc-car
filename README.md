@@ -2,7 +2,7 @@
 
 ## Arduino Uno 모형 도로 신호등
 
-800 mm 교차로에 설치하는 가로형 직진·좌회전등과 세로형 우회전등입니다. 베이스에 Arduino Uno와 강철 추, 9 V 배터리를 넣고 DC 잭으로 구동합니다. [제원·조립·배선·코드·출력 파일](hardware/traffic-signal/사용법.md)
+800 mm 교차로에 설치하는 가로형 직진·좌회전등과 세로형 우회전등입니다. 베이스에 Arduino Uno와 강철 추, 9 V 배터리를 넣습니다. 출력 스냅핀과 해제 탭으로 조립하고 수리할 수 있습니다. [제원·조립·배선·코드·출력 파일](hardware/traffic-signal/사용법.md)
 
 ## VENTUNO Q RC카
 

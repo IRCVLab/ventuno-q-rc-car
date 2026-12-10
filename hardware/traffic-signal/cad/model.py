@@ -29,11 +29,19 @@ ARM_END = 234
 ARM_DEPTH = 20
 HORIZONTAL_X = 218
 HORIZONTAL_Z = MAST_TOP - ARM_DEPTH / 2
-HORIZONTAL_SCREW_OFFSET = 8.5
+HORIZONTAL_CLIP_OFFSET = 9.7
 RIGHT_Z = 114
 SHELL_DEPTH = 19
 FACE_DEPTH = 3.2
 LED_PITCH = 20
+HEAD_CORNER = 2.6
+CLIP_WIDTH = 7.10
+CLIP_THICKNESS = 3.0
+MAST_MOUNT_DEPTH = 9.2
+SHORT_GRIP = 3.4 + MAST_MOUNT_DEPTH
+LONG_GRIP = SHELL_DEPTH + FACE_DEPTH
+HORIZONTAL_FACE_CLIPS = ((-37.4, 10.6), (37.4, -10.6))
+RIGHT_FACE_CLIPS = ((-10.6, 27.5), (10.6, -27.5))
 
 
 def block(x0, x1, y0, y1, z0, z1):
@@ -62,18 +70,35 @@ def footprint(inset, z0, z1):
     return outline.extrude(z1 - z0).val()
 
 
-def side_hole(x, z, y0, y1, radius, roof):
-    # Two 45 degree faces cover the circular part of the bore in print orientation.
-    roof_half = radius * .7071068
-    profile_points = [
-        cq.Vector(x - roof_half, y0, z + roof * roof_half),
-        cq.Vector(x, y0, z + roof * (2 * roof_half)),
-        cq.Vector(x + roof_half, y0, z + roof * roof_half),
-    ]
-    apex = cq.Wire.makePolygon(profile_points, close=True)
-    wedge = cq.Solid.extrudeLinear(apex, [], (0, y1-y0, 0))
-    bore = cq.Solid.makeCylinder(radius, y1-y0, (x, y0, z), (0, 1, 0))
-    return wedge.fuse(bore)
+def along_x(x0, x1, points):
+    wire = cq.Wire.makePolygon([cq.Vector(x0, y, z) for y,z in points], close=True)
+    return cq.Solid.extrudeLinear(wire, [], (x1-x0, 0, 0))
+
+
+def slot(x, y, z0, z1, vertical=False, width=CLIP_WIDTH, depth=CLIP_THICKNESS):
+    a,b = (depth/2, width/2) if vertical else (width/2, depth/2)
+    return block(x-a, x+a, y-b, y+b, z0, z1)
+
+
+def fork_clip(grip):
+    """Flat two-arm catch, with an accessible squeeze tip and a rounded split root."""
+    root, inside, stem, barb = 1.1, 1.15, 3.34, 3.91
+    shoulder = grip + .35
+    profile_points = [(-5.2,-2.15),(5.2,-2.15),(5.2,0),(stem,0),
+                      (stem,shoulder),(barb,shoulder),(3.05,shoulder+2.6),(2.95,shoulder+3.8),
+                      (inside,shoulder+3.8),(inside,root),(-inside,root),(-inside,shoulder+3.8),
+                      (-2.95,shoulder+3.8),(-3.05,shoulder+2.6),(-barb,shoulder),
+                      (-stem,shoulder),(-stem,0),(-5.2,0)]
+    return profile(profile_points, 0, 2.65).cut(disc(0,root,inside,-1,3)).clean()
+
+
+def pin_in_head(grip, u, v, w, vertical):
+    pin = fork_clip(grip).rotate((0,0,0),(1,0,0),-90)
+    if vertical:
+        pin = pin.rotate((0,0,0),(0,0,1),90).translate((1.325,0,0))
+    else:
+        pin = pin.translate((0,-1.325,0))
+    return pin.translate((u,v,w))
 
 
 def base():
@@ -89,10 +114,9 @@ def base():
         x, y = UNO_X + u, UNO_Y + v
         deck = deck.fuse(disc(x, y, 3.0, DECK_TOP-.2, DECK_TOP+4))
         if index == 0:
-            # The USB controller's ICSP header leaves little room for a screw head.
             deck = deck.fuse(disc(x, y, 1.425, DECK_TOP+3.8, DECK_TOP+5.4))
-        else:
-            deck = deck.cut(disc(x, y, 1.08, DECK_TOP-1.4, DECK_TOP+4.2))
+        if index == 2:
+            deck = deck.fuse(block(x-.85,x+.85,y-1.1,y+1.1,DECK_TOP+3.8,DECK_TOP+5.4))
     deck = deck.cut(disc(40, 24, 3.2, TRAY_TOP-.2, DECK_TOP+.2))
 
     cover = footprint(0, BASE_SEAM, BASE_HEIGHT)
@@ -108,10 +132,30 @@ def base():
     cover = cover.cut(block(-35, -31, DC_JACK_Y-half_dc, DC_JACK_Y+half_dc, BASE_SEAM-.1, 52))
     for x in (-9,-3,3,9):
         cover = cover.cut(block(x-1.15, x+1.15, 32, 37, BASE_SEAM-.1, 40.6))
-    for x in (-19, 22):
-        for y0, y1 in ((-26, -18.5), (29.5, 37)):
-            tray = tray.cut(side_hole(x, 25.3, y0, y1, 1.08, 1))
-            cover = cover.cut(side_hole(x, 25.3, y0, y1, 1.45, -1))
+    # Two opposing cover catches. The shallow recess is accessible at the seam.
+    latch_x = 23.0
+    for outer,sign in ((-25,-1),(36,1)):
+        def inward(d):
+            return outer-sign*d
+
+        neck = sorted((inward(5.4), inward(5.72)))
+        tray = tray.fuse(block(19.8,26.2,neck[0]-.05,neck[1]+.05,20.8,TRAY_TOP))
+        catch = sorted((inward(3.65), inward(2.45)))
+        tray = tray.cut(block(19.7,26.3,*catch,24.4,27.55))
+        pry = sorted((inward(1.0), inward(-.4)))
+        tray = tray.cut(block(17.2,28.8,*pry,18.4,BASE_SEAM+.05))
+        cut_y = sorted((inward(2.7),inward(-.3)))
+        for u in (14.8,31.2):
+            cover = cover.cut(block(u-.85,u+.85,*cut_y,BASE_SEAM-.4,53.2))
+            cover = cover.cut(cq.Solid.makeCylinder(.85,cut_y[1]-cut_y[0],(u,cut_y[0],53.2),(0,1,0)))
+        points = [(inward(d),z) for d,z in ((2.25,27.95),(3.00,27.05),(3.50,27.05),
+                                             (3.50,26.05),(2.25,24.60))]
+        cover = cover.fuse(along_x(latch_x-2.95,latch_x+2.95,points))
+
+    # The lid captures the located PCB against its four standoffs.
+    for u,v in UNO_HOLES[1:]:
+        x,y=UNO_X+u,UNO_Y+v
+        cover = cover.fuse(disc(x,y,1.95,DECK_TOP+6.0,BASE_HEIGHT-3.1))
     return tray.clean(), deck.clean(), cover.clean()
 
 
@@ -144,7 +188,9 @@ def uno_reference():
 def mast():
     half = MAST_WIDTH / 2
     underside = MAST_TOP - ARM_DEPTH
-    silhouette = [(-half, MAST_FOOT), (half, MAST_FOOT), (half, BASE_HEIGHT),
+    silhouette = [(-half, MAST_FOOT), (7.5, MAST_FOOT), (7.5, MAST_FOOT-2.9),
+                  (9.2, MAST_FOOT-2.9), (11.0, MAST_FOOT-.40), (half, MAST_FOOT-.40),
+                  (half, BASE_HEIGHT),
                   (13, BASE_HEIGHT), (13, BASE_HEIGHT+3), (half, BASE_HEIGHT+6), (half, underside - 22),
                   (half + 22, underside), (ARM_END - 3, underside),
                   (ARM_END, underside + 3), (ARM_END, MAST_TOP - 3),
@@ -153,13 +199,21 @@ def mast():
     pole = profile(silhouette, 0, MAST_DEPTH)
     # Lay the front face on the bed. Both wire grooves open on the back.
     pole = pole.cut(block(-4.5, 4.5, BASE_HEIGHT + 7, HORIZONTAL_Z + 4.5, 6, MAST_DEPTH + 1))
-    pole = pole.cut(block(0, 231.5, HORIZONTAL_Z - 4.5, HORIZONTAL_Z + 4.5, 6, MAST_DEPTH + 1))
+    pole = pole.cut(block(0, ARM_END+1, HORIZONTAL_Z - 4.5, HORIZONTAL_Z + 4.5, 6, MAST_DEPTH + 1))
     for x, z in ((HORIZONTAL_X, HORIZONTAL_Z), (0, RIGHT_Z)):
         pole = pole.cut(disc(x, z, 3.8, -1, MAST_DEPTH + 1))
-    for x, z in ((HORIZONTAL_X-HORIZONTAL_SCREW_OFFSET, HORIZONTAL_Z),
-                 (HORIZONTAL_X+HORIZONTAL_SCREW_OFFSET, HORIZONTAL_Z),
-                 (0, RIGHT_Z-11), (0, RIGHT_Z+11)):
-        pole = pole.cut(disc(x, z, 1.72, -1, MAST_DEPTH + 1))
+    mounts = ((HORIZONTAL_X-HORIZONTAL_CLIP_OFFSET,HORIZONTAL_Z,False),
+              (HORIZONTAL_X+HORIZONTAL_CLIP_OFFSET,HORIZONTAL_Z,False),
+              (0,RIGHT_Z-11,True),(0,RIGHT_Z+11,True))
+    for x,z,vertical in mounts:
+        pole = pole.fuse(slot(x,z,5.8,MAST_MOUNT_DEPTH,vertical,width=11.0,depth=7.0))
+        pole = pole.cut(slot(x,z,-1,MAST_DEPTH+1,vertical))
+    pole = pole.cut(block(5.5,7.5,MAST_FOOT-3.1,80.2,-1,MAST_DEPTH+1))
+    pole = pole.cut(disc(6.5,80.2,1.0,-1,MAST_DEPTH+1))
+    # Open edge reliefs let the outer face pins slide through and be squeezed.
+    pole = pole.cut(block(HORIZONTAL_X-43.0,HORIZONTAL_X-31.8,177,181.9,-1,MAST_DEPTH+1))
+    pole = pole.cut(block(8.6,12,135.8,147.2,-1,MAST_DEPTH+1))
+    pole = pole.cut(block(-12,-8.6,80.8,92.2,-1,MAST_DEPTH+1))
     return pole.clean()
 
 
@@ -183,19 +237,18 @@ def head(vertical):
     lamps = ([(0, 20), (0, 0), (0, -20)] if vertical else
              [(u, 0) for u in (-1.5*LED_PITCH, -.5*LED_PITCH, .5*LED_PITCH, 1.5*LED_PITCH)])
     arrow_index = 2
-    screw_x, screw_y = width / 2 - 5, height / 2 - 5
-    body = clipped_box(width, height, 3.5, 0, SHELL_DEPTH)
+    body = clipped_box(width, height, HEAD_CORNER, 0, SHELL_DEPTH)
     body = body.cut(clipped_box(width-4.8, height-4.8, 2.2, 3.4, SHELL_DEPTH+1))
-    face = clipped_box(width, height, 3.5, 0, FACE_DEPTH)
-    # Narrow carrier floats above the rear screw heads and away from the rim bolts.
+    face = clipped_box(width, height, HEAD_CORNER, 0, FACE_DEPTH)
+    # The carrier sits above the short snap heads and below the face stops.
     carrier_w, carrier_h = (13, 59) if vertical else (79, 13)
     carrier = clipped_box(carrier_w, carrier_h, 1.8, 0, 2.4)
-    for u in (-1, 1):
-        for v in (-1, 1):
-            x, y = u*screw_x, v*screw_y
-            body = body.fuse(block(x-3.1, x+3.1, y-3.1, y+3.1, 0, SHELL_DEPTH))
-            body = body.cut(disc(x, y, 1.08, 11.5, SHELL_DEPTH+1))
-            face = face.cut(disc(x, y, 1.4, -1, FACE_DEPTH+1))
+    spots = RIGHT_FACE_CLIPS if vertical else HORIZONTAL_FACE_CLIPS
+    for x,y in spots:
+        tower = slot(x,y,0,SHELL_DEPTH,vertical,width=15.4,depth=7.5)
+        tower = tower.intersect(clipped_box(width,height,HEAD_CORNER,0,SHELL_DEPTH))
+        body = body.fuse(tower).cut(slot(x,y,-1,SHELL_DEPTH+1,vertical))
+        face = face.cut(slot(x,y,-1,FACE_DEPTH+1,vertical))
     # Paired shelves give the carrier a positive seat with an open wiring gap.
     if vertical:
         for v in (-1, 1):
@@ -203,9 +256,9 @@ def head(vertical):
     else:
         for u in (-1, 1):
             body = body.fuse(block(min(u*37,u*42.5), max(u*37,u*42.5), -6, 6, 0, 6))
-    mounts = [(0, -11), (0, 11)] if vertical else [(-HORIZONTAL_SCREW_OFFSET, 0), (HORIZONTAL_SCREW_OFFSET, 0)]
+    mounts = [(0,-11),(0,11)] if vertical else [(-HORIZONTAL_CLIP_OFFSET,0),(HORIZONTAL_CLIP_OFFSET,0)]
     for x, y in mounts:
-        body = body.cut(disc(x, y, 1.72, -1, 4))
+        body = body.cut(slot(x,y,-1,4,vertical))
     body = body.cut(disc(0, 0, 3.8, -1, 4))
 
     for i, (x, y) in enumerate(lamps):
@@ -220,9 +273,13 @@ def head(vertical):
         for offset in (-1.27, 1.27):
             carrier = carrier.cut(disc(x+offset, y, .66, -1, 6))
     if vertical:
+        for v in (-26,26):
+            carrier = carrier.fuse(disc(0,v,2.0,2.2,12.55))
         for y in (-10, 10):
             carrier = carrier.fuse(block(-6.4, 6.4, y-1, y+1, 2.2, 12.5))
     else:
+        for u in (-36,36):
+            carrier = carrier.fuse(disc(u,0,2.0,2.2,12.55))
         for x in (-20, 0, 20):
             carrier = carrier.fuse(block(x-1, x+1, -6.4, 6.4, 2.2, 12.5))
     return body.clean(), face.clean(), carrier.clean()
@@ -233,7 +290,7 @@ def face_to_assembly(solid, x, y, z):
     return solid.rotate((0, 0, 0), (1, 0, 0), 90).rotate((0, 0, 0), (0, 0, 1), 180).translate((x, y, z))
 
 
-def generate():
+def build_geometry():
     tray, deck, cover = base()
     pole = mast()
     h_body, h_face, h_carrier = head(False)
@@ -242,6 +299,7 @@ def generate():
         "ballast_tray": tray, "uno_deck": deck, "base_cover": cover, "mast": pole,
         "horizontal_body": h_body, "horizontal_face": h_face, "horizontal_led_carrier": h_carrier,
         "right_body": r_body, "right_face": r_face, "right_led_carrier": r_carrier,
+        "short_clip": fork_clip(SHORT_GRIP), "long_clip": fork_clip(LONG_GRIP),
     }
     assembled = {
         "ballast_tray": tray, "uno_deck": deck, "base_cover": cover,
@@ -251,7 +309,20 @@ def generate():
         for suffix, y in (("body", 0), ("face", SHELL_DEPTH), ("led_carrier", 6)):
             key = f"{stem}_{suffix}"
             assembled[key] = face_to_assembly(parts[key], x, y, z)
+        vertical = stem == "right"
+        deck_mounts = ((0,-11),(0,11)) if vertical else ((-HORIZONTAL_CLIP_OFFSET,0),(HORIZONTAL_CLIP_OFFSET,0))
+        for i,(u,v) in enumerate(deck_mounts,1):
+            placed = pin_in_head(SHORT_GRIP,u,v,3.4,vertical)
+            assembled[f"{stem}_short_clip_{i}"] = face_to_assembly(placed,x,0,z)
+        for i,(u,v) in enumerate(RIGHT_FACE_CLIPS if vertical else HORIZONTAL_FACE_CLIPS,1):
+            placed = pin_in_head(LONG_GRIP,u,v,LONG_GRIP,vertical)
+            assembled[f"{stem}_long_clip_{i}"] = face_to_assembly(placed,x,0,z)
 
+    return parts, assembled
+
+
+def generate():
+    parts, assembled = build_geometry()
     step_dir = ROOT / "cad" / "parts"
     stl_dir = ROOT / "print" / "stl"
     step_dir.mkdir(parents=True, exist_ok=True)
@@ -269,7 +340,9 @@ def generate():
         cq.exporters.export(part, str(step_dir / f"{name}.step"))
         on_bed = part.translate((-bb.xmin, -bb.ymin, -bb.zmin))
         on_bed.exportStl(str(stl_dir / f"{name}.stl"), .035, .12)
-        assembly.add(assembled[name], name=name, color=cq.Color(*colors.get(name, (.14, .17, .19))))
+    for name,part in assembled.items():
+        color = (.16,.48,.43) if "clip_" in name else colors.get(name, (.14,.17,.19))
+        assembly.add(part, name=name, color=cq.Color(*color))
     assembly.save(str(ROOT / "cad" / "traffic_signal.step"))
     return parts, assembled
 

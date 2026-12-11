@@ -1,5 +1,5 @@
 
-"""Generate the three printed parts and their assembled STEP in millimetres.
+"""Generate the printed parts and their assembled STEP in millimetres.
 
 Installed coordinates: +X toward the road, +Y toward the vehicle, +Z up.
 Run with CadQuery: python cad/model.py
@@ -31,6 +31,11 @@ LED_FLANGE = 5.9
 LED_ENTRY = 6.35
 LED_SEAT_Y = -8.4
 HORIZONTAL_X = 201
+PAPER_STOP_X = 160.6
+PAPER_LENGTH = 88
+PAPER_HEIGHT = 18.4
+REFLECTOR_REAR = -2.5
+REFLECTOR_FACE = 7.12
 LED_STATIONS = (("main_red", HORIZONTAL_X+30, 190), ("main_amber", HORIZONTAL_X+10, 190),
                 ("left_green", HORIZONTAL_X-10, 190), ("main_green", HORIZONTAL_X-30, 190),
                 ("right_red", 0, 134), ("right_amber", 0, 114), ("right_green", 0, 94))
@@ -179,15 +184,18 @@ def direction_cuts(tag,x,z):
     tunnel=along_emitter(nose,axis,tangent,-.2,12.9,tube_cross)
     # Wide matte mixing well, tapered to an open front arrow in the same part.
     symbol=arrow_points(x,z,sign)
+    terminal = 6.86 if tag == "left_green" else 2.68
+    exit_y = REFLECTOR_FACE + .25 if tag == "left_green" else FASCIA + .18
     full_size=arrow_points(x,z,sign,1.0)
     wider=[(x+1.25*(u-x),z+1.31*(v-z)) for u,v in full_size]
     toward_exit=[cq.Wire.makePolygon([cq.Vector(u,y,v) for u,v in points],close=True)
-                 for y,points in ((-8.08,wider),(2.68,symbol))]
+                 for y,points in ((-8.08,wider),(terminal,symbol))]
     reflector=front_profile(wider,-10.35,-8.05)
     gradient=cq.Solid.makeLoft(toward_exit,ruled=True)
-    mouth=front_profile(symbol,2.65,FASCIA+.18)
-    cup=axis_cone(x,z,5.25,5.55,3.18,FASCIA+.35)
-    cavity=reflector.fuse(gradient,mouth,cup)
+    mouth=front_profile(symbol,terminal-.03,exit_y)
+    cavity=reflector.fuse(gradient,mouth)
+    if tag == "right_green":
+        cavity=cavity.fuse(axis_cone(x,z,5.25,5.55,3.18,FASCIA+.35))
     return flange.fuse(holder,tunnel,cavity).clean()
 
 
@@ -200,6 +208,43 @@ def round_cuts(x,z):
     return mouth.fuse(flange,transition,bore,flare).clean()
 
 
+def horizontal_optics():
+    cuts = []
+    for tag, x, z in LED_STATIONS[:4]:
+        if arrow_direction(tag):
+            cuts.append(direction_cuts(tag, x, z))
+            continue
+        aperture = round_cuts(x, z)
+        # Start inside the existing front flare to avoid a ridge in the light well.
+        lip = axis_cone(x, z, 5.48, 5.80, 5.6, REFLECTOR_FACE + .45)
+        cuts.append(aperture.fuse(lip).clean())
+    return cuts
+
+
+def paper_guides():
+    lower = [(5.15, 177.2), (8.95, 177.2), (8.95, 182.15),
+             (6.95, 180.6), (5.15, 180.6)]
+    upper = [(y, 380 - z) for y, z in lower]
+    end_stop = block(159.3, PAPER_STOP_X, 5.18, 7.9, 183.4, 196.6)
+    visor = y_z_section(159.8, 243.6, [(5.15, 200), (8.9, 199.95),
+                         (VISOR_TIP, 201.05), (VISOR_TIP, 203.2), (5.15, 203.2)])
+    return y_z_section(158.8, 245, lower).fuse(
+        y_z_section(158.8, 245, upper), end_stop, visor)
+
+
+def white_reflector():
+    insert = block(161.45, 241.3, REFLECTOR_REAR, REFLECTOR_FACE, 182.35, 197.65)
+    # Side ramps grip the recess after passing the narrower paper guide opening.
+    left = [(161.50, -.6), (161.13, 1.2), (161.13, 2.8), (161.50, 3.45)]
+    right = [(402.75 - x, y) for x, y in left]
+    ribs = [profile(side, z, z + 1.9) for z in (186.2, 191.9) for side in (left, right)]
+    # These dividers bow the sheet slightly against both guide lips.
+    divider = [(7.04, 182.35), (7.40, 184.0), (7.60, 188.0), (7.60, 192.0),
+               (7.40, 196.0), (7.04, 197.65)]
+    walls = [y_z_section(x - 1.05, x + 1.05, divider) for x in (181, 201, 221)]
+    return insert.fuse(*ribs, *walls).cut(*horizontal_optics()).clean()
+
+
 def signal_body():
     pole=[(-10,54),(7.45,54),(7.45,51.1),(9.18,51.1),(10.82,53.6),
           (10,54.2),(10,76),(13,76),(13,79),(10,82),(10,158),
@@ -210,7 +255,7 @@ def signal_body():
     body=body.fuse(foot)
     for dims in ((88,30,2.6,HORIZONTAL_X,190),(30,68,2.6,0,114)):
         body=body.fuse(front_profile(corners(*dims),REAR,FASCIA))
-    body=body.fuse(*(shade(x,z) for _,x,z in LED_STATIONS))
+    body=body.fuse(*(shade(x,z) for _,x,z in LED_STATIONS[4:]))
     # Open rear U-shaped routes have sloping roofs in the saved bed direction.
     spine=[(-5.45,-14.3), (5.45,-14.3), (5.45,-13.60),
            (.20,-8.82),(-.20,-8.82),(-5.45,-13.60)]
@@ -231,8 +276,9 @@ def signal_body():
     body=body.cut(block(5.35,7.45,REAR-.2,.2,50.7,80.2),
                   axis_cylinder(6.4,80.2,1.05,REAR-.3,.3))
     cuts=[direction_cuts(tag,x,z) if arrow_direction(tag) else round_cuts(x,z)
-          for tag,x,z in LED_STATIONS]
-    return body.cut(*cuts).clean()
+          for tag,x,z in LED_STATIONS[4:]]
+    pocket = block(161.20, 241.55, REFLECTOR_REAR - .06, 5.48, 182.10, 197.90)
+    return body.fuse(paper_guides()).cut(pocket, *horizontal_optics(), *cuts).clean()
 
 
 def power_reference():
@@ -278,13 +324,16 @@ def installed_led(tag,x,z):
 
 def assembly_parts():
     tray,lid=tray_and_cover()
-    return {"signal_body":signal_body(),"base_tray":tray,"base_lid":lid}
+    return {"signal_body":signal_body(),"base_tray":tray,"base_lid":lid,
+            "white_reflector":white_reflector()}
 
 
 def print_orientation(parts):
     body=parts["signal_body"].rotate((0,0,0),(1,0,0),90).rotate((0,0,0),(0,0,1),-23.4)
     lid=parts["base_lid"].rotate((0,0,0),(1,0,0),180)
-    return {"signal_body":body,"base_tray":parts["base_tray"],"base_lid":lid}
+    reflector=parts["white_reflector"].rotate((0,0,0),(1,0,0),90)
+    return {"signal_body":body,"base_tray":parts["base_tray"],"base_lid":lid,
+            "white_reflector":reflector}
 
 
 def generate():
@@ -303,7 +352,8 @@ def generate():
               round(shape.Volume(),3),flush=True)
     assembly=cq.Assembly(name="Integral Arduino traffic signal")
     for name,shape in parts.items():
-        assembly.add(shape,name=name,color=cq.Color(.19,.24,.29))
+        color = (.94, .94, .92) if name == "white_reflector" else (.19, .24, .29)
+        assembly.add(shape,name=name,color=cq.Color(*color))
     assembly.save(str(ROOT/"cad"/"traffic_signal.step"))
     return parts
 

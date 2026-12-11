@@ -8,7 +8,7 @@
 </g>
 <path d="M0 110H800 M0 690H800" fill="none" stroke="#fff" stroke-width="16"/>
 <path d="M0 400H900 M1500 400H1600 M1200 0V100 M1200 700V800" fill="none" stroke="#f3c060" stroke-width="17" stroke-dasharray="44 50"/>
-<rect x="578" y="420" width="14" height="260" fill="#e2eeef"/>
+<rect x="588" y="420" width="14" height="260" fill="#e2eeef"/>
 <circle cx="130" cy="550" r="26" fill="#83e0c2" stroke="#19333b" stroke-width="7"/>
 <path d="M169 550H515" stroke="#83e0c2" stroke-width="11" marker-end="url(#a)"/>
 <path d="M858 809L861 806V736L845 727H803L800 730V806L803 809Z" fill="#c9d5dd" stroke="#213442" stroke-width="3"/>
@@ -18,8 +18,8 @@
 <path d="M801 0V800" fill="none" stroke="#a1b5bd" stroke-width="4" stroke-dasharray="15 13"/>
 </g>
 <text x="649" y="431" fill="#162c3b" font-size="15" font-weight="700">A 직선 → B 사거리 서쪽 진입</text>
-<text x="649" y="460" fill="#526878" font-size="13">출발점 렌즈 → 지주 489 mm</text>
-<text x="649" y="482" fill="#526878" font-size="13">정지선 정차 렌즈 → 지주 262 mm</text>
-<text x="649" y="514" fill="#526878" font-size="13">지주 축 (836, 825) · 정지선 X = 585</text>
-<text x="649" y="548" fill="#162c3b" font-size="14" font-weight="700">가로등 전체에 종이 88 × 18.4 mm 한 장</text>
+<text x="649" y="460" fill="#526878" font-size="13">출발점 렌즈 → 지주 490 mm</text>
+<text x="649" y="482" fill="#526878" font-size="13">정지선 정차 렌즈 → 지주 253 mm</text>
+<text x="649" y="514" fill="#526878" font-size="13">지주 축 (836, 825) · 정지선 X = 595</text>
+<text x="649" y="545" fill="#162c3b" font-size="14" font-weight="700">카메라 높이 100.5 mm · 정면 수평</text><text x="649" y="570" fill="#526878" font-size="13">가로등 종이 88 × 18.4 mm 한 장</text>
 </svg>

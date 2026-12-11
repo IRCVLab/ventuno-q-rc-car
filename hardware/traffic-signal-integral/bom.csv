@@ -2,6 +2,8 @@
 출력,일체형 신호등 몸통과 지주,1,signal_body.stl
 출력,배터리·추 받침 및 Uno 지지대,1,base_tray.stl
 출력,스냅 덮개,1,base_lid.stl
+출력,가로 4등 흰색 반사판,1,white_reflector.stl / 무광 흰색 PETG
+조립,전면 종이 스트립,1,88 × 18.4 mm / 0.15 mm 기준
 전자,적색·황색 키트 LED,4,Ø5 mm 색상별 2개
 전자,녹색 키트 LED,3,Ø5 mm
 전자,직렬 저항,7,330 Ω 1/4 W

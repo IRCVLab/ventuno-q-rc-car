@@ -24,6 +24,7 @@ REAR = -14
 FRONT = -4.2
 FASCIA = 5.4
 VISOR_TIP = 11.7
+ARROW_SCALE = .61
 LED_BODY = 5.0
 LED_BORE = 5.30
 LED_FLANGE = 5.9
@@ -144,10 +145,10 @@ def arrow_direction(tag):
     return 1 if tag=="left_green" else -1 if tag=="right_green" else 0
 
 
-def arrow_points(x,z,s):
+def arrow_points(x,z,s,scale=ARROW_SCALE):
     points=[(7.8,0),(.45,5.8),(.45,2.25),(-7.6,2.25),
             (-7.6,-2.25),(.45,-2.25),(.45,-5.8)]
-    return [(x+s*u,z+v) for u,v in points]
+    return [(x+s*scale*u,z+scale*v) for u,v in points]
 
 
 def emitter_mount(x,z,sign):
@@ -178,13 +179,15 @@ def direction_cuts(tag,x,z):
     tunnel=along_emitter(nose,axis,tangent,-.2,12.9,tube_cross)
     # Wide matte mixing well, tapered to an open front arrow in the same part.
     symbol=arrow_points(x,z,sign)
-    wider=[(x+1.25*(u-x),z+1.31*(v-z)) for u,v in symbol]
+    full_size=arrow_points(x,z,sign,1.0)
+    wider=[(x+1.25*(u-x),z+1.31*(v-z)) for u,v in full_size]
     toward_exit=[cq.Wire.makePolygon([cq.Vector(u,y,v) for u,v in points],close=True)
-                 for y,points in ((-8.08,wider),(-3.48,symbol))]
+                 for y,points in ((-8.08,wider),(2.68,symbol))]
     reflector=front_profile(wider,-10.35,-8.05)
     gradient=cq.Solid.makeLoft(toward_exit,ruled=True)
-    mouth=front_profile(symbol,-3.51,VISOR_TIP+.40)
-    cavity=reflector.fuse(gradient,mouth)
+    mouth=front_profile(symbol,2.65,FASCIA+.18)
+    cup=axis_cone(x,z,5.25,5.55,3.18,FASCIA+.35)
+    cavity=reflector.fuse(gradient,mouth,cup)
     return flange.fuse(holder,tunnel,cavity).clean()
 
 

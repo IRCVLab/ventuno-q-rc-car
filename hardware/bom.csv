@@ -7,10 +7,11 @@
 3D 출력,Servo Pushrod Dual Snap,,1,Servo_Pushrod_Dual_Snap
 3D 출력,Single Arm Slide Adapter,,1,Single_Arm_Slide_Adapter
 3D 출력,Tie Rod Low Snap Pin,,1,Tie_Rod_Low_Snap_Pin
-구매 또는 기보유,Battery A Board,,1,Battery_A_Board
-구매 또는 기보유,Battery B Motors,,1,Battery_B_Motors
+기보유,DXF 3S 배터리,5250 mAh · 11.1 V · XT60 · 보드와 모터 공용,1,Battery_DXF_Case
+기보유,전원 배선,XT60 → J5 DC 플러그 및 J8 → MDD3A VB± 한 세트,1,Harness_Battery_Reversed_J5_J8_MDD3A
 구매 또는 기보유,Camera Module L,,1,Camera_Module_L
 구매 또는 기보유,Camera Module R,,1,Camera_Module_R
+구매 또는 기보유,후방 카메라,IMX577 B0488 · CAMERA1,1,Rear_IMX577_B0488_Top_Holes
 구매 또는 기보유,Delivered Single Arm 16,,1,Delivered_Single_Arm_16
 구매 또는 기보유,Front Bearing L1,"MR63ZZ 3×6×2.5 mm, 안쪽 홈에 Y방향으로 먼저 끼운 뒤 Ø3 축을 휠 쪽에서 X방향으로 삽입",1,Front_Bearing_L1
 구매 또는 기보유,Front Bearing L2,"MR63ZZ 3×6×2.5 mm, 휠 쪽 홈에 Y방향으로 먼저 끼운 뒤 Ø3 축을 휠 쪽에서 X방향으로 삽입",1,Front_Bearing_L2
@@ -31,7 +32,7 @@
 구매 또는 기보유,Rear Motor R,,1,Rear_Motor_R
 구매 또는 기보유,Rear Wheel L,,1,Rear_Wheel_L
 구매 또는 기보유,Rear Wheel R,,1,Rear_Wheel_R
-구매 또는 기보유,Steering Servo,,1,Steering_Servo
+구매 또는 기보유,조향 서보 MG996R,UNO 5 V · D9 PWM,1,Steering_Servo_MG996R_TowerPro_Pattern
 구매 또는 기보유,메인 보드 VENTUNO Q,,1,VENTUNO_Q
 체결,Camera Mount Back Washer 0,,1,Camera_Mount_Back_Washer_0
 체결,Camera Mount Back Washer 1,,1,Camera_Mount_Back_Washer_1

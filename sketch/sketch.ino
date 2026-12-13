@@ -2,14 +2,14 @@
 #include <Arduino_HardwareServo.h>
 #include <Arduino_RouterBridge.h>
 
-// MDD3A channel A input uses PWM. Channel B input selects the direction.
+// MDD3A uses PWM on input A and direction on input B. Each A/B pair is adjacent.
 constexpr pin_size_t kLeftPwm = D3;
 constexpr pin_size_t kLeftDirection = D4;
-constexpr pin_size_t kRightPwm = D6;
-constexpr pin_size_t kRightDirection = D7;
+constexpr pin_size_t kRightPwm = D5;
+constexpr pin_size_t kRightDirection = D6;
 constexpr pin_size_t kServo = D9;
-constexpr pin_size_t kLeftA = D2, kLeftB = D8;
-constexpr pin_size_t kRightA = D11, kRightB = D12;
+constexpr pin_size_t kLeftA = D10, kLeftB = D11;
+constexpr pin_size_t kRightA = D12, kRightB = D13;
 
 // Verify polarity and steering center with the chassis lifted.
 constexpr int kLeftDriveSign = 1, kRightDriveSign = -1;

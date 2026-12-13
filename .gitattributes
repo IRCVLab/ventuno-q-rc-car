@@ -1,3 +1,4 @@
+*.glb binary
 *.step binary
 *.stl binary
 *.3mf binary
@@ -8,4 +9,4 @@
 *.CATProduct binary
 *.CATDrawing binary
 *.pdf binary
-hardware/print/*.csv text eol=lf
+*.csv text eol=lf

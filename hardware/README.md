@@ -1,34 +1,43 @@
-# 차량 설계·출력 자료
+# RC카 v1 설계와 출력 파일
 
-## RC카 단일 배터리 회로도
+[전체 설계·출력 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/v1.0.0/RC-v1-MG996R-730.zip) · [차량 제원](vehicle-spec.md) · [부품표](bom.csv) · [12월 8일 설계 대비 수량 변화](purchase-changes.csv)
 
-[실사 회로도 PNG](single-battery-wiring.png) · [확대용 SVG](single-battery-wiring.svg) · [단자별 연결과 전원 한도](../README.md#차량과-회로) · [부품표](bom.csv)
+## 조립 파일
 
-DXF 3S 5250 mAh 한 팩을 VENTUNO Q의 J5에 연결하고 J8에서 MDD3A로 전원을 보낸다. MG996R은 UNO 5 V와 D9를 사용한다. 모터와 서보를 동시에 구동할 때의 전류는 실측 전이다.
+ZIP의 폴더 구조를 유지한 채 [RC_MG996R_v1_730.CATProduct](catia/RC_MG996R_v1_730.CATProduct)를 연다. 조립 파일은 `Parts`와 `Parts_NoShow_Planes` 아래 CATPart 80개를 참조한다. Git에서 내려받을 때도 [catia 폴더](catia/) 전체가 필요하다. 보드와 배선, 기준면은 기본 화면에서 숨겨 두었다.
 
-## 2026-12-08 CAD와 조향
+[전체 조립 STEP](RC_MG996R_v1_730.stp) · [보기용 GLB](RC_MG996R_v1_730.glb) · [조향각과 보정](steering/README.md)
 
-부품표의 전기 부품은 현재 회로를, 기계 부품은 12월 8일 CAD를 기준으로 한다. 아래 CAD와 구매 변경표는 이전 설계 기록이다. 과거 조립본의 배터리 배치와 MG90S 고정부는 현재 회로와 다르다.
+## 출력 파일
 
-| 자료 | 내용 |
-| --- | --- |
-| [CATIA 조립](catia/RC_Chassis_Assembly.CATProduct) | `catia/` 전체를 같은 구조로 내려받아 연다. `Parts/`는 8개 출력 부품, `Reference/`는 구매품과 체결품 참조다. |
-| [공유 구속 파라미터](catia/RC_Design_Parameters.CATPart) · [CATIA 도면](catia/RC_Dimensioned_Drawings.CATDrawing) · [도면 PDF](catia/RC_Dimensioned_Drawings.pdf) | 조향축과 좌우 부품의 공유 치수. 12월 8일 마지막 어댑터 아래턱 수정량은 별도 단면도에서 확인한다. |
-| [부품별 STEP](print/STEP) · [부품별 STL](print/STL) | CATIA 조립 기준 좌표, 단위 mm. 차체·좌우 너클·좌우 모터 클램프·타이로드·푸시로드·서보 어댑터. |
-| [P1S 8부품 플레이트](print/P1S.3mf) · [P2S 8부품 플레이트](print/P2S.3mf) | Bambu Studio에서 편집 가능한 출력 프로젝트. Ø0.4 mm 노즐, PLA Basic, 0.20 mm 레이어, Textured PEI, 자동 트리 서포트. |
-| [P2S 어댑터 단품](print/MG90S_Adapter_Lip_P2S.gcode.3mf) | 12월 8일 최종 어댑터 슬라이스 1개. 약 14분 26초, 1.18 g. |
-| [조향각·서보 PWM](steering/README.md) | 조향 코드에 쓰는 혼–좌우 바퀴 각도, 입력 방향과 PWM 보정 순서. |
-| [너클 비교](steering/knuckle-journal-sections.png) · [어댑터 단면](steering/adapter-lip-section.png) · [차체 서보 받침 단면](steering/servo-mount-sections.png) | 너클 축 Ø7.20 → Ø7.50 mm, 차체 보어 Ø7.70 mm, 지름 유격 0.50 → 0.20 mm. 어댑터 아래턱 끝 Y70.64 → 70.49 mm. |
-| [구매 변경표](purchase-changes.csv) | 12월 8일 설계의 체결 부품 변경 내역. |
+신규 한 대는 **본체 1개와 조향 5개**로 구성한다. 조향 판에는 좌우 너클, 타이로드, 푸시로드, 25T 혼이 들어 있다. 너클 한 쌍은 교체용이다.
 
-P1S·P2S G-code에서 아래턱 끝 외벽 중심이 약 0.15 mm 후퇴하는 것을 확인했다. 어댑터 단품에 새 서포트나 브리지 경로는 없었다. 두 프리셋에서 베드 온도 경고 `1000C001`이 남아 있다. 기존 어댑터 중앙 나사 주변 0.66 mm와 차체 서보 지지부 1.075 mm는 전체 생산 검수의 미해결 항목이다. 실물 조립과 하중 시험은 별도다. [설계 원칙](design/fdm-principles.md) · [검수 절차](design/fdm-validation.md)
+| 플레이트 | P1S | P2S |
+| --- | --- | --- |
+| 본체 1개 | [편집용](print/3MF/P1S/RC_v1_본체_P1S.3mf) · [슬라이스](print/GCODE/P1S/RC_v1_본체_P1S.gcode.3mf) · 9시간 42분 | [편집용](print/3MF/P2S/RC_v1_본체_P2S.3mf) · [슬라이스](print/GCODE/P2S/RC_v1_본체_P2S.gcode.3mf) · 9시간 30분 |
+| 조향 5개 | [편집용](print/3MF/P1S/RC_v1_조향5개_P1S.3mf) · [슬라이스](print/GCODE/P1S/RC_v1_조향5개_P1S.gcode.3mf) · 1시간 28분 | [편집용](print/3MF/P2S/RC_v1_조향5개_P2S.3mf) · [슬라이스](print/GCODE/P2S/RC_v1_조향5개_P2S.gcode.3mf) · 1시간 28분 |
+| 너클 좌우 한 쌍 | [편집용](print/3MF/P1S/RC_v1_너클730_좌우_P1S.3mf) · [슬라이스](print/GCODE/P1S/RC_v1_너클730_좌우_P1S.gcode.3mf) · 46분 | [편집용](print/3MF/P2S/RC_v1_너클730_좌우_P2S.3mf) · [슬라이스](print/GCODE/P2S/RC_v1_너클730_좌우_P2S.gcode.3mf) · 47분 |
 
-## 2026-12-07 SolidCraft와 조립 참고
+표의 시간은 Bambu Studio 예상값이다. 편집용 3MF와 기종별 G-code 3MF는 모두 **Generic PLA, Ø0.4 mm 노즐, 0.20 mm 레이어, Textured PEI, 베드 55°C, 자동 트리 서포트**를 사용한다. 다른 장비나 재료에는 편집용을 열어 다시 슬라이스한다. 밀폐 출력 관련 안내 `1000C001`은 이 설정에서 유지된다.
 
-[전체 조립 참고 STEP](vehicle-assembly-reference.step)은 SolidCraft에서 내보낸 12월 7일자 형상이다. 편집 원본 `vehicle-solidcraft-2026-12-07.sc`와 재생성용 입력 STEP은 [하드웨어 릴리스](https://github.com/IRCVLab/ventuno-q-rc-car/releases/tag/hardware-2026.12.08)에 있다. 기존 [11월 차체 STEP](chassis.step) · [STL](chassis.stl) · [나머지 출력 부품](print-parts-except-chassis.3mf)도 보관한다.
+| 출력 부품 | CATIA | 교환 형식 | 메시 |
+| --- | --- | --- | --- |
+| 차체 | [CATPart](catia/Parts_NoShow_Planes/Chassis_MG996R_v1.CATPart) | [STEP](print/STEP/Chassis_MG996R_v1.stp) | [STL](print/STL/Chassis_MG996R_v1.stl) |
+| 왼쪽 너클 | [CATPart](catia/Parts_NoShow_Planes/Knuckle_L_730_v1.CATPart) | [STEP](print/STEP/Knuckle_L_730_v1.stp) | [STL](print/STL/Knuckle_L_730_v1.stl) |
+| 오른쪽 너클 | [CATPart](catia/Parts_NoShow_Planes/Knuckle_R_730_v1.CATPart) | [STEP](print/STEP/Knuckle_R_730_v1.stp) | [STL](print/STL/Knuckle_R_730_v1.stl) |
+| 타이로드 | [CATPart](catia/Parts_NoShow_Planes/Tie_Rod_v1.CATPart) | [STEP](print/STEP/Tie_Rod_v1.stp) | [STL](print/STL/Tie_Rod_v1.stl) |
+| 푸시로드 | [CATPart](catia/Parts_NoShow_Planes/Pushrod_Level_v1.CATPart) | [STEP](print/STEP/Pushrod_Level_v1.stp) | [STL](print/STL/Pushrod_Level_v1.stl) |
+| 25T 서보 혼 | [CATPart](catia/Parts_NoShow_Planes/MG996R_25T_v1.CATPart) | [STEP](print/STEP/MG996R_25T_v1.stp) | [STL](print/STL/MG996R_25T_v1.stl) |
 
-[SolidCraft 참고 형상 생성기](design/rebuild_solidcraft_reference.py)는 이전 형상의 이력을 재현한다. Python 3.10, CadQuery 2.7.0, trimesh 5.2.2가 필요하다. 릴리스의 `vehicle-before-solidcraft-revision.step`을 저장소의 `build/`에 넣으면 저장소 루트에서 아래 명령을 실행할 수 있다. SolidCraft 네이티브 피처 수정 모드는 호환되는 `solidcraft-cli`와 원본 `.sc`를 사용한다.
+[각인 위치](steering/RC_v1_각인위치.png) · [각인 출력 경로](steering/RC_v1_각인_출력경로.png) · [너클과 차체 단면](steering/RC_v1_너클730_단면비교.png) · [FDM 설계 원칙](design/fdm-principles.md) · [검수 절차](design/fdm-validation.md)
 
-```sh
-python3 hardware/design/rebuild_solidcraft_reference.py extract
-```
+## 전장과 조립
+
+[배선도 PNG](single-battery-wiring.png) · [배선도 SVG](single-battery-wiring.svg) · [핀과 전원 한도](../README.md#차량과-회로)
+
+- DXF 3S 한 팩을 J5에 연결하고 J8에서 MDD3A로 전원을 보낸다. 보드·서보·구동계가 동시에 작동할 때의 전류와 전압 강하는 실측 전이다.
+- 서보 장착 귀 네 곳에 동봉 고무와 황동 부싱을 쓴다. 출력 혼은 중심 나사로 고정한다. 실물 스플라인 결합과 조향 끝점은 조립한 차량에서 확인한다.
+- 전방 카메라는 왼쪽 CAMERA0, 오른쪽 CAMERA2를 사용한다. 중앙 후방 IMX577은 상단 두 점에 고정하고 CAMERA1에 연결한다.
+- 부품표의 수량은 한 대의 조립 기준이다. 하네스는 세트로 묶고 동봉품을 구분했다. 수량 변화표는 보유 재고를 차감하기 전의 설계 비교다.
+
+[Arduino Uno 일체형 신호등](traffic-signal-integral/사용법.md) · [이전 RC카 설계 자료](https://github.com/IRCVLab/ventuno-q-rc-car/tree/7e85ec62818d7478e8b770d9ea873eec311afe49/hardware) · [SolidCraft 원본](https://github.com/IRCVLab/ventuno-q-rc-car/releases/tag/hardware-2026.12.08)

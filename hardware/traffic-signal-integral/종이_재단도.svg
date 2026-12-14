@@ -1,14 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="130mm" height="80mm" viewBox="0 0 130 80" role="img" aria-label="4등용 불투명 종이 실물 크기 재단도">
-<style>text{font-family:"Malgun Gothic",Arial,sans-serif}</style>
-<rect width="130" height="80" fill="#fff"/>
-<text x="8" y="10" fill="#102330" font-size="5">가로 4등 · 종이 재단도</text>
-<text x="8" y="17" fill="#102330" font-size="3.0">100% 실제 크기로 인쇄 · 아래 기준선이 50 mm인지 확인</text>
-<text x="16" y="25" fill="#102330" font-size="2.9">손잡이 쪽</text><text x="81" y="25" fill="#102330" font-size="2.9">삽입 방향 →</text>
-<g fill="none" stroke="#14232e" stroke-width=".25">
-<rect x="16" y="29" width="88" height="18.4"/>
-<circle cx="33.6" cy="38.2" r="5.37"/><text x="33.6" y="52.8" fill="#102330" stroke="none" font-size="2.8" text-anchor="middle">적색</text><circle cx="53.6" cy="38.2" r="5.37"/><text x="53.6" y="52.8" fill="#102330" stroke="none" font-size="2.8" text-anchor="middle">황색</text><polygon points="68.530,38.200 73.308,34.430 73.308,36.737 78.540,36.737 78.540,39.663 73.308,39.663 73.308,41.970"/><text x="73.6" y="52.8" fill="#102330" stroke="none" font-size="2.8" text-anchor="middle">좌회전</text><circle cx="93.6" cy="38.2" r="5.37"/><text x="93.6" y="52.8" fill="#102330" stroke="none" font-size="2.8" text-anchor="middle">직진</text>
-</g>
-<text x="16" y="58" fill="#102330" font-size="3.0">88 × 18.4 mm 한 장 · 외곽과 등화 구멍 네 곳을 오려냅니다.</text>
-<path d="M16 68H66 M16 66V70 M66 66V70" stroke="#102330" stroke-width=".28"/>
-<text x="32" y="76" fill="#102330" font-size="3">50 mm</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="115mm" height="61mm" viewBox="0 0 115 61" xml:lang="ko" role="img">
+  <title>가로 신호등용 종이 한 장 재단도</title>
+  <g fill="#101820" font-family="Malgun Gothic, sans-serif">
+    <text x="8" y="8" font-size="4.2" font-weight="bold">가로 신호등 종이 · 84 × 18.4 mm</text>
+    <text x="8" y="14" font-size="2.95">100%로 인쇄한 뒤 아래 기준선이 20 mm인지 확인합니다.</text>
+    <text x="8" y="43" font-size="2.95">흰색 확산지는 바깥 실선만 잘라 한 장으로 넣습니다.</text>
+    <text x="8" y="48" font-size="2.95">빛이 통과하지 않는 종이는 점선 원 4곳도 오립니다.</text>
+    <text x="32" y="56" font-size="3">20 mm</text>
+  </g>
+  <path fill="none" stroke="#000" stroke-width=".23" d="M8 20h84v18.4H8z M8 54v4m0-2h20m0-2v4"/>
+  <g fill="none" stroke="#4b5961" stroke-width=".20" stroke-dasharray=".8 .5">
+    <circle cx="20" cy="29.2" r="6.35"/>
+    <circle cx="40" cy="29.2" r="6.35"/>
+    <circle cx="60" cy="29.2" r="6.35"/>
+    <circle cx="80" cy="29.2" r="6.35"/>
+  </g>
 </svg>

@@ -31,9 +31,14 @@ LED_FLANGE = 5.9
 LED_ENTRY = 6.35
 LED_SEAT_Y = -8.4
 HORIZONTAL_X = 201
-PAPER_STOP_X = 160.6
-PAPER_LENGTH = 88
+PAPER_LEFT = 159.0
+PAPER_LENGTH = 84.0
 PAPER_HEIGHT = 18.4
+PAPER_BACK = 5.80
+PAPER_THICKNESS = .15
+BEZEL_BACK = 6.03
+BEZEL_FRONT = 8.15
+BEZEL_HOOD_DEPTH = 7.0
 REFLECTOR_REAR = -11.30
 REFLECTOR_FACE = 5.78
 TUBE_RADIUS = 8.45
@@ -202,15 +207,50 @@ def tube_cut(x,z):
     return entry.fuse(seat,throat,bell,mouth).clean()
 
 
-def paper_guides():
-    lower = [(5.15, 177.2), (8.95, 177.2), (8.95, 181.12),
-             (6.95, 180.6), (5.15, 180.6)]
-    upper = [(y, 380 - z) for y, z in lower]
-    end_stop = block(159.3, PAPER_STOP_X, 5.18, 7.9, 183.4, 196.6)
-    visor = y_z_section(159.8, 243.6, [(5.15, 200), (8.9, 199.95),
-                         (VISOR_TIP, 201.05), (VISOR_TIP, 203.2), (5.15, 203.2)])
-    return y_z_section(158.8, 245, lower).fuse(
-        y_z_section(158.8, 245, upper), end_stop, visor)
+def front_paper():
+    return block(PAPER_LEFT,PAPER_LEFT+PAPER_LENGTH,PAPER_BACK,
+                 PAPER_BACK+PAPER_THICKNESS,190-PAPER_HEIGHT/2,190+PAPER_HEIGHT/2)
+
+
+def bezel_seats():
+    # The dark stops locate the sheet and the cover without covering the apertures.
+    rails=[
+        block(158.0,244.0,5.12,BEZEL_BACK,178.6,180.65),
+        block(158.0,244.0,5.12,BEZEL_BACK,199.35,201.05),
+        block(157.80,158.85,5.12,BEZEL_BACK,180.55,199.45),
+        block(243.15,244.20,5.12,BEZEL_BACK,180.55,199.45),
+    ]
+    return rails
+
+
+def bezel_snap_geometry():
+    # Long slotted leaves flex outwards in the bed plane. The lower leaf is mirrored.
+    slot=block(182,201.65,REAR-.2,5.50,201.25,202.57)
+    slot=slot.fuse(axis_cylinder(182,201.91,.66,REAR-.2,5.50),
+                   block(201.25,202.67,REAR-.2,5.50,201.25,205.2))
+    hook=y_z_section(197.00,200.97,[(3.15,202.58),(3.15,204.99),
+        (5.50,206.74),(9.36,206.74),(9.58,205.97),(8.54,203.83),
+        (7.86,203.83),(6.60,204.60),(5.50,204.60)])
+    return (slot,slot.mirror("XY",(0,0,190))), (hook,hook.mirror("XY",(0,0,190)))
+
+
+def front_bezel():
+    plate=front_profile(corners(86.8,28.44,2.5,201,190),BEZEL_BACK,BEZEL_FRONT)
+    notch=block(196.68,201.29,6.98,BEZEL_FRONT+.18,203.59,205.08)
+    holes=[]
+    hoods=[]
+    for tag,x,z in LED_STATIONS[:4]:
+        if tag=="left_green":
+            sections=[cq.Wire.makePolygon([cq.Vector(u,y,v) for u,v in arrow_points(x,z,1,s)],
+                      close=True) for y,s in ((BEZEL_BACK-.05,.57),(BEZEL_FRONT+.06,.61))]
+            holes.append(cq.Solid.makeLoft(sections,ruled=True))
+        else:
+            holes.append(axis_cone(x,z,5.82,6.27,BEZEL_BACK-.05,BEZEL_FRONT+.06))
+        angles=list(range(9,172,6))
+        outer=[(x+8.75*cos(radians(a)),z+8.75*sin(radians(a))) for a in angles]
+        inner=[(x+6.70*cos(radians(a)),z+6.70*sin(radians(a))) for a in reversed(angles)]
+        hoods.append(front_profile(outer+inner,BEZEL_FRONT-.14,BEZEL_FRONT+BEZEL_HOOD_DEPTH))
+    return plate.fuse(*hoods).cut(notch,notch.mirror("XY",(0,0,190)),*holes).clean()
 
 
 def white_reflector():
@@ -274,8 +314,9 @@ def signal_body():
     ports=[axis_cone(x,z,3.36,3.28,REAR-.15,REFLECTOR_REAR) for _,x,z in LED_STATIONS[:4]]
     spring=profile([(162.12,-6.10),(163.07,-4.91),(163.07,-4.24),
                     (162.12,-3.14)],183.0,186.2)
-    body=body.fuse(paper_guides()).cut(pocket,*ports,*reflector_latch_cut())
-    body=body.fuse(spring,spring.mirror("YZ",(201,0,0)))
+    bezel_slots,bezel_hooks=bezel_snap_geometry()
+    body=body.fuse(*bezel_seats()).cut(pocket,*ports,*reflector_latch_cut(),*bezel_slots)
+    body=body.fuse(spring,spring.mirror("YZ",(201,0,0)),*bezel_hooks)
     return body.cut(*(side_turn(c) for c in side_cuts)).clean()
 
 
@@ -326,7 +367,7 @@ def installed_led(tag,x,z):
 def assembly_parts():
     tray,lid=tray_and_cover()
     return {"signal_body":signal_body(),"base_tray":tray,"base_lid":lid,
-            "white_reflector":white_reflector()}
+            "white_reflector":white_reflector(),"front_bezel":front_bezel()}
 
 
 def print_orientation(parts):
@@ -334,7 +375,8 @@ def print_orientation(parts):
     lid=parts["base_lid"].rotate((0,0,0),(1,0,0),180)
     reflector=parts["white_reflector"].rotate((0,0,0),(1,0,0),90)
     return {"signal_body":body,"base_tray":parts["base_tray"],"base_lid":lid,
-            "white_reflector":reflector}
+            "white_reflector":reflector,
+            "front_bezel":parts["front_bezel"].rotate((0,0,0),(1,0,0),90)}
 
 
 def generate():

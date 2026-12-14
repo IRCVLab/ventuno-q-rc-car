@@ -10,3 +10,4 @@
 *.CATDrawing binary
 *.pdf binary
 *.csv text eol=lf
+board/*.sh text eol=lf

@@ -16,6 +16,8 @@ constexpr int kLeftDriveSign = 1, kRightDriveSign = -1;
 constexpr int kLeftEncoderSign = 1, kRightEncoderSign = -1;
 constexpr int kSteerCenterUs = 1500, kSteerTravelUs = 120, kSteerSign = 1;
 constexpr int kDriveDuty = 77;                 // 30% of 255
+constexpr int kFpvRange = 100;
+constexpr int kInsideReductionPercent = 32;   // Cap the reduction before real-car tuning.
 constexpr int kRampStep = 10;
 constexpr uint32_t kRampIntervalMs = 20;
 constexpr uint32_t kCommandTimeoutMs = 300;
@@ -34,6 +36,7 @@ HardwareServo steering;
 bool steeringReady = false;
 int throttle = 0, steer = 0, driveDirection = 1, duty = 0;
 bool commandActive = false;
+bool fpvOwnsDrive = false;
 uint32_t lastCommandMs = 0, lastRampMs = 0, stoppedMs = 0;
 
 uint8_t encoderState(const Encoder &encoder) {
@@ -66,8 +69,11 @@ void writeMotor(pin_size_t pwmPin, pin_size_t directionPin, int direction, int m
 }
 
 void writeDrive(int magnitude) {
-  writeMotor(kLeftPwm, kLeftDirection, driveDirection * kLeftDriveSign, magnitude);
-  writeMotor(kRightPwm, kRightDirection, driveDirection * kRightDriveSign, magnitude);
+  const int reduction = fpvOwnsDrive ? magnitude * abs(steer) * kInsideReductionPercent / 10000 : 0;
+  const int left = steer < 0 ? magnitude - reduction : magnitude;
+  const int right = steer > 0 ? magnitude - reduction : magnitude;
+  writeMotor(kLeftPwm, kLeftDirection, driveDirection * kLeftDriveSign, left);
+  writeMotor(kRightPwm, kRightDirection, driveDirection * kRightDriveSign, right);
 }
 
 void brake(uint32_t now) {
@@ -82,24 +88,45 @@ void setSteering(int next) {
   if (next == steer) return;
   steer = next;
   if (steeringReady) {
-    steering.writeMicroseconds(kSteerCenterUs + steer * kSteerTravelUs * kSteerSign);
+    steering.writeMicroseconds(kSteerCenterUs + steer * kSteerTravelUs * kSteerSign / kFpvRange);
   }
 }
 
-String setDrive(int nextThrottle, int nextSteer) {
-  const uint32_t now = millis();
-  if (!steeringReady || nextThrottle < -1 || nextThrottle > 1 || nextSteer < -1 || nextSteer > 1) {
-    commandActive = false;
-    throttle = 0;
-    brake(now);
-    setSteering(0);
-    return String("ERR");
-  }
+void stopDrive(uint32_t now) {
+  commandActive = false;
+  fpvOwnsDrive = false;
+  throttle = 0;
+  brake(now);
+  setSteering(0);
+}
+
+void applyCommand(int nextThrottle, int nextSteer, uint32_t now) {
   commandActive = true;
   lastCommandMs = now;
   throttle = nextThrottle;
-  if (throttle == 0 || throttle != driveDirection) brake(now);
+  if (throttle == 0 || throttle * driveDirection < 0) brake(now);
   setSteering(nextSteer);
+}
+
+bool setFpvDrive(int nextThrottle, int nextSteer) {
+  const uint32_t now = millis();
+  if (!steeringReady || nextThrottle < -kFpvRange || nextThrottle > kFpvRange ||
+      nextSteer < -kFpvRange || nextSteer > kFpvRange) return false;
+  if (!fpvOwnsDrive && (nextThrottle != 0 || nextSteer != 0)) return false;
+  if (!fpvOwnsDrive) stopDrive(now);
+  fpvOwnsDrive = true;
+  applyCommand(nextThrottle, nextSteer, now);
+  return true;
+}
+
+String setDrive(int nextThrottle, int nextSteer) {
+  if (fpvOwnsDrive) return String("ERR");
+  const uint32_t now = millis();
+  if (!steeringReady || nextThrottle < -1 || nextThrottle > 1 || nextSteer < -1 || nextSteer > 1) {
+    stopDrive(now);
+    return String("ERR");
+  }
+  applyCommand(nextThrottle * kFpvRange, nextSteer * kFpvRange, now);
 
   noInterrupts();
   const int32_t left = leftEncoder.count, right = rightEncoder.count;
@@ -130,24 +157,24 @@ void setup() {
 
   if (Bridge.begin()) {
     Bridge.provide_safe("rc_set_drive", setDrive);
+    Bridge.provide_safe("rc_fpv_drive", setFpvDrive);
   }
 }
 
 void loop() {
   const uint32_t now = millis();
   if (commandActive && now - lastCommandMs >= kCommandTimeoutMs) {
-    commandActive = false;
-    throttle = 0;
-    brake(now);
-    setSteering(0);
+    stopDrive(now);
   }
   if (commandActive && throttle != 0 && now - lastRampMs >= kRampIntervalMs) {
-    if (throttle != driveDirection && now - stoppedMs >= kReverseDelayMs) {
-      driveDirection = throttle;
+    const int requestedDirection = throttle > 0 ? 1 : -1;
+    if (requestedDirection != driveDirection && now - stoppedMs >= kReverseDelayMs) {
+      driveDirection = requestedDirection;
       writeDrive(0);
     }
-    if (throttle == driveDirection && duty < kDriveDuty) {
-      duty = min(duty + kRampStep, kDriveDuty);
+    if (requestedDirection == driveDirection) {
+      const int target = (abs(throttle) * kDriveDuty + kFpvRange / 2) / kFpvRange;
+      duty = min(duty + kRampStep, target);
       writeDrive(duty);
     }
     lastRampMs = now;

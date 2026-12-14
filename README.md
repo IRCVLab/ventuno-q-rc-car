@@ -14,6 +14,8 @@
 
 ![차체 앞쪽 세로 지지대와 조향 부품 5개의 v1 각인 위치](hardware/steering/RC_v1_각인위치.png)
 
+Android 휴대폰으로 비례 조종과 카메라 영상을 쓰려면 [VENTUNO FPV 앱과 보드 설치 안내](https://github.com/IRCVLab/ventuno-q-rc-car/releases/tag/fpv-v1.0.0)를 연다. 블루투스와 같은 네트워크의 Wi-Fi를 지원한다.
+
 ## 키보드 주행
 
 App Lab에서 [v1 키보드 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/v1.0.0/ventuno-q-rc-keyboard-v1.zip)을 Import App으로 가져오거나 VENTUNO Q 터미널에서 아래 명령을 실행한다.

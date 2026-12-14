@@ -1,0 +1,269 @@
+package lab.ircv.ventuno.fpv;
+
+import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothSocket;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.os.SystemClock;
+import android.util.Base64;
+
+import java.io.Closeable;
+import java.io.DataInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.security.GeneralSecurityException;
+import java.security.MessageDigest;
+import java.security.cert.CertificateException;
+import java.security.cert.X509Certificate;
+import java.util.Arrays;
+import java.util.UUID;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLSocket;
+import javax.net.ssl.TrustManager;
+import javax.net.ssl.X509TrustManager;
+
+final class FpvLink {
+    static final UUID SERVICE = UUID.fromString("776835bf-3e2f-45de-bc9b-c84590027f8f");
+    static final String[] PRESETS = {"빠르게 · 160×90 / 10 fps", "균형 · 240×136 / 8 fps",
+            "선명하게 · 320×180 / 5 fps"};
+    static final String[] WIFI_PRESETS = {"빠르게 · 480×270 / 15 fps", "균형 · 640×360 / 15 fps",
+            "선명하게 · 960×540 / 15 fps"};
+    private static final int[] BT_FRAME_INTERVAL = {100, 125, 200};
+    private static final int WIFI_PORT = 8742;
+
+    private final long startedAt = SystemClock.elapsedRealtime();
+    private final BluetoothDevice device;
+    private final String host;
+    private final byte[] wifiKey;
+    private Closeable socket;
+    private volatile boolean closed;
+    private volatile int demand;
+    private volatile long inputAt;
+    private volatile int selection;
+    private volatile long drivePendingAt;
+    private volatile int videoPending = -1;
+    volatile long lastAckAt;
+    volatile boolean controllerReady;
+    volatile String error;
+    volatile Frame frame;
+
+    static final class Frame {
+        final Bitmap image;
+        final int selection;
+        final long time = SystemClock.elapsedRealtime();
+
+        Frame(Bitmap image, int selection) {
+            this.image = image;
+            this.selection = selection;
+        }
+    }
+
+    FpvLink(BluetoothDevice device, int initialSelection) {
+        this.device = device;
+        host = null;
+        wifiKey = null;
+        selection = initialSelection;
+    }
+
+    FpvLink(String host, String key, int initialSelection) {
+        device = null;
+        this.host = host;
+        wifiKey = Base64.decode(key, Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING);
+        if (wifiKey.length != 48) throw new IllegalArgumentException("Invalid Wi-Fi key");
+        selection = initialSelection;
+    }
+
+    boolean isWifi() {
+        return wifiKey != null;
+    }
+
+    void start() {
+        new Thread(this::connectAndRead, "fpv-reader").start();
+    }
+
+    void input(int throttle, int steering) {
+        demand = (throttle & 255) << 8 | steering & 255;
+        inputAt = SystemClock.elapsedRealtime();
+    }
+
+    void select(int next) {
+        selection = next;
+    }
+
+    void checkConnectTimeout() {
+        if (lastAckAt == 0 && SystemClock.elapsedRealtime() - startedAt > 12000) {
+            fail("차량 응답 없음");
+        }
+    }
+
+    boolean isClosed() {
+        return closed;
+    }
+
+    private synchronized void track(Closeable connection) throws IOException {
+        if (closed) {
+            connection.close();
+            throw new IOException("Connection closed");
+        }
+        socket = connection;
+    }
+
+    synchronized void close() {
+        closed = true;
+        if (socket != null) {
+            try {
+                socket.close();
+            } catch (IOException ignored) {
+                // The vehicle also has an independent command watchdog.
+            }
+        }
+    }
+
+    private synchronized void fail(String message) {
+        if (!closed) {
+            error = message;
+            close();
+        }
+    }
+
+    private void bluetooth() throws IOException {
+        BluetoothSocket connection = device.createRfcommSocketToServiceRecord(SERVICE);
+        track(connection);
+        connection.connect();
+        exchange(connection.getInputStream(), connection.getOutputStream());
+    }
+
+    private void wifi() throws IOException, GeneralSecurityException {
+        byte[] pin = Arrays.copyOfRange(wifiKey, 0, 32);
+        X509TrustManager trust = new X509TrustManager() {
+            @Override public void checkServerTrusted(X509Certificate[] chain, String authType)
+                    throws CertificateException {
+                if (chain == null || chain.length == 0) throw new CertificateException("No vehicle certificate");
+                chain[0].checkValidity();
+                try {
+                    byte[] fingerprint = MessageDigest.getInstance("SHA-256").digest(chain[0].getEncoded());
+                    if (!MessageDigest.isEqual(pin, fingerprint)) throw new CertificateException("Vehicle key mismatch");
+                } catch (java.security.NoSuchAlgorithmException exception) {
+                    throw new CertificateException(exception);
+                }
+            }
+            @Override public void checkClientTrusted(X509Certificate[] chain, String authType)
+                    throws CertificateException {
+                throw new CertificateException("Unexpected client certificate");
+            }
+            @Override public X509Certificate[] getAcceptedIssuers() { return new X509Certificate[0]; }
+        };
+        SSLContext tls = SSLContext.getInstance("TLS");
+        tls.init(null, new TrustManager[]{trust}, null);
+        Socket tcp = new Socket();
+        track(tcp);
+        tcp.setTcpNoDelay(true);
+        tcp.connect(new InetSocketAddress(host, WIFI_PORT), 3500);
+        SSLSocket connection = (SSLSocket) tls.getSocketFactory().createSocket(tcp, host, WIFI_PORT, true);
+        track(connection);
+        connection.setSoTimeout(3500);
+        connection.startHandshake();
+        OutputStream output = connection.getOutputStream();
+        byte[] auth = new byte[20];
+        auth[0] = 'W';
+        auth[1] = 'F';
+        auth[2] = 'P';
+        auth[3] = '1';
+        System.arraycopy(wifiKey, 32, auth, 4, 16);
+        output.write(auth);
+        connection.setSoTimeout(1500);
+        exchange(connection.getInputStream(), output);
+    }
+
+    private void connectAndRead() {
+        String kind = isWifi() ? "Wi-Fi" : "블루투스";
+        try {
+            if (isWifi()) wifi();
+            else bluetooth();
+        } catch (IOException | GeneralSecurityException | SecurityException exception) {
+            fail(lastAckAt == 0 ? kind + " 연결 실패" : kind + " 연결 끊김");
+        } finally {
+            close();
+        }
+    }
+
+    private void exchange(InputStream source, OutputStream output) throws IOException {
+        DataInputStream input = new DataInputStream(source);
+        new Thread(() -> write(output), "fpv-writer").start();
+        byte[] jpeg = new byte[(isWifi() ? 192 : 16) * 1024];
+        while (!closed) {
+            int kind = input.readUnsignedByte();
+            int length = input.readInt();
+            if (kind == 'A' && length == 1) {
+                int result = input.readUnsignedByte();
+                if (controllerReady && result != 1) {
+                    fail("STM32 응답이 끊겼습니다");
+                    return;
+                }
+                controllerReady = result == 1;
+                lastAckAt = SystemClock.elapsedRealtime();
+                drivePendingAt = 0;
+            } else if (kind == 'J' && length >= 0 && length <= jpeg.length && videoPending >= 0) {
+                int requested = videoPending;
+                input.readFully(jpeg, 0, length);
+                videoPending = -1;
+                if (length > 0 && requested == selection) {
+                    BitmapFactory.Options options = new BitmapFactory.Options();
+                    options.inPreferredConfig = Bitmap.Config.RGB_565;
+                    options.inJustDecodeBounds = true;
+                    BitmapFactory.decodeByteArray(jpeg, 0, length, options);
+                    if (options.outWidth < 1 || options.outWidth > 960 ||
+                            options.outHeight < 1 || options.outHeight > 540) continue;
+                    options.inJustDecodeBounds = false;
+                    Bitmap image = BitmapFactory.decodeByteArray(jpeg, 0, length, options);
+                    if (image != null) frame = new Frame(image, requested);
+                }
+            } else {
+                throw new IOException("Unrecognized FPV packet");
+            }
+        }
+    }
+
+    private void write(OutputStream output) {
+        long nextDrive = 0;
+        long nextVideo = 0;
+        byte[] command = new byte[3];
+        try {
+            while (!closed) {
+                long now = SystemClock.elapsedRealtime();
+                if (drivePendingAt != 0 && now - drivePendingAt > 650) {
+                    fail("차량 응답이 끊겼습니다");
+                    return;
+                }
+                if (now >= nextDrive && drivePendingAt == 0) {
+                    int value = controllerReady && now - inputAt < 150 ? demand : 0;
+                    command[0] = 'D';
+                    command[1] = (byte) (value >> 8);
+                    command[2] = (byte) value;
+                    drivePendingAt = now;
+                    output.write(command);
+                    nextDrive = now + 50;
+                }
+                int wanted = selection;
+                if (now >= nextVideo && videoPending < 0 && lastAckAt != 0) {
+                    int preset = wanted / 3;
+                    command[0] = 'V';
+                    command[1] = (byte) preset;
+                    command[2] = (byte) (wanted % 3);
+                    videoPending = wanted;
+                    output.write(command);
+                    nextVideo = now + (isWifi() ? 66 : BT_FRAME_INTERVAL[preset]);
+                }
+                Thread.sleep(12);
+            }
+        } catch (IOException exception) {
+            fail(isWifi() ? "Wi-Fi 연결 끊김" : "블루투스 연결 끊김");
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            close();
+        }
+    }
+}

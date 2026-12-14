@@ -2,10 +2,8 @@ package lab.ircv.ventuno.fpv;
 
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
-import android.graphics.Typeface;
 import android.view.MotionEvent;
 import android.view.View;
 
@@ -24,7 +22,7 @@ final class AxisView extends View {
         this.vertical = vertical;
         this.changed = changed;
         density = getResources().getDisplayMetrics().density;
-        setContentDescription(vertical ? "전진 후진 레버" : "좌우 조향 레버");
+        setContentDescription(vertical ? "전후 레버" : "좌우 레버");
         setClickable(true);
     }
 
@@ -80,7 +78,7 @@ final class AxisView extends View {
 
     @Override protected void onDraw(Canvas canvas) {
         float cx = getWidth() / 2f;
-        float cy = (getHeight() - 24 * density) / 2f;
+        float cy = getHeight() / 2f;
         float limit = travel();
         float knob = 19 * density;
         if (vertical) {
@@ -115,14 +113,5 @@ final class AxisView extends View {
             if (vertical) canvas.drawLine(x - 6 * density, y + d, x + 6 * density, y + d, paint);
             else canvas.drawLine(x + d, y - 6 * density, x + d, y + 6 * density, paint);
         }
-
-        paint.setColor(Color.WHITE);
-        paint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        paint.setTextAlign(Paint.Align.CENTER);
-        paint.setTextSize(12 * density);
-        String label = vertical ? "전진 / 후진" : "좌 / 우 조향";
-        paint.setShadowLayer(3 * density, 0, density, Color.BLACK);
-        canvas.drawText(label, cx, getHeight() - 6 * density, paint);
-        paint.clearShadowLayer();
     }
 }

@@ -27,7 +27,7 @@ import javax.net.ssl.X509TrustManager;
 
 final class FpvLink {
     static final UUID SERVICE = UUID.fromString("776835bf-3e2f-45de-bc9b-c84590027f8f");
-    static final String[] PRESETS = {"빠르게 · 160×90 / 10 fps", "균형 · 240×136 / 8 fps",
+    static final String[] PRESETS = {"빠르게 · 160×90 / 10 fps", "균형 · 256×144 / 8 fps",
             "선명하게 · 320×180 / 5 fps"};
     static final String[] WIFI_PRESETS = {"빠르게 · 480×270 / 15 fps", "균형 · 640×360 / 15 fps",
             "선명하게 · 960×540 / 15 fps"};

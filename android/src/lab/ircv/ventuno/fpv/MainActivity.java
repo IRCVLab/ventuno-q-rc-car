@@ -13,6 +13,7 @@ import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.os.Build;
 import android.os.Bundle;
@@ -39,7 +40,6 @@ import java.util.Comparator;
 import java.util.List;
 
 public final class MainActivity extends Activity {
-    private static final int BODY = 0xFF10151E;
     private static final int PANEL = 0xE71B2530;
     private static final int TEXT = 0xFFF0F7FA;
     private static final int MUTED = 0xFFB5C8D3;
@@ -54,7 +54,7 @@ public final class MainActivity extends Activity {
     private FpvLink link;
     private FpvLink.Frame shown;
     private ImageView video;
-    private TextView empty, status, readout, imageStatus;
+    private TextView status, imageStatus;
     private Button connect, stop;
     private AxisView throttle, steer;
     private FrameLayout controls;
@@ -123,17 +123,11 @@ public final class MainActivity extends Activity {
 
     private void createDriveScreen() {
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(BODY);
+        root.setBackgroundColor(Color.BLACK);
         video = new ImageView(this);
-        video.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        video.setScaleType(ImageView.ScaleType.FIT_CENTER);
         video.setContentDescription("차량 카메라 영상");
         root.addView(video, fill());
-
-        empty = label("차량 카메라", 23, MUTED, true);
-        empty.setGravity(Gravity.CENTER);
-        FrameLayout.LayoutParams center = new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER);
-        center.bottomMargin = dp(36);
-        root.addView(empty, center);
 
         controls = new FrameLayout(this);
         controls.setMotionEventSplittingEnabled(true);
@@ -142,49 +136,15 @@ public final class MainActivity extends Activity {
         steer = new AxisView(this, false, this::publishInput);
         positionLevers();
 
-        LinearLayout header = row();
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(dp(12), dp(3), dp(6), dp(3));
-        header.setBackground(shape(PANEL, 14));
-        FrameLayout.LayoutParams top = new FrameLayout.LayoutParams(-1, dp(54), Gravity.TOP);
-        top.setMargins(dp(22), dp(12), dp(22), 0);
-        root.addView(header, top);
-        LinearLayout info = column();
-        info.addView(label("VENTUNO FPV", 15, TEXT, true));
-        status = label(disconnected, 12, MUTED, false);
-        status.setSingleLine();
-        status.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        info.addView(status);
-        header.addView(info, new LinearLayout.LayoutParams(0, -2, 1));
-        stop = button("정지", STOP, 0xFF47272C);
-        stop.setOnClickListener(view -> {
-            dropLink("정지 · 다시 연결하세요");
-        });
-        header.addView(stop, new LinearLayout.LayoutParams(dp(88), -1));
-        connect = button("차량 연결", DRIVE, 0xFF243841);
-        connect.setOnClickListener(view -> {
-            if (link == null) chooseTransport();
-            else dropLink("연결 해제");
-        });
-        header.addView(connect, insetButton(104));
-        Button settings = button("설정", TEXT, 0xFF273642);
-        settings.setOnClickListener(view -> openSettings());
-        header.addView(settings, insetButton(70));
-
-        LinearLayout footer = column();
-        footer.setGravity(Gravity.CENTER);
-        footer.setPadding(dp(11), dp(5), dp(11), dp(5));
-        footer.setBackground(shape(PANEL, 9));
-        readout = label("구동 0%   ·   조향 0%", 12, TEXT, true);
-        readout.setGravity(Gravity.CENTER);
-        imageStatus = label("", 11, MUTED, false);
-        imageStatus.setGravity(Gravity.CENTER);
-        footer.addView(readout);
-        footer.addView(imageStatus);
-        FrameLayout.LayoutParams bottom = new FrameLayout.LayoutParams(-2, -2,
-                Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM);
-        bottom.bottomMargin = dp(14);
-        root.addView(footer, bottom);
+        Button menu = button("☰", TEXT, 0xB319212B);
+        menu.setTextSize(21);
+        menu.setBackground(new InsetDrawable(menu.getBackground(), dp(7)));
+        menu.setContentDescription("설정");
+        menu.setOnClickListener(view -> openSettings());
+        FrameLayout.LayoutParams corner = new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.TOP | Gravity.RIGHT);
+        corner.topMargin = dp(4);
+        corner.rightMargin = dp(8);
+        root.addView(menu, corner);
         setContentView(root);
         refresh();
     }
@@ -317,9 +277,9 @@ public final class MainActivity extends Activity {
     }
 
     private void publishInput() {
-        int power = throttle.value() * speed / 100;
-        setText(readout, "구동 " + power + "%   ·   조향 " + steer.value() + "%");
-        if (link != null) link.input(settingsOpen ? 0 : power, settingsOpen ? 0 : steer.value());
+        if (link != null) {
+            link.input(settingsOpen ? 0 : throttle.value() * speed / 100, settingsOpen ? 0 : steer.value());
+        }
     }
 
     private void dropLink(String message) {
@@ -351,13 +311,6 @@ public final class MainActivity extends Activity {
         }
         throttle.setEnabled(ready);
         steer.setEnabled(ready);
-        setText(status, link == null ? disconnected : (ready ? (wifi ? "Wi-Fi" : "BT") + " · " + deviceName :
-                (settingsOpen && link.controllerReady ? "설정 중 · 차량 정지" :
-                 (link.lastAckAt == 0 ? (wifi ? "Wi-Fi 연결 중" : "블루투스 연결 중") : "STM32 확인 중"))));
-        status.setTextColor(ready ? DRIVE : MUTED);
-        setText(connect, link == null ? "차량 연결" : "연결 해제");
-        stop.setEnabled(link != null);
-
         FpvLink.Frame frame = link == null ? null : link.frame;
         boolean live = frame != null && frame.selection == selection(wifi) &&
                 SystemClock.elapsedRealtime() - frame.time < 1300;
@@ -368,10 +321,18 @@ public final class MainActivity extends Activity {
             shown = null;
             video.setImageDrawable(null);
         }
-        empty.setVisibility(live ? View.GONE : View.VISIBLE);
-        setText(empty, link == null ? "차량 카메라" : "영상 대기");
-        setText(imageStatus, live ? "실시간 · CAMERA" + camera :
-                (link == null ? "블루투스 / Wi-Fi" : "카메라 " + camera + " 연결 확인"));
+        if (settingsOpen) {
+            boolean connected = link != null && link.controllerReady;
+            String transport = wifi ? "Wi-Fi" : "블루투스";
+            setText(status, link == null ? disconnected : connected ? transport + " · " + deviceName :
+                    link.lastAckAt == 0 ? transport + " 연결 중" : "STM32 확인 중");
+            status.setTextColor(connected ? DRIVE : MUTED);
+            setText(connect, link == null ? "차량 연결" : "연결 해제");
+            stop.setEnabled(link != null);
+            setText(imageStatus, live ? "CAMERA" + camera + " · 수신 중" :
+                    link == null ? "" : "CAMERA" + camera + " · 영상 대기");
+            imageStatus.setVisibility(link == null ? View.GONE : View.VISIBLE);
+        }
     }
 
     private void openSettings() {
@@ -385,8 +346,29 @@ public final class MainActivity extends Activity {
         body.setPadding(dp(20), 0, dp(20), dp(14));
         scroll.addView(body);
 
+        LinearLayout connection = row();
+        connection.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout monitor = column();
+        status = label("", 14, MUTED, true);
+        status.setSingleLine();
+        status.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        monitor.addView(status);
+        imageStatus = label("", 11, MUTED, false);
+        monitor.addView(imageStatus);
+        connection.addView(monitor, new LinearLayout.LayoutParams(0, -2, 1));
+        connect = button("차량 연결", DRIVE, 0xFF243841);
+        connect.setOnClickListener(view -> {
+            if (link == null) chooseTransport();
+            else dropLink("연결 해제");
+        });
+        connection.addView(connect, actionSlot(92));
+        stop = button("정지", STOP, 0xFF47272C);
+        stop.setOnClickListener(view -> dropLink("정지 · 다시 연결하세요"));
+        connection.addView(stop, actionSlot(60));
+        body.addView(connection, new LinearLayout.LayoutParams(-1, dp(50)));
+
         Switch swap = new Switch(this);
-        swap.setText("조향과 전후 레버 위치 바꾸기");
+        swap.setText("레버 위치 바꾸기");
         swap.setChecked(swapping);
         swap.setOnCheckedChangeListener((view, checked) -> {
             swapping = checked;
@@ -453,7 +435,13 @@ public final class MainActivity extends Activity {
         }
 
         new AlertDialog.Builder(this).setTitle("설정").setView(scroll).setPositiveButton("닫기", null)
-                .setOnDismissListener(dialog -> { settingsOpen = false; refresh(); }).show();
+                .setOnDismissListener(dialog -> {
+                    settingsOpen = false;
+                    status = imageStatus = null;
+                    connect = stop = null;
+                    refresh();
+                }).show();
+        refresh();
     }
 
     private interface Changed { void apply(int index); }
@@ -498,8 +486,8 @@ public final class MainActivity extends Activity {
     }
     private FrameLayout.LayoutParams fill() { return new FrameLayout.LayoutParams(-1, -1); }
 
-    private LinearLayout.LayoutParams insetButton(int width) {
-        LinearLayout.LayoutParams slot = new LinearLayout.LayoutParams(dp(width), -1);
+    private LinearLayout.LayoutParams actionSlot(int width) {
+        LinearLayout.LayoutParams slot = new LinearLayout.LayoutParams(dp(width), dp(42));
         slot.leftMargin = dp(6);
         return slot;
     }

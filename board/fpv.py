@@ -15,7 +15,7 @@ import time
 
 UUID = "776835bf-3e2f-45de-bc9b-c84590027f8f"
 PROFILE_PATH = "/lab/ircv/ventuno/fpv"
-MODES = ((160, 90, 10, 36), (240, 136, 8, 40), (320, 180, 5, 42))
+MODES = ((160, 90, 10, 36), (256, 144, 8, 40), (320, 180, 5, 42))
 WIFI_MODES = ((480, 270, 15, 60), (640, 360, 15, 68), (960, 540, 15, 75))
 WIFI_PORT = 8742
 
@@ -52,7 +52,8 @@ class Camera:
                 f"videorate drop-only=true ! image/jpeg,framerate={fps}/1 ! jpegdec"
             )
         self.pipeline = Gst.parse_launch(
-            f"{source} ! videoscale ! video/x-raw,width={width},height={height} ! "
+            f"{source} ! videoscale add-borders=true ! "
+            f"video/x-raw,width={width},height={height},pixel-aspect-ratio=1/1 ! "
             f"jpegenc quality={quality} ! appsink name=frames max-buffers=1 drop=true sync=false"
         )
         self.sink = self.pipeline.get_by_name("frames")

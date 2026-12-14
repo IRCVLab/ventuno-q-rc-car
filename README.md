@@ -2,7 +2,7 @@
 
 **3S 배터리 한 팩 · MG996R 25T 조향 · Ø7.30 mm 너클 · 전방 카메라 2개와 후방 카메라 1개**
 
-[설계·출력 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/v1.0.0/RC-v1-MG996R-730.zip) · [키보드 주행 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/v1.0.0/ventuno-q-rc-keyboard-v1.zip) · [실사 회로도](hardware/single-battery-wiring.png) · [차량 제원](hardware/vehicle-spec.md) · [부품표](hardware/bom.csv)
+[Android FPV](#android-fpv) · [설계·출력 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/v1.0.0/RC-v1-MG996R-730.zip) · [키보드 주행 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/v1.0.0/ventuno-q-rc-keyboard-v1.zip) · [실사 회로도](hardware/single-battery-wiring.png) · [차량 제원](hardware/vehicle-spec.md) · [부품표](hardware/bom.csv)
 
 | 작업 | 파일과 확인 사항 |
 | --- | --- |
@@ -12,9 +12,52 @@
 | 배선 및 동작 확인 | [핀 배치](#차량과-회로)와 [조향각·PWM 보정](hardware/steering/README.md)을 확인한다. v0.1.0 앱의 핀 배치는 v1과 다르다. |
 | 모형 교차로 제작 | [Arduino Uno 일체형 신호등](hardware/traffic-signal-slim-base/사용법.md)의 설계, 배선, 출력 파일과 코드를 사용한다. [신호등 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/v1.0.0/traffic-signal-slim-base.zip) |
 
-![차체 앞쪽 세로 지지대와 조향 부품 5개의 v1 각인 위치](hardware/steering/RC_v1_각인위치.png)
+## Android FPV
 
-Android 휴대폰으로 비례 조종과 카메라 영상을 쓰려면 [VENTUNO FPV 앱과 보드 설치 안내](https://github.com/IRCVLab/ventuno-q-rc-car/releases/tag/fpv-v1.0.0)를 연다. 블루투스와 같은 네트워크의 Wi-Fi를 지원한다.
+[Android APK](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.0/VENTUNO-FPV-10000.apk) · [VENTUNO Q 보드 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.0/ventuno-fpv-board-v1.0.0.zip) · [릴리스 및 페어링 안내](https://github.com/IRCVLab/ventuno-q-rc-car/releases/tag/fpv-v1.0.0)
+
+가로 카메라 화면에서 전후 레버와 조향 레버를 동시에 조작한다. 레버를 민 만큼 출력과 조향각이 바뀌고 손을 떼면 중립으로 돌아간다. 회전 안쪽 후륜은 조향량에 따라 구동 PWM을 최대 32% 줄인다. **정지** 버튼이나 연결 해제로 구동을 멈춘다. STM32는 유효 명령을 300 ms 동안 받지 못하면 구동을 멈추고 조향을 중립으로 돌린다.
+
+![Android FPV 주행 화면](android/screenshots/drive.png)
+
+Android 에뮬레이터에서 주행 화면을 캡처했다. 화면 중앙의 카메라 영상에는 프로젝트의 사거리 시뮬레이션 장면을 입력했다.
+
+![Android FPV 설정 화면](android/screenshots/settings.png)
+
+**설정**에서 레버 위치, 최대 구동 출력, 카메라, 연결별 영상 화질을 바꾼다.
+
+| 연결 | 기본 화질 | 화질 상한 | 연결 방법 |
+| --- | --- | --- | --- |
+| 블루투스 | 160×90 · 10 fps 목표 | 320×180 · 5 fps 목표 | Android 설정에서 보드와 페어링한 뒤 앱에서 선택 |
+| Wi-Fi | 640×360 · 15 fps 목표 | 960×540 · 15 fps 목표 | 같은 네트워크에서 보드 IP와 발급된 연결 키 입력 |
+
+### 보드 설치와 앱 연결
+
+1. Android 8 이상 휴대폰에 APK를 설치한다.
+2. VENTUNO Q에서 보드 ZIP을 새 폴더에 풀고 기존 키보드 앱을 종료한다. ZIP을 푼 폴더에서 아래 명령을 실행한다. 카메라에는 [VENTUNO Q IMX577 드라이버와 GStreamer 설정](https://docs.arduino.cc/tutorials/ventuno-q/mipi-csi-camera/)이 필요하다.
+
+```sh
+arduino-app-cli app start "$PWD"
+sh board/install.sh
+fpv_dir="${XDG_DATA_HOME:-$HOME/.local/share}/ventuno-fpv"
+"$fpv_dir/venv/bin/python" board/fpv.py --wifi "$fpv_dir/wifi"
+```
+
+3. **블루투스**는 [페어링 안내](https://github.com/IRCVLab/ventuno-q-rc-car/releases/tag/fpv-v1.0.0#연결-및-조종)에 따라 연결한다. **Wi-Fi**는 보드에서 다음 명령으로 IP와 연결 키를 확인한 뒤 앱에 입력한다.
+
+```sh
+hostname -I
+fpv_dir="${XDG_DATA_HOME:-$HOME/.local/share}/ventuno-fpv"
+"$fpv_dir/venv/bin/python" board/fpv.py --wifi "$fpv_dir/wifi" --wifi-key
+```
+
+4. 바퀴를 띄운 상태에서 구동 방향, 조향 중립, 정지를 확인한다.
+
+### 앱 업데이트
+
+**설정 → 업데이트 설치 허용**에서 Android 설치 권한을 켠다. 자동 업데이트를 켜 두면 앱을 실행할 때 조종 연결이 없는 상태에서 GitHub의 새 서명 APK를 확인한다. **업데이트 확인**으로 바로 확인할 수도 있다.
+
+![차체 앞쪽 세로 지지대와 조향 부품 5개의 v1 각인 위치](hardware/steering/RC_v1_각인위치.png)
 
 ## 키보드 주행
 

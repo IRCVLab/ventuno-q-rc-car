@@ -14,9 +14,9 @@
 
 ## Android FPV
 
-[Android APK](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.0/VENTUNO-FPV-10000.apk) · [VENTUNO Q 보드 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.0/ventuno-fpv-board-v1.0.0.zip) · [릴리스 및 페어링 안내](https://github.com/IRCVLab/ventuno-q-rc-car/releases/tag/fpv-v1.0.0)
+[Android APK](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.1/VENTUNO-FPV-10001.apk) · [VENTUNO Q 보드 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.1/ventuno-fpv-board-v1.0.1.zip) · [릴리스 및 페어링 안내](https://github.com/IRCVLab/ventuno-q-rc-car/releases/tag/fpv-v1.0.1)
 
-가로 카메라 화면에서 전후 레버와 조향 레버를 동시에 조작한다. 레버를 민 만큼 출력과 조향각이 바뀌고 손을 떼면 중립으로 돌아간다. 회전 안쪽 후륜은 조향량에 따라 구동 PWM을 최대 32% 줄인다. **정지** 버튼이나 연결 해제로 구동을 멈춘다. STM32는 유효 명령을 300 ms 동안 받지 못하면 구동을 멈추고 조향을 중립으로 돌린다.
+가로 화면에 카메라 프레임 전체를 원본 비율로 표시한다. 기본 배치에서 왼쪽 세로 레버는 전진·후진, 오른쪽 가로 레버는 좌우 방향을 조작한다. 레버를 민 만큼 출력과 방향이 바뀌고 손을 떼면 중립으로 돌아간다. 회전 안쪽 후륜은 조향량에 따라 구동 PWM을 최대 32% 줄인다. STM32는 유효 명령을 300 ms 동안 받지 못하면 구동을 멈추고 조향을 중립으로 돌린다.
 
 ![Android FPV 주행 화면](android/screenshots/drive.png)
 
@@ -24,7 +24,7 @@ Android 에뮬레이터에서 주행 화면을 캡처했다. 화면 중앙의 �
 
 ![Android FPV 설정 화면](android/screenshots/settings.png)
 
-**설정**에서 레버 위치, 최대 구동 출력, 카메라, 연결별 영상 화질을 바꾼다.
+오른쪽 위 **☰**에서 차량 연결·해제, 정지, 카메라 상태를 확인하고 레버 위치, 최대 구동 출력, 카메라, 연결별 영상 화질을 바꾼다. 설정을 여는 동안 구동과 방향 입력은 중립으로 유지된다.
 
 | 연결 | 기본 화질 | 화질 상한 | 연결 방법 |
 | --- | --- | --- | --- |
@@ -43,7 +43,7 @@ fpv_dir="${XDG_DATA_HOME:-$HOME/.local/share}/ventuno-fpv"
 "$fpv_dir/venv/bin/python" board/fpv.py --wifi "$fpv_dir/wifi"
 ```
 
-3. **블루투스**는 [페어링 안내](https://github.com/IRCVLab/ventuno-q-rc-car/releases/tag/fpv-v1.0.0#연결-및-조종)에 따라 연결한다. **Wi-Fi**는 보드에서 다음 명령으로 IP와 연결 키를 확인한 뒤 앱에 입력한다.
+3. 앱에서 **☰ → 차량 연결**을 누른다. **블루투스**는 [페어링 안내](https://github.com/IRCVLab/ventuno-q-rc-car/releases/tag/fpv-v1.0.1#연결-및-조종)에 따라 연결한다. **Wi-Fi**는 보드에서 다음 명령으로 IP와 연결 키를 확인한 뒤 앱에 입력한다.
 
 ```sh
 hostname -I

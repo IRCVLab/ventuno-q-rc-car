@@ -45,6 +45,11 @@ public final class MainActivity extends Activity {
     private static final int MUTED = 0xFFB5C8D3;
     private static final int DRIVE = 0xFF8EE5EA;
     private static final int STOP = 0xFFFFB4AB;
+    private static final int LINK_GOOD = 0xFF6DE8A6;
+    private static final int LINK_SLOW = 0xFFFFB86A;
+    private static final int LINK_LOST = 0xFFFF7679;
+    private static final long LINK_WARNING_MS = 120;
+    private static final long LINK_STALE_MS = 300;
     private static final int CONNECT_PERMISSION = 11;
     private static final String[] CAMERAS = {"전방 왼쪽 · CAMERA0", "후방 · CAMERA1", "전방 오른쪽 · CAMERA2"};
 
@@ -54,7 +59,9 @@ public final class MainActivity extends Activity {
     private FpvLink link;
     private FpvLink.Frame shown;
     private ImageView video;
-    private TextView status, imageStatus;
+    private TextView linkReadout, status, imageStatus;
+    private GradientDrawable linkDot;
+    private int linkColor;
     private Button connect, stop;
     private AxisView throttle, steer;
     private FrameLayout controls;
@@ -135,6 +142,22 @@ public final class MainActivity extends Activity {
         throttle = new AxisView(this, true, this::publishInput);
         steer = new AxisView(this, false, this::publishInput);
         positionLevers();
+
+        linkReadout = label("— ms", 12, TEXT, false);
+        linkReadout.setTypeface(Typeface.MONOSPACE);
+        linkReadout.setGravity(Gravity.CENTER_VERTICAL);
+        linkReadout.setMinWidth(dp(71));
+        linkReadout.setPadding(dp(8), 0, dp(8), 0);
+        linkReadout.setBackground(shape(0xB319212B, 12));
+        linkReadout.setCompoundDrawablePadding(dp(6));
+        linkDot = new GradientDrawable();
+        linkDot.setShape(GradientDrawable.OVAL);
+        linkDot.setBounds(0, 0, dp(8), dp(8));
+        linkReadout.setCompoundDrawables(linkDot, null, null, null);
+        FrameLayout.LayoutParams leftCorner = new FrameLayout.LayoutParams(-2, dp(28), Gravity.TOP | Gravity.LEFT);
+        leftCorner.topMargin = dp(14);
+        leftCorner.leftMargin = dp(12);
+        root.addView(linkReadout, leftCorner);
 
         Button menu = button("☰", TEXT, 0xB319212B);
         menu.setTextSize(21);
@@ -303,6 +326,7 @@ public final class MainActivity extends Activity {
                 return;
             }
         }
+        updateLinkReadout();
         boolean ready = link != null && link.controllerReady && !settingsOpen;
         boolean wifi = link != null && link.isWifi();
         if (!ready) {
@@ -332,6 +356,34 @@ public final class MainActivity extends Activity {
             setText(imageStatus, live ? "CAMERA" + camera + " · 수신 중" :
                     link == null ? "" : "CAMERA" + camera + " · 영상 대기");
             imageStatus.setVisibility(link == null ? View.GONE : View.VISIBLE);
+        }
+    }
+
+    private void updateLinkReadout() {
+        long ackAt = link == null ? 0 : link.lastAckAt;
+        long silence = ackAt == 0 ? 0 : SystemClock.elapsedRealtime() - ackAt;
+        boolean ready = link != null && link.controllerReady;
+        int rtt = ready && silence < LINK_STALE_MS ? link.commandRttMs : -1;
+        int color;
+        String description;
+        if (link == null || silence >= LINK_STALE_MS || (ackAt != 0 && !ready)) {
+            color = LINK_LOST;
+            description = "차량 응답 없음";
+        } else if (rtt < 0 || rtt >= LINK_WARNING_MS || silence >= LINK_WARNING_MS) {
+            color = LINK_SLOW;
+            description = ready ? "연결 불안정" : "차량 연결 중";
+        } else {
+            color = LINK_GOOD;
+            description = "연결 안정";
+        }
+        if (linkColor != color) {
+            linkColor = color;
+            linkDot.setColor(color);
+        }
+        setText(linkReadout, rtt < 0 ? "— ms" : rtt + " ms");
+        String accessibility = rtt < 0 ? description : description + ", 왕복 " + rtt + "밀리초";
+        if (!accessibility.equals(linkReadout.getContentDescription())) {
+            linkReadout.setContentDescription(accessibility);
         }
     }
 

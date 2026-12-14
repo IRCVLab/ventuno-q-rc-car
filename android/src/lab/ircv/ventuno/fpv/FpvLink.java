@@ -46,6 +46,7 @@ final class FpvLink {
     private volatile long drivePendingAt;
     private volatile int videoPending = -1;
     volatile long lastAckAt;
+    volatile int commandRttMs = -1;
     volatile boolean controllerReady;
     volatile String error;
     volatile Frame frame;
@@ -203,8 +204,15 @@ final class FpvLink {
                     fail("STM32 응답이 끊겼습니다");
                     return;
                 }
+                long ackAt = SystemClock.elapsedRealtime();
+                long sentAt = drivePendingAt;
+                if (result == 1 && sentAt != 0) {
+                    int sample = (int) (ackAt - sentAt);
+                    int average = commandRttMs;
+                    commandRttMs = average < 0 ? sample : (3 * average + sample + 2) / 4;
+                }
+                lastAckAt = ackAt;
                 controllerReady = result == 1;
-                lastAckAt = SystemClock.elapsedRealtime();
                 drivePendingAt = 0;
             } else if (kind == 'J' && length >= 0 && length <= jpeg.length && videoPending >= 0) {
                 int requested = videoPending;

@@ -14,13 +14,15 @@
 
 ## Android FPV
 
-[Android APK](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.1/VENTUNO-FPV-10001.apk) · [VENTUNO Q 보드 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.1/ventuno-fpv-board-v1.0.1.zip) · [릴리스 및 페어링 안내](https://github.com/IRCVLab/ventuno-q-rc-car/releases/tag/fpv-v1.0.1)
+[Android APK](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.2/VENTUNO-FPV-10002.apk) · [VENTUNO Q 보드 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.1/ventuno-fpv-board-v1.0.1.zip) · [릴리스 및 페어링 안내](https://github.com/IRCVLab/ventuno-q-rc-car/releases/tag/fpv-v1.0.2)
 
 가로 화면에 카메라 프레임 전체를 원본 비율로 표시한다. 기본 배치에서 왼쪽 세로 레버는 전진·후진, 오른쪽 가로 레버는 좌우 방향을 조작한다. 레버를 민 만큼 출력과 방향이 바뀌고 손을 떼면 중립으로 돌아간다. 회전 안쪽 후륜은 조향량에 따라 구동 PWM을 최대 32% 줄인다. STM32는 유효 명령을 300 ms 동안 받지 못하면 구동을 멈추고 조향을 중립으로 돌린다.
 
 ![Android FPV 주행 화면](android/screenshots/drive.png)
 
 Android 에뮬레이터에서 주행 화면을 캡처했다. 화면 중앙의 카메라 영상에는 프로젝트의 사거리 시뮬레이션 장면을 입력했다.
+
+왼쪽 위 점 옆의 숫자는 조종 명령을 보내고 차량의 확인 응답을 받기까지 걸린 왕복 시간이다. 초록은 안정, 주황은 연결 중이거나 응답 지연(120 ms 이상), 빨강은 미연결 또는 차량 응답 없음(300 ms 이상)이다.
 
 ![Android FPV 설정 화면](android/screenshots/settings.png)
 
@@ -43,7 +45,7 @@ fpv_dir="${XDG_DATA_HOME:-$HOME/.local/share}/ventuno-fpv"
 "$fpv_dir/venv/bin/python" board/fpv.py --wifi "$fpv_dir/wifi"
 ```
 
-3. 앱에서 **☰ → 차량 연결**을 누른다. **블루투스**는 [페어링 안내](https://github.com/IRCVLab/ventuno-q-rc-car/releases/tag/fpv-v1.0.1#연결-및-조종)에 따라 연결한다. **Wi-Fi**는 보드에서 다음 명령으로 IP와 연결 키를 확인한 뒤 앱에 입력한다.
+3. 앱에서 **☰ → 차량 연결**을 누른다. **블루투스**는 [페어링 안내](https://github.com/IRCVLab/ventuno-q-rc-car/releases/tag/fpv-v1.0.2#연결-및-조종)에 따라 연결한다. **Wi-Fi**는 보드에서 다음 명령으로 IP와 연결 키를 확인한 뒤 앱에 입력한다.
 
 ```sh
 hostname -I

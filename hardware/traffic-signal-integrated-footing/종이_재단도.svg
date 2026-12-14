@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="115mm" height="98mm" viewBox="0 0 115 98" xml:lang="ko" role="img">
+  <title>가로·세로 신호등 확산지 재단도</title>
+  <g fill="#101820" font-family="Malgun Gothic, sans-serif">
+    <text x="8" y="8" font-size="4.2" font-weight="bold">신호등 확산지 재단도</text>
+    <text x="8" y="14" font-size="2.95">100%로 인쇄한 뒤 기준선이 20 mm인지 확인합니다.</text>
+    <text x="8" y="22" font-size="3.15">가로등 84 × 18.4 mm</text>
+    <text x="8" y="52" font-size="3.15">세로등 60.8 × 18.4 mm · 잘라서 세로로 끼움</text>
+    <text x="8" y="81" font-size="2.95">흰색 확산지는 바깥 실선만 자릅니다.</text>
+    <text x="8" y="86" font-size="2.95">빛이 통과하지 않는 종이는 점선 원도 오립니다.</text>
+    <text x="32" y="94" font-size="3">20 mm</text>
+  </g>
+  <path fill="none" stroke="#000" stroke-width=".23" d="M8 26h84v18.4H8z M8 56h60.8v18.4H8z M8 92v4m0-2h20m0-2v4"/>
+  <g fill="none" stroke="#4b5961" stroke-width=".20" stroke-dasharray=".8 .5">
+    <circle cx="20" cy="35.2" r="6.35"/><circle cx="40" cy="35.2" r="6.35"/>
+    <circle cx="60" cy="35.2" r="6.35"/><circle cx="80" cy="35.2" r="6.35"/>
+    <circle cx="18.4" cy="65.2" r="6.35"/><circle cx="38.4" cy="65.2" r="6.35"/>
+    <circle cx="58.4" cy="65.2" r="6.35"/>
+  </g>
+</svg>

@@ -10,7 +10,7 @@
 | 기존 차체에 조향만 교체 | 조향 5개 판에 양쪽 너클이 포함된다. 너클만 교체할 때는 [좌우 한 쌍](hardware/README.md#출력-파일)을 쓴다. |
 | 조립 모델 열기 | ZIP 전체를 풀고 `CATIA/RC_MG996R_v1_730.CATProduct`를 연다. [조립 STEP](hardware/RC_MG996R_v1_730.stp) · [3D 보기용 GLB](hardware/RC_MG996R_v1_730.glb) |
 | 배선 및 동작 확인 | [핀 배치](#차량과-회로)와 [조향각·PWM 보정](hardware/steering/README.md)을 확인한다. v0.1.0 앱의 핀 배치는 v1과 다르다. |
-| 모형 교차로 제작 | [Arduino Uno 일체형 신호등](hardware/traffic-signal-seam/사용법.md)의 설계, 배선, 출력 파일과 코드를 사용한다. [신호등 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/v1.0.0/traffic-signal-seam.zip) |
+| 모형 교차로 제작 | [Arduino Uno 일체형 신호등](hardware/traffic-signal-equal-tubes/사용법.md)의 설계, 배선, 출력 파일과 코드를 사용한다. [신호등 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/v1.0.0/traffic-signal-equal-tubes.zip) |
 
 ## Android FPV
 

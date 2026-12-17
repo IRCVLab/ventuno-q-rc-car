@@ -35,7 +35,7 @@ import javax.net.ssl.HttpsURLConnection;
 final class Updater {
     private static final String REPO = "IRCVLab/ventuno-q-rc-car";
     private static final String RELEASES = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
-    private static final Pattern TAG = Pattern.compile("fpv-v[0-9]+\\.[0-9]+\\.[0-9]+");
+    private static final Pattern TAG = Pattern.compile("(?:rc|fpv)-v[0-9]+\\.[0-9]+\\.[0-9]+");
     private static final Pattern APK = Pattern.compile("VENTUNO-FPV-([0-9]{1,9})\\.apk");
     private static final int MAX_APK = 4 * 1024 * 1024;
     private static final AtomicBoolean CHECKING = new AtomicBoolean();

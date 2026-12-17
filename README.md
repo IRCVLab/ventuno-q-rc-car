@@ -1,6 +1,6 @@
 # VENTUNO Q RC카 v1
 
-**조향 스토퍼 ±42° · 전방 SMG IMX219 160° 두 대 · 3S 배터리 한 팩**
+**최대 안쪽 앞바퀴 42.00° · 바깥쪽 27.78° · 전방 SMG IMX219 160° 두 대 · 3S 배터리 한 팩**
 
 다른 PC와 새 세션은 [main](https://github.com/IRCVLab/ventuno-q-rc-car/tree/main) 및 [최신 릴리스](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest)에서 시작한다.
 
@@ -63,7 +63,7 @@ fpv_dir="${XDG_DATA_HOME:-$HOME/.local/share}/ventuno-fpv"
 
 **설정 → 업데이트 설치 허용**에서 Android 설치 권한을 켠다. 자동 업데이트를 켜 두면 앱을 실행할 때 조종 연결이 없는 상태에서 GitHub의 새 서명 APK를 확인한다. **업데이트 확인**으로 바로 확인할 수도 있다.
 
-[조향 스토퍼와 PWM 보정](hardware/steering/README.md) · [서보 혼 각도 → 좌우 앞바퀴각 LUT](hardware/steering/wheel-angles.csv)
+[최대각·회전 궤적·PWM 보정](hardware/steering/README.md) · [서보 혼 각도 → 좌우 앞바퀴각 LUT](hardware/steering/wheel-angles.csv) · [변경 전후 3D 비교](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.4/RC-3D-compare.html)
 
 ## 키보드 주행
 

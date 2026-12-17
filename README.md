@@ -93,7 +93,7 @@ Git으로 설치한 경우 `git pull --ff-only`로 갱신하고 `arduino-app-cli
 
 **DXF 3S 배터리 1팩**으로 VENTUNO Q와 후륜 모터 두 개를 함께 구동하는 시험 배선이다. [회로도 SVG](hardware/single-battery-wiring.svg) · [고해상도 PNG](hardware/single-battery-wiring.png) · [부품표](hardware/bom.csv)
 
-[![3S 한 팩에서 VENTUNO Q J5로 입력하고 J8에서 MDD3A로 연결하는 RC카 실사 회로도](hardware/single-battery-wiring.png)](hardware/single-battery-wiring.png)
+[![색으로 표시한 쉴드 단자마다 선이 나온 부품과 핀, 선 색을 표시한 RC카 실사 회로도](hardware/single-battery-wiring.png)](hardware/single-battery-wiring.png)
 
 | 출발점 | 연결점 |
 | --- | --- |

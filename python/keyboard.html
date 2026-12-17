@@ -7,6 +7,9 @@
   body { max-width: 34rem; margin: 3rem auto; padding: 0 1rem; font: 1rem/1.55 system-ui; }
   form { display: flex; flex-wrap: wrap; gap: .5rem; }
   input, button { padding: .5rem; font: inherit; }
+  fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+  fieldset input { width: 6rem; }
+  fieldset p { margin: .25rem 0; }
   output { display: block; margin: 1rem 0; font-variant-numeric: tabular-nums; }
 </style>
 <h1>RC카 키보드 조종</h1>
@@ -18,6 +21,13 @@
 </form>
 <p id="status" role="status">조종 해제</p>
 <output id="counts">엔코더 왼쪽 0 · 오른쪽 0</output>
+<fieldset>
+  <legend>키보드 조향 끝점</legend>
+  <label>왼쪽 <input id="left-us" type="number" min="1000" max="2000" step="1" value="1380"> µs</label>
+  <label>오른쪽 <input id="right-us" type="number" min="1000" max="2000" step="1" value="1620"> µs</label>
+  <p>A/D를 누른 채 E는 조향 폭 +20 µs, Q는 −20 µs. 스토퍼에 닿기 전에 멈추세요.</p>
+</fieldset>
+<output id="steer-pulse" aria-live="off">D9 명령 1500 µs</output>
 <script>
   const aliases = new Map([
     ['KeyW', 'forward'], ['ArrowUp', 'forward'], ['KeyS', 'reverse'], ['ArrowDown', 'reverse'],
@@ -27,6 +37,24 @@
   const code = document.querySelector('#code');
   const counts = document.querySelector('#counts');
   const status = document.querySelector('#status');
+  const steerPulse = document.querySelector('#steer-pulse');
+  const center = 1500;
+  const endpoints = {
+    [-1]: {input: document.querySelector('#left-us'), pulse: 1380},
+    [1]: {input: document.querySelector('#right-us'), pulse: 1620},
+  };
+  for (const endpoint of Object.values(endpoints)) {
+    endpoint.input.addEventListener('change', () => {
+      const value = endpoint.input.valueAsNumber;
+      if (Number.isInteger(value) && value >= 1000 && value <= 2000) endpoint.pulse = value;
+      endpoint.input.value = endpoint.pulse;
+      send();
+    });
+  }
+
+  function steeringDirection(active) {
+    return Number(active.has('right')) - Number(active.has('left'));
+  }
   let token = '', armed = false, busy = false, stopPending = false;
 
   function disarm(message = '조종 해제') {
@@ -41,17 +69,19 @@
     if (busy || (!armed && !stopPending)) return;
     const active = new Set([...pressed].map(key => aliases.get(key)));
     const throttle = armed ? Number(active.has('forward')) - Number(active.has('reverse')) : 0;
-    const steer = armed ? Number(active.has('right')) - Number(active.has('left')) : 0;
+    const steer = armed ? steeringDirection(active) : 0;
+    const pulse = steer === 0 ? center : endpoints[steer].pulse;
     busy = true;
     stopPending = false;
     try {
       const response = await fetch('/drive', {
         method: 'POST',
         headers: {'Content-Type': 'application/json', 'Authorization': `Bearer ${token}`},
-        body: JSON.stringify([throttle, steer]), signal: AbortSignal.timeout(250),
+        body: JSON.stringify([throttle, steer, pulse]), signal: AbortSignal.timeout(250),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error);
+      steerPulse.textContent = `D9 명령 ${pulse} µs`;
       counts.textContent = `엔코더 왼쪽 ${result.left} · 오른쪽 ${result.right}`;
       if (armed) status.textContent = '조종 연결됨';
     } catch (error) {
@@ -80,6 +110,20 @@
       pressed.clear();
       if (event.code === 'Escape') disarm();
       else send();
+      return;
+    }
+    if (event.target instanceof HTMLInputElement) return;
+    if (event.code === 'KeyE' || event.code === 'KeyQ') {
+      const side = steeringDirection(new Set([...pressed].map(key => aliases.get(key))));
+      if (side === 0 || event.repeat) return;
+      event.preventDefault();
+      const endpoint = endpoints[side];
+      const sign = Math.sign(endpoint.pulse - center) || side;
+      const change = event.code === 'KeyE' ? 20 : -20;
+      const travel = Math.min(500, Math.max(0, Math.abs(endpoint.pulse - center) + change));
+      endpoint.pulse = center + sign * travel;
+      endpoint.input.value = endpoint.pulse;
+      send();
       return;
     }
     if (aliases.has(event.code)) {

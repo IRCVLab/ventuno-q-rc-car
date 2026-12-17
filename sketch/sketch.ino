@@ -14,7 +14,8 @@ constexpr pin_size_t kRightA = D12, kRightB = D13;
 // Verify polarity and steering center with the chassis lifted.
 constexpr int kLeftDriveSign = 1, kRightDriveSign = -1;
 constexpr int kLeftEncoderSign = 1, kRightEncoderSign = -1;
-constexpr int kSteerCenterUs = 1500, kSteerTravelUs = 120, kSteerSign = 1;
+constexpr int kSteerMinUs = 1000, kSteerCenterUs = 1500, kSteerMaxUs = 2000;
+constexpr int kSteerTravelUs = 120, kSteerSign = 1;
 constexpr int kDriveDuty = 77;                 // 30% of 255
 constexpr int kFpvRange = 100;
 constexpr int kInsideReductionPercent = 32;   // Cap the reduction before real-car tuning.
@@ -93,11 +94,14 @@ void brake(uint32_t now) {
   }
 }
 
-void setSteering(int next) {
-  if (next == steer) return;
+int proportionalSteeringPulse(int steerPercent) {
+  return kSteerCenterUs + steerPercent * kSteerTravelUs * kSteerSign / kFpvRange;
+}
+
+void setSteering(int next, int pulseUs) {
   steer = next;
-  if (steeringReady) {
-    steering.writeMicroseconds(kSteerCenterUs + steer * kSteerTravelUs * kSteerSign / kFpvRange);
+  if (steeringReady && steering.readMicroseconds() != pulseUs) {
+    steering.writeMicroseconds(pulseUs);
   }
 }
 
@@ -106,15 +110,15 @@ void stopDrive(uint32_t now) {
   fpvOwnsDrive = false;
   throttle = 0;
   brake(now);
-  setSteering(0);
+  setSteering(0, kSteerCenterUs);
 }
 
-void applyCommand(int nextThrottle, int nextSteer, uint32_t now) {
+void applyCommand(int nextThrottle, int nextSteer, int pulseUs, uint32_t now) {
   commandActive = true;
   lastCommandMs = now;
   throttle = nextThrottle;
   if (throttle == 0 || throttle * driveDirection < 0) brake(now);
-  setSteering(nextSteer);
+  setSteering(nextSteer, pulseUs);
 }
 
 bool setFpvDrive(int nextThrottle, int nextSteer) {
@@ -124,23 +128,29 @@ bool setFpvDrive(int nextThrottle, int nextSteer) {
   if (!fpvOwnsDrive && (nextThrottle != 0 || nextSteer != 0)) return false;
   if (!fpvOwnsDrive) stopDrive(now);
   fpvOwnsDrive = true;
-  applyCommand(nextThrottle, nextSteer, now);
+  applyCommand(nextThrottle, nextSteer, proportionalSteeringPulse(nextSteer), now);
   return true;
 }
 
-String setDrive(int nextThrottle, int nextSteer) {
+String setKeyboardDrive(int nextThrottle, int nextSteer, int pulseUs) {
   if (fpvOwnsDrive) return String("ERR");
   const uint32_t now = millis();
-  if (!steeringReady || nextThrottle < -1 || nextThrottle > 1 || nextSteer < -1 || nextSteer > 1) {
+  if (!steeringReady || nextThrottle < -1 || nextThrottle > 1 || nextSteer < -1 || nextSteer > 1 ||
+      pulseUs < kSteerMinUs || pulseUs > kSteerMaxUs || (nextSteer == 0 && pulseUs != kSteerCenterUs)) {
     stopDrive(now);
     return String("ERR");
   }
-  applyCommand(nextThrottle * kFpvRange, nextSteer * kFpvRange, now);
+  applyCommand(nextThrottle * kFpvRange, nextSteer * kFpvRange, pulseUs, now);
 
   noInterrupts();
   const int32_t left = leftEncoder.count, right = rightEncoder.count;
   interrupts();
   return String(left) + "," + String(right);
+}
+
+String setDrive(int nextThrottle, int nextSteer) {
+  const int steerPercent = constrain(nextSteer, -1, 1) * kFpvRange;
+  return setKeyboardDrive(nextThrottle, nextSteer, proportionalSteeringPulse(steerPercent));
 }
 
 void configureEncoder(Encoder &encoder, void (*handler)()) {
@@ -156,12 +166,13 @@ void setup() {
   writeDrive(0);
   configureEncoder(leftEncoder, onLeftEdge);
   configureEncoder(rightEncoder, onRightEdge);
-  steering.attach(kServo, 1000, 2000);
+  steering.attach(kServo, kSteerMinUs, kSteerMaxUs);
   steeringReady = steering.attached();
   if (steeringReady) steering.writeMicroseconds(kSteerCenterUs);
 
   if (Bridge.begin()) {
     Bridge.provide_safe("rc_set_drive", setDrive);
+    Bridge.provide_safe("rc_keyboard_drive", setKeyboardDrive);
     Bridge.provide_safe("rc_fpv_drive", setFpvDrive);
   }
 }

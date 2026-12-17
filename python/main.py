@@ -49,15 +49,21 @@ class DriveHandler(BaseHTTPRequestHandler):
             if not 0 < length <= 64 or self.headers.get_content_type() != "application/json":
                 raise ValueError
             command = json.loads(self.rfile.read(length))
-            if not isinstance(command, list) or len(command) != 2:
+            if not isinstance(command, list) or len(command) not in (2, 3):
                 raise ValueError
-            if any(type(value) is not int or value not in (-1, 0, 1) for value in command):
+            throttle, steer = command[:2]
+            if any(type(value) is not int or value not in (-1, 0, 1) for value in (throttle, steer)):
                 raise ValueError
+            if len(command) == 3:
+                pulse = command[2]
+                if type(pulse) is not int or not 1000 <= pulse <= 2000 or (steer == 0 and pulse != 1500):
+                    raise ValueError
         except (ValueError, UnicodeError, TimeoutError):
             self.reply(400, {"error": "Invalid command"})
             return
         try:
-            result = Bridge.call("rc_set_drive", *command, timeout=0.18)
+            rpc = "rc_keyboard_drive" if len(command) == 3 else "rc_set_drive"
+            result = Bridge.call(rpc, *command, timeout=0.18)
             left, right = map(int, result.split(","))
         except Exception:
             self.reply(503, {"error": "STM32 응답 없음 또는 조향 초기화 실패"})

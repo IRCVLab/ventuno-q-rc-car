@@ -1,6 +1,6 @@
 # VENTUNO Q RC카 v1
 
-**조향 스토퍼 ±38° · 전방 SMG IMX219 160° 두 대 · 3S 배터리 한 팩**
+**조향 스토퍼 ±42° · 전방 SMG IMX219 160° 두 대 · 3S 배터리 한 팩**
 
 다른 PC와 새 세션은 [main](https://github.com/IRCVLab/ventuno-q-rc-car/tree/main) 및 [최신 릴리스](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest)에서 시작한다.
 
@@ -10,7 +10,7 @@
 | --- | --- |
 | 차체부터 새로 출력 | [기종별 출력 파일](hardware/README.md#출력-파일)에서 본체 한 판과 조향 5개 한 판을 선택한다. |
 | 기존 차체에 조향만 교체 | 조향 5개 판에 양쪽 너클이 포함된다. 너클만 교체할 때는 [좌우 한 쌍](hardware/README.md#출력-파일)을 쓴다. |
-| 조립 모델 열기 | ZIP 전체를 풀고 `CATIA/RC_MG996R_v1_Stop38_IMX219_TopFFC_WallThird.CATProduct`를 연다. [조립 STEP](hardware/RC_MG996R_v1_Stop38_IMX219_TopFFC_WallThird.stp) · [3D 보기용 GLB](hardware/RC_MG996R_v1_Stop38_IMX219_TopFFC_WallThird.glb) |
+| 조립 모델 열기 | ZIP 전체를 풀고 `CATIA/RC_MG996R_v1_IMX219_FitMount.CATProduct`를 연다. [조립 STEP](hardware/RC_MG996R_v1_IMX219_FitMount.stp) · [3D 보기용 GLB](hardware/RC_MG996R_v1_IMX219_FitMount.glb) |
 | 배선 및 동작 확인 | [핀 배치](#차량과-회로)와 [조향각·PWM 보정](hardware/steering/README.md)을 확인한다. 보드 앱과 회로도를 같은 판본으로 사용한다. |
 | 모형 교차로 제작 | [Arduino Uno 일체형 신호등](hardware/traffic-signal-jumper/사용법.md)의 설계, 배선, 출력 파일과 코드를 사용한다. [신호등 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/signal-v1.2.0/traffic-signal-jumper.zip) |
 

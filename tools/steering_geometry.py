@@ -1,10 +1,11 @@
 """RC v1 steering geometry in mm and degrees. Positive angles turn left.
 
-Use a horn angle as before, or --inner to specify the inside front wheel.
-The domain reflects the CAD sweep, not measured mechanical or PWM limits.
+Supply horn angles, or run without arguments for a horn-indexed LUT.
+Use --inner for inside-wheel input or its one-degree sweep if no angles are supplied.
+The CAD sweep does not give measured PWM or mechanical limits.
 """
 import argparse
-from math import acos, atan2, cos, degrees, dist, isfinite, radians, sin
+from math import acos, atan2, ceil, cos, degrees, dist, floor, isfinite, radians, sin
 
 LEFT_PIVOT, RIGHT_PIVOT = (-67.0, 92.0), (67.0, 92.0)
 LEFT_TIE, RIGHT_TIE = (-58.417540407, 73.0), (58.417540407, 73.0)
@@ -83,13 +84,12 @@ def main():
     parser.add_argument("angles", nargs="*", type=float, help="signed degrees, positive left")
     args = parser.parse_args()
     try:
-        if not args.angles:
+        if args.inner:
             limit = int(INNER_SWEEP_DEG)
-            rows = [pose(i) for i in range(-limit, limit + 1)]
-        elif args.inner:
-            rows = [pose(i) for i in args.angles]
+            rows = [pose(i) for i in (args.angles or range(-limit, limit + 1))]
         else:
-            rows = [(h, *wheel_angles(h)) for h in args.angles]
+            horn_angles = args.angles or [MIN_HORN, *range(ceil(MIN_HORN), floor(MAX_HORN) + 1), MAX_HORN]
+            rows = [(h, *wheel_angles(h)) for h in horn_angles]
     except ValueError as exc:
         parser.error(str(exc))
     print("horn_deg,left_wheel_deg,right_wheel_deg")

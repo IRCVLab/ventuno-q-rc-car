@@ -63,7 +63,7 @@ fpv_dir="${XDG_DATA_HOME:-$HOME/.local/share}/ventuno-fpv"
 
 **설정 → 업데이트 설치 허용**에서 Android 설치 권한을 켠다. 자동 업데이트를 켜 두면 앱을 실행할 때 조종 연결이 없는 상태에서 GitHub의 새 서명 APK를 확인한다. **업데이트 확인**으로 바로 확인할 수도 있다.
 
-[현재 조향 스토퍼 단면과 보정값](hardware/steering/README.md)
+[조향 스토퍼와 PWM 보정](hardware/steering/README.md) · [서보 혼 각도 → 좌우 앞바퀴각 LUT](hardware/steering/wheel-angles.csv)
 
 ## 키보드 주행
 

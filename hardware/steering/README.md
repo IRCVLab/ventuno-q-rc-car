@@ -16,7 +16,7 @@
 
 표는 강체 링크의 CAD 계산값이다. 실차 각도, 링크 유격과 서보 PWM 끝점은 실측 대상이다.
 
-[서보 혼 각도 → 좌우 앞바퀴각 LUT (CSV)](wheel-angles.csv) · [Python 계산기](../../tools/steering_geometry.py) · [조립 STEP](../RC_MG996R_v1_IMX219_FitMount.stp) · [스토퍼 접합부 단면](steering-stop-sections.png)
+[서보 혼 각도 → 좌우 앞바퀴각 LUT (CSV)](wheel-angles.csv) · [Python 계산기](../../tools/steering_geometry.py) · [조립 STEP](../RC_MG996R_v1_Integral_Loom.stp) · [스토퍼 접합부 단면](steering-stop-sections.png)
 
 LUT 열은 `horn_deg`, `left_wheel_deg`, `right_wheel_deg`이며 단위는 모두 도(°)다. 혼의 중립이 0°, 좌회전이 양수다. 혼 각도 −92.79°부터 +64.89°까지 정수 각도 1° 간격과 양끝점을 포함해 159개 자세를 담는다. 사이 각도에서는 좌우 열을 각각 선형 보간한다. PWM과 실제 혼 각도의 대응은 서보 실측이 필요하다.
 
@@ -38,7 +38,7 @@ Python 3.8 이상에서 계산기를 인수 없이 실행하면 같은 CSV가 �
 
 축거 157 mm, 윤거 171 mm에서 안쪽 앞바퀴 42.00°로 유지할 때, 앞바퀴 두 각도로 계산한 **후축 중심 회전 반경은 약 238.1 mm**다. 진입과 탈출에 각각 75 mm 조향 전이 구간을 둔 저속 궤적에서 타이어와 차체 외곽의 양쪽 차선 최소 여유는 **13.8 mm**였다. 이 값은 v1 차체의 CAD 외곽과 800 mm 타일 도면에 대한 계산이다. 실제 주행에서는 조향 보정, 속도, 타이어 미끄러짐에 따라 달라진다.
 
-[코너 궤적과 차량 3D](https://noritools.com/embedded-ai-ta/corner-load) · [38° → 42° 스토퍼 변경 전후 3D](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.4/RC-3D-compare.html)
+[코너 궤적과 차량 3D](https://noritools.com/embedded-ai-ta/corner-load) · [38° → 42° 스토퍼 변경 전후 3D](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-3D-compare.html)
 
 ## PWM 보정
 

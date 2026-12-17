@@ -8,10 +8,10 @@
 
 | 작업 | 파일과 확인 사항 |
 | --- | --- |
-| 차체부터 새로 출력 | [기종별 출력 파일](hardware/README.md#출력-파일)에서 본체 한 판과 조향 5개 한 판을 선택한다. |
-| K-151 커버·범퍼·배선 고정 | [조립과 출력 파일](hardware/README.md#k-151-커버와-배선-정리) · [장착 3D](hardware/cover/RC_K151_Modular_Cover.png) · [선 정리 위치](hardware/cover/RC_Cable_Guides.png) |
+| 배선 통로 일체형 차체 출력 | [기종별 출력 파일](hardware/README.md#출력-파일)에서 본체 한 판과 조향 5개 한 판을 선택한다. |
+| K-151 커버·범퍼·일체형 배선 | [조립과 출력 파일](hardware/README.md#k-151-커버와-배선-정리) · [장착 3D](hardware/cover/RC_K151_Modular_Cover.png) · [선 정리 위치](hardware/cover/RC_Integral_wire.png) |
 | 기존 차체에 조향만 교체 | 조향 5개 판에 양쪽 너클이 포함된다. 너클만 교체할 때는 [좌우 한 쌍](hardware/README.md#출력-파일)을 쓴다. |
-| 조립 모델 열기 | ZIP 전체를 풀고 `CATIA/RC_MG996R_v1_IMX219_FitMount.CATProduct`를 연다. [조립 STEP](hardware/RC_MG996R_v1_IMX219_FitMount.stp) · [3D 보기용 GLB](hardware/RC_MG996R_v1_IMX219_FitMount.glb) |
+| 조립 모델 열기 | ZIP 전체를 풀고 `CATIA/RC_MG996R_v1_Integral_Loom.CATProduct`를 연다. [조립 STEP](hardware/RC_MG996R_v1_Integral_Loom.stp) · [3D 보기용 GLB](hardware/RC_MG996R_v1_Integral_Loom.glb) |
 | 배선 및 동작 확인 | [핀 배치](#차량과-회로)와 [조향각·PWM 보정](hardware/steering/README.md)을 확인한다. 보드 앱과 회로도를 같은 판본으로 사용한다. |
 | 모형 교차로 제작 | [Arduino Uno 일체형 신호등](hardware/traffic-signal-inline/사용법.md)의 설계, 배선, 출력 파일과 코드를 사용한다. [신호등 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/signal-v1.4.0/traffic-signal-inline.zip) |
 
@@ -64,7 +64,7 @@ fpv_dir="${XDG_DATA_HOME:-$HOME/.local/share}/ventuno-fpv"
 
 **설정 → 업데이트 설치 허용**에서 Android 설치 권한을 켠다. 자동 업데이트를 켜 두면 앱을 실행할 때 조종 연결이 없는 상태에서 GitHub의 새 서명 APK를 확인한다. **업데이트 확인**으로 바로 확인할 수도 있다.
 
-[최대각·회전 궤적·PWM 보정](hardware/steering/README.md) · [서보 혼 각도 → 좌우 앞바퀴각 LUT](hardware/steering/wheel-angles.csv) · [변경 전후 3D 비교](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.4/RC-3D-compare.html)
+[최대각·회전 궤적·PWM 보정](hardware/steering/README.md) · [서보 혼 각도 → 좌우 앞바퀴각 LUT](hardware/steering/wheel-angles.csv) · [변경 전후 3D 비교](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-3D-compare.html)
 
 ## 키보드 주행
 

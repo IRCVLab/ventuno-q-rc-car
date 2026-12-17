@@ -1,6 +1,6 @@
 # VENTUNO Q RC카 v1 제원
 
-[조립 STEP](RC_MG996R_v1_Integral_Loom.stp) · [CATIA와 출력 부품](README.md) · [한 대 기준 부품표](bom.csv)
+[조립 STEP](RC_MG996R_v1_Routed_Harness.stp) · [CATIA와 출력 부품](README.md) · [한 대 기준 부품표](bom.csv)
 
 ## 차체와 조향
 
@@ -8,7 +8,7 @@
 
 | 항목 | 값 | 기준 |
 | --- | --- | --- |
-| 일체형 배선 | 위쪽 좌우 48×8.4 mm · 왼쪽 아래 2곳 | 추가 출력 부품 0개 · [3D 배치](cover/RC_Integral_wire.png) |
+| 일체형 배선 | 좌우 각 2곳 · 내부 폭 10.2 mm · 입구 3.4 mm · 서보 전용 출구 | 추가 출력 부품 0개 · [3D 배치](cover/RC-Harness.png) |
 | 축거 | 157 mm | 앞축 Y 92 mm, 뒤축 Y −65 mm |
 | 윤거 | 앞·뒤 171 mm | 타이어 중심 X ±85.5 mm |
 | 타이어 외경 | 앞 66 mm, 뒤 64 mm | 차축 높이 33 mm, 32 mm |

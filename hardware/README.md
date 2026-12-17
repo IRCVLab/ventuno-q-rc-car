@@ -4,9 +4,9 @@
 
 ## 조립 파일
 
-ZIP 전체를 풀고 [현재 CATProduct](catia/RC_MG996R_v1_Integral_Loom.CATProduct)를 연다. 조립품이 참조하는 CATPart 80개가 두 하위 폴더에 있다. 원본 조립 구속 중 참조 끊김 21개가 남아 있다.
+ZIP 전체를 풀고 [현재 CATProduct](catia/RC_MG996R_v1_Routed_Harness.CATProduct)를 연다. 조립품이 참조하는 CATPart 80개가 두 하위 폴더에 있다. 원본 조립 구속 중 참조 끊김 21개가 남아 있다.
 
-[전체 조립 STEP](RC_MG996R_v1_Integral_Loom.stp) · [3D 모델 GLB](RC_MG996R_v1_Integral_Loom.glb) · [전체 조립 웹 뷰어](https://noritools.com/embedded-ai-ta)
+[전체 조립 STEP](RC_MG996R_v1_Routed_Harness.stp) · [3D 모델 GLB](RC_MG996R_v1_Routed_Harness.glb) · [전체 조립 웹 뷰어](https://noritools.com/embedded-ai-ta)
 
 ## 출력 파일
 
@@ -20,7 +20,7 @@ ZIP 전체를 풀고 [현재 CATProduct](catia/RC_MG996R_v1_Integral_Loom.CATPro
 
 출력 검수 조건은 Generic PLA, Ø0.4 mm 노즐, 0.20 mm 레이어, Textured PEI, 베드 44℃, 자동 트리 서포트다. 다른 재료나 장비에서는 편집용 3MF로 다시 슬라이스한다.
 
-[차체 STEP](print/STEP/Chassis_MG996R_v1_Integral_Loom.stp) · [차체 STL](print/STL/Chassis_MG996R_v1_Integral_Loom.stl) · [나머지 STEP](print/STEP/) · [나머지 STL](print/STL/)
+[차체 STEP](print/STEP/Chassis_MG996R_v1_Routed_Harness.stp) · [차체 STL](print/STL/Chassis_MG996R_v1_Routed_Harness.stl) · [나머지 STEP](print/STEP/) · [나머지 STL](print/STL/)
 
 ## 변경 부위와 조립
 
@@ -32,9 +32,9 @@ ZIP 전체를 풀고 [현재 CATProduct](catia/RC_MG996R_v1_Integral_Loom.CATPro
 
 ## K-151 커버와 배선 정리
 
-[외장 설치·분해 3D](cover/RC_K151_Modular_Cover.png) · [조립 GLB](cover/RC_MG996R_v1_K151_Integral.glb) · [커버 조립 CATProduct](catia/RC_MG996R_v1_K151_Integral.CATProduct) · [커버 조립 STEP](RC_MG996R_v1_K151_Integral.stp)
+[외장 설치·분해 3D](cover/RC_K151_Modular_Cover.png) · [조립 GLB](cover/RC_MG996R_v1_K151_Routed.glb) · [커버 조립 CATProduct](catia/RC_MG996R_v1_K151_Routed.CATProduct) · [커버 조립 STEP](RC_MG996R_v1_K151_Routed.stp)
 
-[선을 넣는 위치](cover/RC_Integral_wire.png) · [변경 전후 확대](cover/RC_Integral_compare.png) · [회전 가능한 3D 비교 다운로드](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC_Integral_Loom.html)
+[선별 3D 경로](https://noritools.com/embedded-ai-ta/harness) · [단자와 중심선 길이](RC-wiring.csv) · [배선 전후 비교](cover/RC-Harness-compare.png) · [오프라인 3D](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-Harness.html)
 
 기존 차체에 얹는 외장이다. 낮은 보닛, 분할 앞유리, 4도어 라인, 펜더와 원형 램프를 지휘 4인승 외형에서 참고했다. 앞쪽 카메라 두 대와 후방 카메라의 렌즈는 노출된다. [기아 지휘 4인승](https://special.kia.com/kr/kltv/bulletproof-command-vehicle)
 
@@ -45,7 +45,7 @@ ZIP 전체를 풀고 [현재 CATProduct](catia/RC_MG996R_v1_Integral_Loom.CATPro
 
 1. 커버를 차체에 얹기 전에 앞 범퍼 두 개와 뒤 범퍼 한 개를 수평으로 밀어 넣는다. 걸쇠가 복원되며 턱에 0.9 mm 걸리고 범퍼 어깨가 가이드에 닿는다. 네 곳의 Ø3.4 mm 관통홀에 M3×22와 풀림 방지 너트를 각각 체결한다. 볼트는 분리 방향 하중을 받는 보조 잠금이다. 범퍼는 평면 배치로 슬라이스했으며 걸쇠 주위에 서포트가 생성되지 않았다.
 2. 앞뒤 받침 면에 1.5 mm 완충 패드를 붙이고 커버를 위에서 내린다. 차 운반 및 주행 시 두 차축 사이에 15 mm 벨크로 벨트를 둘러 고정한다. 벨트는 록커와 바닥판에 걸고 배터리 분리 탭 및 외장 커넥터를 피한다. 앞쪽 개방 슬롯은 FFC가 지나가는 곳이다.
-3. 배선은 커버를 덮기 전에 정리한다. 좌우 받침 위에 길이 48 mm, 안쪽 폭 8.4 mm의 통로가 있다. 신호선과 점퍼선을 한 가닥씩 3 mm 입구로 넣는다. 앞뒤 턱은 차체 중심 쪽, 가운데 턱은 바퀴 쪽으로 입구가 열려 있다. 선을 턱 밑에 눕히고 커넥터에 당김이 걸리지 않게 여유를 남긴다.
-4. 굵은 선은 왼쪽 아래 두 고정턱의 옆 입구로 넣고 안쪽에 내린다. 배터리는 기존대로 오른쪽으로 뺀다. FFC와 플러그 몸체는 끼우지 않는다. CAD에서 위쪽은 외경 2.5 mm 신호선, 아래쪽은 외경 4.5 mm 케이블로 통과 공간을 확인했다. 실차 선재 치수와 주행 중 유지력은 미확인이다.
+3. 서보를 고정하기 전에 서보선 세 가닥을 하부 통로에서 오른쪽 수직 출구로 올린다. 좌우 인코더선을 각 방향의 뒤·앞 고정부 하단에 먼저 넣는다. 왼쪽 뒤는 J8에서 VB±로 가는 전원선, 왼쪽 앞은 XT60에서 J5로 가는 전원선을 올린다. 오른쪽 뒤와 앞에는 드라이버 제어선 5가닥을 올린다.
+4. 고정부의 위쪽 3.4 mm 틈에 선을 한 가닥씩 넣어 턱 아래 정렬한다. 플러그 몸체를 밀어 넣지 않는다. 모터 출력선 4가닥은 뒤쪽 단자로 직접 연결하고 카메라 리본 3개는 별도 경로를 따른다. 선별 길이는 CAD 중심선 기준이다. 실물 선재와 커넥터 작업에 맞춰 여유를 남기고 링크를 좌우 끝까지 움직여 간섭을 확인한다. 실차에서 고정력과 굽힘은 미확인이다.
 
 장착 외형 252.5×172.0×108.0 mm. 기존 800 mm 타일에서 진입 중심 오프셋 235.5 mm, 조향 전이 75 mm의 90° 궤적을 계산했을 때 외장 포함 최소 CAD 차선 여유는 12.2 mm였다. 커버 무게를 포함한 실제 가속·제동, 걸쇠의 충격 및 반복 수명, 실차 배선의 여유는 실물 검증 대상이다.

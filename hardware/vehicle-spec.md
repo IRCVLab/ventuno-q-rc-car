@@ -1,6 +1,6 @@
 # VENTUNO Q RC카 v1 제원
 
-[조립 STEP](RC_MG996R_v1_Stop38_IMX219_TopFFC.stp) · [CATIA와 출력 부품](README.md) · [한 대 기준 부품표](bom.csv)
+[조립 STEP](RC_MG996R_v1_Stop38_IMX219_TopFFC_WallThird.stp) · [CATIA와 출력 부품](README.md) · [한 대 기준 부품표](bom.csv)
 
 ## 차체와 조향
 

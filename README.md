@@ -10,13 +10,13 @@
 | --- | --- |
 | 차체부터 새로 출력 | [기종별 출력 파일](hardware/README.md#출력-파일)에서 본체 한 판과 조향 5개 한 판을 선택한다. |
 | 기존 차체에 조향만 교체 | 조향 5개 판에 양쪽 너클이 포함된다. 너클만 교체할 때는 [좌우 한 쌍](hardware/README.md#출력-파일)을 쓴다. |
-| 조립 모델 열기 | ZIP 전체를 풀고 `CATIA/RC_MG996R_v1_Stop38_IMX219_TopFFC.CATProduct`를 연다. [조립 STEP](hardware/RC_MG996R_v1_Stop38_IMX219_TopFFC.stp) · [3D 보기용 GLB](hardware/RC_MG996R_v1_Stop38_IMX219_TopFFC.glb) |
+| 조립 모델 열기 | ZIP 전체를 풀고 `CATIA/RC_MG996R_v1_Stop38_IMX219_TopFFC_WallThird.CATProduct`를 연다. [조립 STEP](hardware/RC_MG996R_v1_Stop38_IMX219_TopFFC_WallThird.stp) · [3D 보기용 GLB](hardware/RC_MG996R_v1_Stop38_IMX219_TopFFC_WallThird.glb) |
 | 배선 및 동작 확인 | [핀 배치](#차량과-회로)와 [조향각·PWM 보정](hardware/steering/README.md)을 확인한다. 보드 앱과 회로도를 같은 판본으로 사용한다. |
 | 모형 교차로 제작 | [Arduino Uno 일체형 신호등](hardware/traffic-signal-wrapled/사용법.md)의 설계, 배선, 출력 파일과 코드를 사용한다. [신호등 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/v1.0.0/traffic-signal-wrapled.zip) |
 
 ## Android FPV
 
-[Android APK](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/VENTUNO-FPV-10002.apk) · [VENTUNO Q 보드 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/ventuno-rc-app-current.zip)
+[Android APK](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/VENTUNO-FPV-10003.apk) · [VENTUNO Q 보드 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/ventuno-rc-app-current.zip)
 
 가로 화면에 카메라 프레임 전체를 원본 비율로 표시한다. 기본 배치에서 왼쪽 세로 레버는 전진·후진, 오른쪽 가로 레버는 좌우 방향을 조작한다. 레버를 민 만큼 출력과 방향이 바뀌고 손을 떼면 중립으로 돌아간다. 회전 안쪽 후륜은 조향량에 따라 구동 PWM을 최대 32% 줄인다. STM32는 유효 명령을 300 ms 동안 받지 못하면 구동을 멈추고 조향을 중립으로 돌린다.
 

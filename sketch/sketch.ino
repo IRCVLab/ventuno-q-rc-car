@@ -62,6 +62,15 @@ void onLeftEdge() { updateEncoder(leftEncoder); }
 void onRightEdge() { updateEncoder(rightEncoder); }
 
 void writeMotor(pin_size_t pwmPin, pin_size_t directionPin, int direction, int magnitude) {
+  if (magnitude == 0) {
+    // Reclaim the PWM pin as GPIO so a stop explicitly drives both inputs low.
+    pinMode(pwmPin, OUTPUT);
+    pinMode(directionPin, OUTPUT);
+    digitalWrite(pwmPin, LOW);
+    digitalWrite(directionPin, LOW);
+    return;
+  }
+
   const bool reverse = direction < 0;
   // Equal input levels brake. In reverse, low time on A produces drive.
   analogWrite(pwmPin, reverse ? 255 - magnitude : magnitude);
@@ -143,10 +152,6 @@ void configureEncoder(Encoder &encoder, void (*handler)()) {
 }
 
 void setup() {
-  pinMode(kLeftPwm, OUTPUT);
-  pinMode(kLeftDirection, OUTPUT);
-  pinMode(kRightPwm, OUTPUT);
-  pinMode(kRightDirection, OUTPUT);
   analogWriteResolution(8);
   writeDrive(0);
   configureEncoder(leftEncoder, onLeftEdge);

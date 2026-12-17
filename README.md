@@ -1,20 +1,22 @@
 # VENTUNO Q RC카 v1
 
-**3S 배터리 한 팩 · MG996R 25T 조향 · Ø7.30 mm 너클 · 전방 카메라 2개와 후방 카메라 1개**
+**조향 스토퍼 ±38° · 전방 SMG IMX219 160° 두 대 · 3S 배터리 한 팩**
 
-[Android FPV](#android-fpv) · [설계·출력 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/v1.0.0/RC-v1-MG996R-730.zip) · [키보드 주행 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/v1.0.0/ventuno-q-rc-keyboard-v1.zip) · [실사 회로도](hardware/single-battery-wiring.png) · [차량 제원](hardware/vehicle-spec.md) · [부품표](hardware/bom.csv)
+다른 PC와 새 세션은 [main](https://github.com/IRCVLab/ventuno-q-rc-car/tree/main) 및 [최신 릴리스](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest)에서 시작한다.
+
+[Android FPV](#android-fpv) · [설계·출력 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-design-current.zip) · [보드 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/ventuno-rc-app-current.zip) · [실사 회로도](hardware/single-battery-wiring.png) · [차량 제원](hardware/vehicle-spec.md) · [부품표](hardware/bom.csv)
 
 | 작업 | 파일과 확인 사항 |
 | --- | --- |
 | 차체부터 새로 출력 | [기종별 출력 파일](hardware/README.md#출력-파일)에서 본체 한 판과 조향 5개 한 판을 선택한다. |
 | 기존 차체에 조향만 교체 | 조향 5개 판에 양쪽 너클이 포함된다. 너클만 교체할 때는 [좌우 한 쌍](hardware/README.md#출력-파일)을 쓴다. |
-| 조립 모델 열기 | ZIP 전체를 풀고 `CATIA/RC_MG996R_v1_730.CATProduct`를 연다. [조립 STEP](hardware/RC_MG996R_v1_730.stp) · [3D 보기용 GLB](hardware/RC_MG996R_v1_730.glb) |
-| 배선 및 동작 확인 | [핀 배치](#차량과-회로)와 [조향각·PWM 보정](hardware/steering/README.md)을 확인한다. v0.1.0 앱의 핀 배치는 v1과 다르다. |
+| 조립 모델 열기 | ZIP 전체를 풀고 `CATIA/RC_MG996R_v1_Stop38_IMX219_TopFFC.CATProduct`를 연다. [조립 STEP](hardware/RC_MG996R_v1_Stop38_IMX219_TopFFC.stp) · [3D 보기용 GLB](hardware/RC_MG996R_v1_Stop38_IMX219_TopFFC.glb) |
+| 배선 및 동작 확인 | [핀 배치](#차량과-회로)와 [조향각·PWM 보정](hardware/steering/README.md)을 확인한다. 보드 앱과 회로도를 같은 판본으로 사용한다. |
 | 모형 교차로 제작 | [Arduino Uno 일체형 신호등](hardware/traffic-signal-wrapled/사용법.md)의 설계, 배선, 출력 파일과 코드를 사용한다. [신호등 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/v1.0.0/traffic-signal-wrapled.zip) |
 
 ## Android FPV
 
-[Android APK](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.2/VENTUNO-FPV-10002.apk) · [VENTUNO Q 보드 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.1/ventuno-fpv-board-v1.0.1.zip) · [릴리스 및 페어링 안내](https://github.com/IRCVLab/ventuno-q-rc-car/releases/tag/fpv-v1.0.2)
+[Android APK](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/VENTUNO-FPV-10002.apk) · [VENTUNO Q 보드 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/ventuno-rc-app-current.zip)
 
 가로 화면에 카메라 프레임 전체를 원본 비율로 표시한다. 기본 배치에서 왼쪽 세로 레버는 전진·후진, 오른쪽 가로 레버는 좌우 방향을 조작한다. 레버를 민 만큼 출력과 방향이 바뀌고 손을 떼면 중립으로 돌아간다. 회전 안쪽 후륜은 조향량에 따라 구동 PWM을 최대 32% 줄인다. STM32는 유효 명령을 300 ms 동안 받지 못하면 구동을 멈추고 조향을 중립으로 돌린다.
 
@@ -36,7 +38,7 @@ Android 에뮬레이터에서 주행 화면을 캡처했다. 화면 중앙의 �
 ### 보드 설치와 앱 연결
 
 1. Android 8 이상 휴대폰에 APK를 설치한다.
-2. VENTUNO Q에서 보드 ZIP을 새 폴더에 풀고 기존 키보드 앱을 종료한다. ZIP을 푼 폴더에서 아래 명령을 실행한다. 카메라에는 [VENTUNO Q IMX577 드라이버와 GStreamer 설정](https://docs.arduino.cc/tutorials/ventuno-q/mipi-csi-camera/)이 필요하다.
+2. XT60을 분리하고 후륜 두 모터의 구동선을 빼 둔다. VENTUNO Q에서 보드 ZIP을 새 폴더에 풀고 이전 조종 앱을 종료한다. ZIP을 푼 폴더에서 아래 명령을 실행한다. 카메라에는 [VENTUNO Q IMX577 드라이버와 GStreamer 설정](https://docs.arduino.cc/tutorials/ventuno-q/mipi-csi-camera/)이 필요하다.
 
 ```sh
 arduino-app-cli app start "$PWD"
@@ -45,7 +47,7 @@ fpv_dir="${XDG_DATA_HOME:-$HOME/.local/share}/ventuno-fpv"
 "$fpv_dir/venv/bin/python" board/fpv.py --wifi "$fpv_dir/wifi"
 ```
 
-3. 앱에서 **☰ → 차량 연결**을 누른다. **블루투스**는 [페어링 안내](https://github.com/IRCVLab/ventuno-q-rc-car/releases/tag/fpv-v1.0.2#연결-및-조종)에 따라 연결한다. **Wi-Fi**는 보드에서 다음 명령으로 IP와 연결 키를 확인한 뒤 앱에 입력한다.
+3. 앱에서 **☰ → 차량 연결**을 누른다. **블루투스**는 휴대폰 설정에서 보드와 먼저 페어링한 뒤 앱에서 해당 보드를 선택한다. **Wi-Fi**는 보드에서 다음 명령으로 IP와 연결 키를 확인한 뒤 앱에 입력한다.
 
 ```sh
 hostname -I
@@ -53,17 +55,17 @@ fpv_dir="${XDG_DATA_HOME:-$HOME/.local/share}/ventuno-fpv"
 "$fpv_dir/venv/bin/python" board/fpv.py --wifi "$fpv_dir/wifi" --wifi-key
 ```
 
-4. 바퀴를 띄운 상태에서 구동 방향, 조향 중립, 정지를 확인한다.
+4. 모터 구동선을 분리한 상태로 MDD3A의 M1A·M1B·M2A·M2B 입력이 GND 대비 각각 0 V인지 확인한다. 전원을 끄고 모터선을 연결한 뒤 바퀴를 띄워 구동 방향·조향 중립·정지를 확인한다.
 
 ### 앱 업데이트
 
 **설정 → 업데이트 설치 허용**에서 Android 설치 권한을 켠다. 자동 업데이트를 켜 두면 앱을 실행할 때 조종 연결이 없는 상태에서 GitHub의 새 서명 APK를 확인한다. **업데이트 확인**으로 바로 확인할 수도 있다.
 
-![차체 앞쪽 세로 지지대와 조향 부품 5개의 v1 각인 위치](hardware/steering/RC_v1_각인위치.png)
+[현재 조향 스토퍼 단면과 보정값](hardware/steering/README.md)
 
 ## 키보드 주행
 
-App Lab에서 [v1 키보드 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/v1.0.0/ventuno-q-rc-keyboard-v1.zip)을 Import App으로 가져오거나 VENTUNO Q 터미널에서 아래 명령을 실행한다.
+App Lab에서 [최신 보드 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/ventuno-rc-app-current.zip)을 가져오면 키보드 주행도 사용할 수 있다. Git으로 실행할 때는 아래 명령을 사용한다.
 
 ```sh
 git clone --depth 1 --filter=blob:none --sparse https://github.com/IRCVLab/ventuno-q-rc-car.git
@@ -99,10 +101,10 @@ Git으로 설치한 경우 `git pull --ff-only`로 갱신하고 `arduino-app-cli
 | --- | --- |
 | DXF 3S 5250 mAh, 공칭 11.1 V, 완충 12.6 V | XT60 → DC 케이블 → VENTUNO Q J5 잭. 중앙 +, 외통 − |
 | J8/1 VIN · J8/2 GND | MDD3A VB+ · VB− |
-| UNO GND | MDD3A 신호 GND. 5VO는 비워 둔다. |
-| D3 / D4 | 왼쪽 후륜 M1A PWM / M1B 방향 |
-| D5 / D6 | 오른쪽 후륜 M2A PWM / M2B 방향 |
-| D9 / UNO 5 V / GND | MG996R 주황 신호 / 빨강 전원 / 갈색 접지 |
+| 쉴드 GND | MDD3A 신호 GND · 실차 노랑. 5VO는 비워 둔다. |
+| 쉴드 D3 / D4 | MDD3A M1A PWM 흰색 / M1B 방향 빨강 |
+| 쉴드 D5 / D6 | MDD3A M2A PWM 흰색 / M2B 방향 빨강 |
+| 쉴드 D9 / 5 V / GND | 실차 MG996R 노랑 신호 / 빨강 전원 / 갈색 접지 |
 | D10 / D11 | 왼쪽 엔코더 A / B |
 | D12 / D13 | 오른쪽 엔코더 A / B |
 | UNO 3.3 V / GND | 양쪽 엔코더 파랑 전원 / 검정 접지 |
@@ -111,12 +113,8 @@ Git으로 설치한 경우 `git pull --ff-only`로 갱신하고 `arduino-app-cli
 
 [Arduino 전원 사양](https://docs.arduino.cc/tutorials/ventuno-q/user-manual/)에서 J5 입력은 최대 5 A, UNO 5 V 출력은 합계 2.8 A다. 3S 팩의 공칭 전압은 권장 12 V보다 낮다. 실차 부하 시험 전에는 전류 제한 전원으로 무부하 동작부터 확인하고, 출발과 조향이 겹칠 때 J5 총전류와 5 V 전압 강하를 측정한다.
 
-**핀 호환성** — 이 도면은 [v1 스케치](sketch/sketch.ino#L6-L12)와 짝을 이룬다. v0.1.0에서 오른쪽 모터는 D6/D7, 왼쪽과 오른쪽 엔코더는 각각 D2/D8, D11/D12를 사용했다. 기존 차량은 앱 갱신 전에 위 표와 배선을 대조한다.
+**전원 인가 후 한쪽 모터가 돌면** XT60을 분리한다. 전원이 빠진 상태에서 D5↔M2A, D6↔M2B와 쉴드 GND↔MDD3A GND의 도통을 확인한다. 색이 반복되므로 각 선의 양끝을 확인한다. [현재 스케치](sketch/sketch.ino)는 부팅과 정지에서 네 제어 입력을 LOW로 구동한다.
 
-보드에 [설계·출력 파일](hardware/README.md)도 받으려면 `git sparse-checkout add hardware`를 실행한다. [CSI 카메라 테스트 코드](https://github.com/IRCVLab/ventuno-q-rc-car/pull/3)는 별도 PR에 있다.
+보드에 [설계·출력 파일](hardware/README.md)도 받으려면 `git sparse-checkout add hardware`를 실행한다. 카메라 모델과 포트는 [차량 제원](hardware/vehicle-spec.md#전원과-카메라)에서 확인한다.
 
 [Arduino App Lab 사용법](https://docs.arduino.cc/software/app-lab/apps/manage-apps) · [VENTUNO Q MCU 핀 제어](https://docs.arduino.cc/tutorials/ventuno-q/mcu-examples/) · [Cytron MDD3A](https://www.cytron.io/p-3amp-4v-16v-dc-motor-driver-2-channels)
-
-## 이전 자료
-
-[이전 CAD·배선·출력 자료](https://github.com/IRCVLab/ventuno-q-rc-car/tree/7e85ec62818d7478e8b770d9ea873eec311afe49/hardware) · [v0.1.0 주행 앱](https://github.com/IRCVLab/ventuno-q-rc-car/releases/tag/v0.1.0) · [구형 스냅식 신호등](hardware/traffic-signal/사용법.md)

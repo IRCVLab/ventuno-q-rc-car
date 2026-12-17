@@ -11,7 +11,7 @@ LEFT_TIE, RIGHT_TIE = (-58.417540407, 73.0), (58.417540407, 73.0)
 SERVO_AXIS = (2.0, 78.5)
 HORN_PIN = (0.1295405772415592, 69.2879762512348)
 TIE_PUSHROD_PIN = (30.0, 59.0)
-INNER_SWEEP_DEG = 40.0
+INNER_SWEEP_DEG = 38.0
 TIE_LENGTH = dist(LEFT_TIE, RIGHT_TIE)
 PUSHROD_LENGTH = dist(HORN_PIN, TIE_PUSHROD_PIN)
 RADIUS = dist(SERVO_AXIS, HORN_PIN)
@@ -37,7 +37,7 @@ def triangle_angle(a, b, opposite):
 def pose(inner_deg):
     """Return horn, left and right angles for the signed inner-wheel angle."""
     if not -INNER_SWEEP_DEG <= inner_deg <= INNER_SWEEP_DEG:
-        raise ValueError("inside wheel outside the ±40° CAD sweep")
+        raise ValueError(f"inside wheel outside the ±{INNER_SWEEP_DEG:g}° CAD range")
     if inner_deg == 0:
         return 0.0, 0.0, 0.0
     # Solve a left turn first. The two knuckles mirror each other.
@@ -84,7 +84,8 @@ def main():
     args = parser.parse_args()
     try:
         if not args.angles:
-            rows = [pose(i) for i in range(-40, 41)]
+            limit = int(INNER_SWEEP_DEG)
+            rows = [pose(i) for i in range(-limit, limit + 1)]
         elif args.inner:
             rows = [pose(i) for i in args.angles]
         else:

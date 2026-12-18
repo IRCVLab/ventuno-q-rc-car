@@ -4,26 +4,26 @@
 
 ## 조립 파일
 
-ZIP 전체를 풀고 [현재 CATProduct](catia/RC_MG996R_v1_Slim_Loom.CATProduct)를 연다. 조립품이 참조하는 CATPart 80개가 두 하위 폴더에 있다. 원본 조립 구속 중 참조 끊김 21개가 남아 있다.
+ZIP 전체를 풀고 [현재 CATProduct](catia/RC_MG996R_v1_Vision52.CATProduct)를 연다. 조립품이 참조하는 CATPart 80개가 두 하위 폴더에 있다. 원본 조립 구속 중 참조 끊김 21개가 남아 있다.
 
-[전체 조립 STEP](RC_MG996R_v1_Slim_Loom.stp) · [3D 모델 GLB](RC_MG996R_v1_Slim_Loom.glb) · [전체 조립 웹 뷰어](https://noritools.com/embedded-ai-ta)
+[전체 조립 STEP](RC_MG996R_v1_Vision52.stp) · [3D 모델 GLB](RC_MG996R_v1_Vision52.glb) · [전체 조립 웹 뷰어](https://noritools.com/embedded-ai-ta)
 
 ## 출력 파일
 
 [차체 하부 변경 전후 3D](cover/RC-Wheel-Relief.png) · 앞바퀴 뒤의 계단을 반경 27.6 mm 곡선으로 깎았다. 곡선 중앙(Y 57.92 mm)에서 좌우 각각 9.90 mm를 제거했다. 킹핀 받침과 42° 스토퍼 위치는 유지했다.
 
-배선 고정부 4곳은 섀시와 한 몸이다. 고정부 높이는 15.6 mm, 앞뒤 두께는 3.2 mm, 안쪽 폭은 8.8 mm다. 선 받침은 섀시 레일 위 4.6 mm에 있다. 배선용 추가 출력물과 접착테이프, 케이블타이는 필요 없다. 신규 한 대는 **본체와 조향 5개 한 판**을 선택한다. 섀시, 좌우 너클, 타이로드, 푸시로드, 서보 혼이 들어 있다. K-151 커버와 PETG 범퍼는 별도다. 부품 교체 시에는 아래의 개별 판을 사용한다.
+섀시에 측면 고리 4곳, 후륜 메인보드 지지대 고리 2곳과 배터리선 중앙 고정턱 3곳을 함께 출력한다. 측면 고리의 높이는 14.55 mm, 두께는 3.2 mm, 내부 폭은 8.8 mm다. 윗틈은 없다. 배선용 추가 출력물과 접착테이프, 케이블타이는 필요 없다. 신규 한 대는 **본체와 조향 5개 한 판**을 선택한다. 섀시, 좌우 너클, 타이로드, 푸시로드, 서보 혼이 들어 있다. K-151 커버와 PETG 범퍼는 별도다. 부품 교체 시에는 아래의 개별 판을 사용한다.
 
 | 플레이트 | P1S | P2S |
 | --- | --- | --- |
-| **본체와 조향 5개 한 판** | [편집용 3MF](print/3MF/P1S/RC_IMX219_Complete_P1S_44C.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Complete_P1S_44C.gcode.3mf) · 10시간 54분 · 267.99 g | [편집용 3MF](print/3MF/P2S/RC_IMX219_Complete_P2S_44C.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Complete_P2S_44C.gcode.3mf) · 10시간 43분 · 267.89 g |
+| **본체와 조향 5개 한 판** | [편집용 3MF](print/3MF/P1S/RC_IMX219_Complete_P1S_44C.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Complete_P1S_44C.gcode.3mf) · 11시간 1분 · 271.71 g | [편집용 3MF](print/3MF/P2S/RC_IMX219_Complete_P2S_44C.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Complete_P2S_44C.gcode.3mf) · 10시간 50분 · 271.61 g |
 | 본체 1개 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Chassis_P1S_44C.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Chassis_P1S_44C.gcode.3mf) | [편집용 3MF](print/3MF/P2S/RC_IMX219_Chassis_P2S_44C.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Chassis_P2S_44C.gcode.3mf) |
 | 조향 5개 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Steering_P1S_44C.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Steering_P1S_44C.gcode.3mf) | [편집용 3MF](print/3MF/P2S/RC_IMX219_Steering_P2S_44C.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Steering_P2S_44C.gcode.3mf) |
 | 좌우 너클 교체용 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Knuckles_P1S_44C.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Knuckles_P1S_44C.gcode.3mf) | [편집용 3MF](print/3MF/P2S/RC_IMX219_Knuckles_P2S_44C.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Knuckles_P2S_44C.gcode.3mf) |
 
 출력 검수 조건은 Generic PLA, Ø0.4 mm 노즐, 0.20 mm 레이어, Textured PEI, 베드 44℃, 자동 트리 서포트다. 다른 재료나 장비에서는 편집용 3MF로 다시 슬라이스한다.
 
-[차체 STEP](print/STEP/Chassis_MG996R_v1_Slim_Loom.stp) · [차체 STL](print/STL/Chassis_MG996R_v1_Slim_Loom.stl) · [나머지 STEP](print/STEP/) · [나머지 STL](print/STL/)
+[차체 STEP](print/STEP/Chassis_MG996R_v1_Headlamp52.stp) · [차체 STL](print/STL/Chassis_MG996R_v1_Headlamp52.stl) · [나머지 STEP](print/STEP/) · [나머지 STL](print/STL/)
 
 ## 변경 부위와 조립
 
@@ -35,20 +35,21 @@ ZIP 전체를 풀고 [현재 CATProduct](catia/RC_MG996R_v1_Slim_Loom.CATProduct
 
 ## K-151 커버와 배선 정리
 
-[외장 설치·분해 3D](cover/RC_K151_Modular_Cover.png) · [조립 GLB](cover/RC_MG996R_v1_K151_Slim.glb) · [커버 조립 CATProduct](catia/RC_MG996R_v1_K151_Slim.CATProduct) · [커버 조립 STEP](RC_MG996R_v1_K151_Slim.stp)
+[헤드램프·펜더 전후 3D](cover/RC_K151_Vision_Hood.png) · [조립 GLB](cover/RC_MG996R_v1_K151_Hood52.glb) · [커버 조립 CATProduct](catia/RC_MG996R_v1_K151_Hood52.CATProduct) · [커버 조립 STEP](RC_MG996R_v1_K151_Hood52.stp)
 
-[선별 3D 경로](https://noritools.com/embedded-ai-ta/harness) · [단자와 중심선 길이](RC-wiring.csv) · [고정부 크기 비교](cover/RC-Harness-compare.png) · [오프라인 3D](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-Harness.html)
+[선별 3D 경로](https://noritools.com/embedded-ai-ta/harness) · [단자와 중심선 길이](RC-wiring.csv) · [측면 고리 전후 비교](cover/RC-Harness-compare.png) · [오프라인 3D](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-Harness.html)
 
-기존 차체에 얹는 외장이다. 낮은 보닛, 분할 앞유리, 4도어 라인, 펜더와 원형 램프를 지휘 4인승 외형에서 참고했다. 앞쪽 카메라 두 대와 후방 카메라의 렌즈는 노출된다. [기아 지휘 4인승](https://special.kia.com/kr/kltv/bulletproof-command-vehicle)
+전방 IMX219 렌즈 두 개가 헤드램프 자리에 온다. 렌즈 중심은 X ±52 mm, Y 146.9 mm, Z 100.5 mm다. 이 외장은 렌즈 간격 104 mm인 섀시와 조립한다. 직진 시 펜더 바로 아래 간격은 앞 4.6 mm, 뒤 4.5 mm다. 조향 중 앞 타이어와 커버 사이 최소 거리는 CAD 기준 3.13 mm다. [기아 지휘 4인승](https://special.kia.com/kr/kltv/bulletproof-command-vehicle)
 
 | 플레이트 | P1S | P2S |
 | --- | --- | --- |
 | 외장 1개 · PLA | [편집용](print/3MF/P1S/RC_K151_Cover_P1S.3mf) · [슬라이스](print/GCODE/P1S/RC_K151_Cover_P1S.gcode.3mf) | [편집용](print/3MF/P2S/RC_K151_Cover_P2S.3mf) · [슬라이스](print/GCODE/P2S/RC_K151_Cover_P2S.gcode.3mf) |
 | 앞 범퍼 좌우와 뒤 범퍼 · PETG HF | [편집용](print/3MF/P1S/RC_K151_Bumpers_P1S.3mf) · [슬라이스](print/GCODE/P1S/RC_K151_Bumpers_P1S.gcode.3mf) | [편집용](print/3MF/P2S/RC_K151_Bumpers_P2S.3mf) · [슬라이스](print/GCODE/P2S/RC_K151_Bumpers_P2S.gcode.3mf) |
 
-1. 커버를 차체에 얹기 전에 앞 범퍼 두 개와 뒤 범퍼 한 개를 수평으로 밀어 넣는다. 걸쇠가 복원되며 턱에 0.9 mm 걸리고 범퍼 어깨가 가이드에 닿는다. 네 곳의 Ø3.4 mm 관통홀에 M3×22와 풀림 방지 너트를 각각 체결한다. 볼트는 분리 방향 하중을 받는 보조 잠금이다. 범퍼는 평면 배치로 슬라이스했으며 걸쇠 주위에 서포트가 생성되지 않았다.
-2. 앞뒤 받침 면에 1.5 mm 완충 패드를 붙이고 커버를 위에서 내린다. 차 운반 및 주행 시 두 차축 사이에 15 mm 벨크로 벨트를 둘러 고정한다. 벨트는 록커와 바닥판에 걸고 배터리 분리 탭 및 외장 커넥터를 피한다. 앞쪽 개방 슬롯은 FFC가 지나가는 곳이다.
-3. 서보를 고정하기 전에 서보선 세 가닥을 하부 통로에서 오른쪽 수직 출구로 올린다. 좌우 인코더선을 각 방향의 뒤·앞 고정부 하단에 먼저 넣는다. 왼쪽 뒤는 J8에서 VB±로 가는 전원선, 왼쪽 앞은 XT60에서 J5로 가는 전원선을 올린다. 오른쪽 뒤와 앞에는 드라이버 제어선 5가닥을 올린다.
-4. 고정부의 위쪽 3.1 mm 틈에 선을 한 가닥씩 넣어 턱 아래 정렬한다. 플러그 몸체를 밀어 넣지 않는다. 모터 출력선 4가닥은 뒤쪽 단자로 직접 연결하고 카메라 리본 3개는 별도 경로를 따른다. 선별 길이는 CAD 중심선 기준이다. 실물 선재와 커넥터 작업에 맞춰 여유를 남기고 링크를 좌우 끝까지 움직여 간섭을 확인한다. 인코더선 Ø1.05 mm, 제어선 Ø1.25 mm, 전원선 Ø2.4 mm를 가정했다. 실제 피복 외경과 고정력, 굽힘은 미확인이다.
+1. 배터리를 분리한다. 서보선 세 가닥은 서보 고정 전에 하부 통로에서 오른쪽 출구로 올린다. 단자에 연결하기 전에 선 끝을 닫힌 고리 안으로 통과시킨다. 플러그 몸체는 통과시키지 않는다.
+2. 양쪽 인코더선은 후륜 지지대 → 측면 뒤 → 측면 앞 고리의 아래쪽으로 보낸다. 오른쪽 위에는 드라이버 제어선 5가닥을 넣는다. 왼쪽 J8 전원선은 측면 뒤 → 후륜 지지대 위쪽을 거쳐 VB±에 연결한다. 후륜 지지대 고리는 왼쪽 6가닥, 오른쪽 9가닥을 잡는다. 모터 출력선은 뒤쪽 단자로 직결한다.
+3. XT60에서 J5로 가는 두 선은 배터리 공간에서 중앙 고정턱 세 곳 안에 넣는다. 빨강은 위, 검정은 아래에 둔다. 팩을 옆에서 밀어 넣어 고정하면 입구에 공칭 0.45 mm만 남는다. 배터리를 뺄 때는 두 선을 잡아 준다. 전선은 인코더 Ø1.05 mm, 제어 Ø1.25 mm, 서보 Ø1.35 mm, 전원 Ø2.4 mm를 가정했다. 실물 외경과 고정력은 미확인이다. CSV는 여유분을 제외한 중심선 길이다. 남는 선은 조향부와 타이어에서 멀리 둔다.
+4. 앞 카메라 리본은 상부 슬롯을 따라 넘기고 뒤 범퍼를 커버에 먼저 고정한다. 앞뒤 받침에 1.5 mm 패드를 붙인다. 앞 범퍼는 분리한 채 커버를 위에서 내린다. 두 앞 범퍼를 렌즈에 맞춰 전방에서 수평으로 각각 밀어 넣는다. 걸쇠의 공칭 물림은 0.9 mm다.
+5. 범퍼 네 곳에 M3×22와 풀림 방지 너트를 사용한다. 앞은 너트를 위에 놓고 아래에서 볼트를 넣는다. 앞바퀴를 달기 전에 체결하는 것이 편하다. 바퀴가 있으면 체결할 쪽 안쪽 바퀴를 약 30° 꺾어 볼트 길을 확보한다. 두 차축 사이에 폭 15 mm 벨트를 둘러 고정하고 배터리 탭과 커넥터를 피한다. 분해할 때는 벨트와 앞 잠금 볼트를 풀고 걸쇠를 눌러 양쪽 앞 범퍼를 앞으로 먼저 뺀 다음 커버를 들어 올린다.
 
-장착 외형 252.5×172.0×108.0 mm. 기존 800 mm 타일에서 진입 중심 오프셋 235.5 mm, 조향 전이 75 mm의 90° 궤적을 계산했을 때 외장 포함 최소 CAD 차선 여유는 12.2 mm였다. 커버 무게를 포함한 실제 가속·제동, 걸쇠의 충격 및 반복 수명, 실차 배선의 여유는 실물 검증 대상이다.
+장착 외형 255.0×172.0×108.0 mm. 기존 800 mm 타일에서 진입 중심 오프셋 235.5 mm, 조향 전이 75 mm의 90° 궤적을 계산했을 때 외장 포함 최소 CAD 차선 여유는 11.7 mm였다. 커버 무게를 포함한 실제 가속·제동, 걸쇠의 충격 및 반복 수명, 실차 배선의 여유는 실물 검증 대상이다.

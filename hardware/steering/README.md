@@ -16,7 +16,7 @@
 
 표는 강체 링크의 CAD 계산값이다. 실차 각도, 링크 유격과 서보 PWM 끝점은 실측 대상이다.
 
-[서보 혼 각도 → 좌우 앞바퀴각 LUT (CSV)](wheel-angles.csv) · [Python 계산기](../../tools/steering_geometry.py) · [조립 STEP](../RC_MG996R_v1_Slim_Loom.stp) · [스토퍼 접합부 단면](steering-stop-sections.png)
+[서보 혼 각도 → 좌우 앞바퀴각 LUT (CSV)](wheel-angles.csv) · [Python 계산기](../../tools/steering_geometry.py) · [조립 STEP](../RC_MG996R_v1_Vision52.stp) · [스토퍼 접합부 단면](steering-stop-sections.png)
 
 LUT 열은 `horn_deg`, `left_wheel_deg`, `right_wheel_deg`이며 단위는 모두 도(°)다. 혼의 중립이 0°, 좌회전이 양수다. 혼 각도 −92.79°부터 +64.89°까지 정수 각도 1° 간격과 양끝점을 포함해 159개 자세를 담는다. 사이 각도에서는 좌우 열을 각각 선형 보간한다. PWM과 실제 혼 각도의 대응은 서보 실측이 필요하다.
 

@@ -4,11 +4,13 @@
 
 ## 조립 파일
 
-ZIP 전체를 풀고 [현재 CATProduct](catia/RC_MG996R_v1_Routed_Harness.CATProduct)를 연다. 조립품이 참조하는 CATPart 80개가 두 하위 폴더에 있다. 원본 조립 구속 중 참조 끊김 21개가 남아 있다.
+ZIP 전체를 풀고 [현재 CATProduct](catia/RC_MG996R_v1_Smooth_Relief.CATProduct)를 연다. 조립품이 참조하는 CATPart 80개가 두 하위 폴더에 있다. 원본 조립 구속 중 참조 끊김 21개가 남아 있다.
 
-[전체 조립 STEP](RC_MG996R_v1_Routed_Harness.stp) · [3D 모델 GLB](RC_MG996R_v1_Routed_Harness.glb) · [전체 조립 웹 뷰어](https://noritools.com/embedded-ai-ta)
+[전체 조립 STEP](RC_MG996R_v1_Smooth_Relief.stp) · [3D 모델 GLB](RC_MG996R_v1_Smooth_Relief.glb) · [전체 조립 웹 뷰어](https://noritools.com/embedded-ai-ta)
 
 ## 출력 파일
+
+[차체 하부 변경 전후 3D](cover/RC-Wheel-Relief.png) · 앞바퀴 뒤의 계단을 반경 27.6 mm 곡선으로 깎았다. 곡선 중앙(Y 57.92 mm)에서 좌우 각각 9.90 mm를 제거했다. 킹핀 받침과 42° 스토퍼 위치는 유지했다.
 
 배선 고정부는 섀시와 한 몸이다. 배선용 추가 출력물과 접착테이프, 케이블타이는 필요 없다. 신규 한 대는 본체 한 판과 조향 5개 한 판을 사용한다. 좌우 너클 한 쌍은 교체용이다.
 
@@ -20,7 +22,7 @@ ZIP 전체를 풀고 [현재 CATProduct](catia/RC_MG996R_v1_Routed_Harness.CATPr
 
 출력 검수 조건은 Generic PLA, Ø0.4 mm 노즐, 0.20 mm 레이어, Textured PEI, 베드 44℃, 자동 트리 서포트다. 다른 재료나 장비에서는 편집용 3MF로 다시 슬라이스한다.
 
-[차체 STEP](print/STEP/Chassis_MG996R_v1_Routed_Harness.stp) · [차체 STL](print/STL/Chassis_MG996R_v1_Routed_Harness.stl) · [나머지 STEP](print/STEP/) · [나머지 STL](print/STL/)
+[차체 STEP](print/STEP/Chassis_MG996R_v1_Smooth_Relief.stp) · [차체 STL](print/STL/Chassis_MG996R_v1_Smooth_Relief.stl) · [나머지 STEP](print/STEP/) · [나머지 STL](print/STL/)
 
 ## 변경 부위와 조립
 
@@ -32,7 +34,7 @@ ZIP 전체를 풀고 [현재 CATProduct](catia/RC_MG996R_v1_Routed_Harness.CATPr
 
 ## K-151 커버와 배선 정리
 
-[외장 설치·분해 3D](cover/RC_K151_Modular_Cover.png) · [조립 GLB](cover/RC_MG996R_v1_K151_Routed.glb) · [커버 조립 CATProduct](catia/RC_MG996R_v1_K151_Routed.CATProduct) · [커버 조립 STEP](RC_MG996R_v1_K151_Routed.stp)
+[외장 설치·분해 3D](cover/RC_K151_Modular_Cover.png) · [조립 GLB](cover/RC_MG996R_v1_K151_Smooth.glb) · [커버 조립 CATProduct](catia/RC_MG996R_v1_K151_Smooth.CATProduct) · [커버 조립 STEP](RC_MG996R_v1_K151_Smooth.stp)
 
 [선별 3D 경로](https://noritools.com/embedded-ai-ta/harness) · [단자와 중심선 길이](RC-wiring.csv) · [배선 전후 비교](cover/RC-Harness-compare.png) · [오프라인 3D](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-Harness.html)
 

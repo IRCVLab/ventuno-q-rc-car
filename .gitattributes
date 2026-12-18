@@ -11,3 +11,4 @@
 *.pdf binary
 *.csv text eol=lf
 board/*.sh text eol=lf
+hardware/cover/RC-Harness.html binary

@@ -22,12 +22,17 @@
 <p id="status" role="status">조종 해제</p>
 <output id="counts">엔코더 왼쪽 0 · 오른쪽 0</output>
 <fieldset>
-  <legend>키보드 조향 끝점</legend>
-  <label>왼쪽 <input id="left-us" type="number" min="1000" max="2000" step="1" value="1380"> µs</label>
-  <label>오른쪽 <input id="right-us" type="number" min="1000" max="2000" step="1" value="1620"> µs</label>
-  <p>A/D를 누른 채 E는 조향 폭 +20 µs, Q는 −20 µs. 스토퍼에 닿기 전에 멈추세요.</p>
+  <legend>키보드 · FPV 공통 조향 보정 (µs)</legend>
+  <label>왼쪽 <input id="left-us" type="number" min="500" max="2500" step="1" disabled></label>
+  <label>중립 <input id="center-us" type="number" min="500" max="2500" step="1" disabled></label>
+  <label>오른쪽 <input id="right-us" type="number" min="500" max="2500" step="1" disabled></label>
+  <button id="save" type="button" disabled>정지 상태에서 적용·저장</button>
+  <button id="reset" type="button" disabled>현재 보드값으로 되돌리기</button>
+  <p id="profile" role="status">조종을 시작하면 보드 설정을 읽습니다.</p>
+  <p>A/D는 각 방향 최대 조향입니다. 안쪽 바퀴 목표 42° · 바깥쪽 27.78° (CAD).</p>
+  <p>첫 시험은 바퀴를 띄우고 하세요. 스토퍼를 누르거나 서보가 떨면 즉시 키를 놓고 폭을 줄이세요. 조향 중 Q로 20 µs 축소, E로 설정 끝점까지 복귀합니다. 저장 전에는 키보드에만 적용됩니다.</p>
 </fieldset>
-<output id="steer-pulse" aria-live="off">D9 명령 1500 µs</output>
+<output id="steer-pulse" aria-live="off">D9 명령 대기</output>
 <script>
   const aliases = new Map([
     ['KeyW', 'forward'], ['ArrowUp', 'forward'], ['KeyS', 'reverse'], ['ArrowDown', 'reverse'],
@@ -38,26 +43,72 @@
   const counts = document.querySelector('#counts');
   const status = document.querySelector('#status');
   const steerPulse = document.querySelector('#steer-pulse');
-  const center = 1500;
-  const endpoints = {
-    [-1]: {input: document.querySelector('#left-us'), pulse: 1380},
-    [1]: {input: document.querySelector('#right-us'), pulse: 1620},
-  };
-  for (const endpoint of Object.values(endpoints)) {
-    endpoint.input.addEventListener('change', () => {
-      const value = endpoint.input.valueAsNumber;
-      if (Number.isInteger(value) && value >= 1000 && value <= 2000) endpoint.pulse = value;
-      endpoint.input.value = endpoint.pulse;
-      send();
-    });
+  const fields = ['left', 'center', 'right'].map(id => document.querySelector('#' + id + '-us'));
+  const save = document.querySelector('#save');
+  const reset = document.querySelector('#reset');
+  const profile = document.querySelector('#profile');
+  const endpoints = {[-1]: {input: fields[0]}, [1]: {input: fields[2]}};
+  let center, generation = 0, configuring = false;
+
+  function enableSettings(enabled) {
+    for (const el of [...fields, save, reset]) el.disabled = !enabled;
   }
+
+  async function configure(values = []) {
+    if (configuring || pressed.size) return;
+    const session = generation;
+    configuring = true;
+    enableSettings(false);
+    try {
+      const response = await fetch('/steering', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'Authorization': `Bearer ${token}`},
+        body: JSON.stringify(values), signal: AbortSignal.timeout(1000),
+      });
+      const result = await response.json();
+      if (session !== generation) return;
+      if (!response.ok) throw new Error(result.error);
+      center = fields[1].value = result.center;
+      for (const side of [-1, 1]) {
+        const end = endpoints[side];
+        end.input.value = end.pulse = end.limit = side < 0 ? result.left : result.right;
+      }
+      profile.textContent = `보드 좌·중립·우 ${result.left} / ${center} / ${result.right} µs` +
+        (result.saved === false ? ' · 저장 실패, 재시작 시 재확인' : result.saved ? ' · 저장됨' : '');
+      armed = true;
+    } catch (error) {
+      if (session === generation) disarm(`조종 해제 · ${error.message}`);
+    } finally {
+      configuring = false;
+      enableSettings(armed);
+      if (armed) send();
+    }
+  }
+
+  reset.addEventListener('click', () => configure());
+  save.addEventListener('click', () => {
+    if (pressed.size) {
+      profile.textContent = '주행 키를 모두 놓고 적용하세요.';
+      return;
+    }
+    const [l, c, r] = fields.map(el => el.valueAsNumber);
+    if (!fields.every(el => el.checkValidity()) || !(Math.min(l, r) < c && c < Math.max(l, r))) {
+      profile.textContent = '각 값은 500~2500 사이 정수이며 중립은 좌우 값 사이여야 합니다.';
+      return;
+    }
+    if ((l > r || c !== center || l < 1000 || r > 2000) &&
+        !confirm('실물 서보의 방향과 허용 범위를 확인했나요? 적용하면 즉시 새 중립으로 이동합니다.')) return;
+    configure([l, c, r]);
+  });
 
   function steeringDirection(active) {
     return Number(active.has('right')) - Number(active.has('left'));
   }
-  let token = '', armed = false, busy = false, stopPending = false;
+  let token = '', armed = false, busy = false, stopPending = false, changed = false;
 
   function disarm(message = '조종 해제') {
+    generation++;
+    enableSettings(false);
     if (armed) stopPending = true;
     armed = false;
     pressed.clear();
@@ -66,7 +117,13 @@
   }
 
   async function send() {
-    if (busy || (!armed && !stopPending)) return;
+    if ((configuring || !armed) && !stopPending) return;
+    // Coalesce key changes in flight and transmit the latest state on reply.
+    if (busy) {
+      changed = true;
+      return;
+    }
+    changed = false;
     const active = new Set([...pressed].map(key => aliases.get(key)));
     const throttle = armed ? Number(active.has('forward')) - Number(active.has('reverse')) : 0;
     const steer = armed ? steeringDirection(active) : 0;
@@ -77,7 +134,8 @@
       const response = await fetch('/drive', {
         method: 'POST',
         headers: {'Content-Type': 'application/json', 'Authorization': `Bearer ${token}`},
-        body: JSON.stringify([throttle, steer, pulse]), signal: AbortSignal.timeout(250),
+        body: JSON.stringify(steer && pulse !== endpoints[steer].limit
+          ? [throttle, steer, pulse] : [throttle, steer]), signal: AbortSignal.timeout(250),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error);
@@ -88,23 +146,22 @@
       disarm(`조종 해제 · ${error.message}`);
     } finally {
       busy = false;
-      if (stopPending) send();
+      if (stopPending || changed) send();
     }
   }
 
   document.querySelector('#controls').addEventListener('submit', event => {
     event.preventDefault();
-    if (busy || armed || !code.value.trim()) return;
+    if (busy || armed || configuring || !code.value.trim()) return;
     token = code.value.trim();
     code.value = '';
     document.activeElement.blur();
-    armed = true;
     status.textContent = '연결 중';
-    send();
+    configure();
   });
   document.querySelector('#stop').addEventListener('click', () => disarm());
   window.addEventListener('keydown', event => {
-    if (!armed) return;
+    if (!armed && !configuring) return;
     if (event.code === 'Escape' || event.code === 'Space') {
       event.preventDefault();
       pressed.clear();
@@ -112,15 +169,15 @@
       else send();
       return;
     }
-    if (event.target instanceof HTMLInputElement) return;
+    if (configuring || event.target instanceof HTMLInputElement) return;
     if (event.code === 'KeyE' || event.code === 'KeyQ') {
       const side = steeringDirection(new Set([...pressed].map(key => aliases.get(key))));
       if (side === 0 || event.repeat) return;
       event.preventDefault();
       const endpoint = endpoints[side];
-      const sign = Math.sign(endpoint.pulse - center) || side;
+      const sign = Math.sign(endpoint.limit - center);
       const change = event.code === 'KeyE' ? 20 : -20;
-      const travel = Math.min(500, Math.max(0, Math.abs(endpoint.pulse - center) + change));
+      const travel = Math.min(Math.abs(endpoint.limit - center), Math.max(0, Math.abs(endpoint.pulse - center) + change));
       endpoint.pulse = center + sign * travel;
       endpoint.input.value = endpoint.pulse;
       send();
@@ -141,6 +198,6 @@
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) disarm();
   });
-  setInterval(send, 75);
+  setInterval(() => { if (!busy) send(); }, 75);
 </script>
 </html>

@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <Arduino_HardwareServo.h>
 #include <Arduino_RouterBridge.h>
+#include "SteeringTable.h"
 
 // MDD3A uses PWM on input A and direction on input B. Each A/B pair is adjacent.
 constexpr pin_size_t kLeftPwm = D3;
@@ -14,8 +15,8 @@ constexpr pin_size_t kRightA = D12, kRightB = D13;
 // Verify polarity and steering center with the chassis lifted.
 constexpr int kLeftDriveSign = 1, kRightDriveSign = -1;
 constexpr int kLeftEncoderSign = 1, kRightEncoderSign = -1;
-constexpr int kSteerMinUs = 1000, kSteerCenterUs = 1500, kSteerMaxUs = 2000;
-constexpr int kSteerTravelUs = 120, kSteerSign = 1;
+// A/D, the legacy two-argument RPC and the FPV stick share these endpoints.
+int steerLeftUs = kDefaultLeftUs, steerCenterUs = kDefaultCenterUs, steerRightUs = kDefaultRightUs;
 constexpr int kDriveDuty = 77;                 // 30% of 255
 constexpr int kFpvRange = 100;
 constexpr int kInsideReductionPercent = 32;   // Cap the reduction before real-car tuning.
@@ -95,7 +96,12 @@ void brake(uint32_t now) {
 }
 
 int proportionalSteeringPulse(int steerPercent) {
-  return kSteerCenterUs + steerPercent * kSteerTravelUs * kSteerSign / kFpvRange;
+  static_assert(kFpvRange == 100, "Regenerate steering lookup for a different range");
+  const int percent = constrain(steerPercent, -kFpvRange, kFpvRange);
+  const int delta = (percent < 0 ? steerLeftUs : steerRightUs) - steerCenterUs;
+  const int fraction = percent < 0 ? kLeftTravel[-percent] : kRightTravel[percent];
+  const int travel = (abs(delta) * fraction + kSteerScale / 2) / kSteerScale;
+  return steerCenterUs + (delta < 0 ? -travel : travel);
 }
 
 void setSteering(int next, int pulseUs) {
@@ -105,12 +111,36 @@ void setSteering(int next, int pulseUs) {
   }
 }
 
+// A zero triple reads the controller configuration without taking ownership.
+String steeringProfile(int left, int center, int right) {
+  if (!steeringReady) return String("ERR");
+  if (left || center || right) {
+    if (fpvOwnsDrive || throttle != 0 || steer != 0 ||
+        min(left, right) < kSteerMinUs || max(left, right) > kSteerMaxUs ||
+        center <= min(left, right) || center >= max(left, right)) return String("ERR");
+    steerLeftUs = left;
+    steerCenterUs = center;
+    steerRightUs = right;
+    setSteering(0, steerCenterUs);
+  }
+  return String(steerLeftUs) + "," + String(steerCenterUs) + "," + String(steerRightUs)
+         + "," + String(kInnerLimitDeg);
+}
+
+// Live keyboard trimming may only reduce the active throw. Increasing the
+// calibrated limit requires a separate operation at rest.
+bool steeringPulseAllowed(int direction, int pulseUs) {
+  if (direction == 0) return pulseUs == steerCenterUs;
+  const int end = direction < 0 ? steerLeftUs : steerRightUs;
+  return pulseUs >= min(steerCenterUs, end) && pulseUs <= max(steerCenterUs, end);
+}
+
 void stopDrive(uint32_t now) {
   commandActive = false;
   fpvOwnsDrive = false;
   throttle = 0;
   brake(now);
-  setSteering(0, kSteerCenterUs);
+  setSteering(0, steerCenterUs);
 }
 
 void applyCommand(int nextThrottle, int nextSteer, int pulseUs, uint32_t now) {
@@ -136,7 +166,7 @@ String setKeyboardDrive(int nextThrottle, int nextSteer, int pulseUs) {
   if (fpvOwnsDrive) return String("ERR");
   const uint32_t now = millis();
   if (!steeringReady || nextThrottle < -1 || nextThrottle > 1 || nextSteer < -1 || nextSteer > 1 ||
-      pulseUs < kSteerMinUs || pulseUs > kSteerMaxUs || (nextSteer == 0 && pulseUs != kSteerCenterUs)) {
+      !steeringPulseAllowed(nextSteer, pulseUs)) {
     stopDrive(now);
     return String("ERR");
   }
@@ -168,9 +198,10 @@ void setup() {
   configureEncoder(rightEncoder, onRightEdge);
   steering.attach(kServo, kSteerMinUs, kSteerMaxUs);
   steeringReady = steering.attached();
-  if (steeringReady) steering.writeMicroseconds(kSteerCenterUs);
+  if (steeringReady) steering.writeMicroseconds(steerCenterUs);
 
   if (Bridge.begin()) {
+    Bridge.provide_safe("rc_steer_profile", steeringProfile);
     Bridge.provide_safe("rc_set_drive", setDrive);
     Bridge.provide_safe("rc_keyboard_drive", setKeyboardDrive);
     Bridge.provide_safe("rc_fpv_drive", setFpvDrive);

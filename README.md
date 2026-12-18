@@ -8,10 +8,11 @@
 
 | 작업 | 파일과 확인 사항 |
 | --- | --- |
+| [곡면 섀시 변경 전후](hardware/cover/RC-Wheel-Relief.png) | 양쪽 앞바퀴 뒤를 R27.6 mm로 깎았다. [최대 조향 명령표](hardware/steering/steering-commands.csv) · [실차 보정](hardware/steering/README.md#pwm-보정) |
 | 배선 통로 일체형 차체 출력 | [기종별 출력 파일](hardware/README.md#출력-파일)에서 본체 한 판과 조향 5개 한 판을 선택한다. |
 | K-151 커버·범퍼·일체형 배선 | [조립과 출력 파일](hardware/README.md#k-151-커버와-배선-정리) · [장착 3D](hardware/cover/RC_K151_Modular_Cover.png) · [선별 3D 경로](https://noritools.com/embedded-ai-ta/harness) · [단자와 길이](hardware/RC-wiring.csv) |
 | 기존 차체에 조향만 교체 | 조향 5개 판에 양쪽 너클이 포함된다. 너클만 교체할 때는 [좌우 한 쌍](hardware/README.md#출력-파일)을 쓴다. |
-| 조립 모델 열기 | ZIP 전체를 풀고 `CATIA/RC_MG996R_v1_Routed_Harness.CATProduct`를 연다. [조립 STEP](hardware/RC_MG996R_v1_Routed_Harness.stp) · [3D 보기용 GLB](hardware/RC_MG996R_v1_Routed_Harness.glb) |
+| 조립 모델 열기 | ZIP 전체를 풀고 `CATIA/RC_MG996R_v1_Smooth_Relief.CATProduct`를 연다. [조립 STEP](hardware/RC_MG996R_v1_Smooth_Relief.stp) · [3D 보기용 GLB](hardware/RC_MG996R_v1_Smooth_Relief.glb) |
 | 배선 및 동작 확인 | [핀 배치](#차량과-회로)와 [조향각·PWM 보정](hardware/steering/README.md)을 확인한다. 보드 앱과 회로도를 같은 판본으로 사용한다. |
 | 모형 교차로 제작 | [Arduino Uno 일체형 신호등](hardware/traffic-signal-shade16/사용법.md)의 설계, 배선, 출력 파일과 코드를 사용한다. [신호등 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/signal-v1.10.0/traffic-signal-shade16.zip) |
 
@@ -84,12 +85,12 @@ arduino-app-cli app start "$PWD"
 | 입력 | 동작 |
 | --- | --- |
 | `W` / `S` 또는 `↑` / `↓` | 누르고 있는 동안 전진 / 후진 |
-| `A` / `D` 또는 `←` / `→` | 누르고 있는 동안 좌 / 우 조향 |
-| 조향 키 + `E` / `Q` | 해당 방향 조향 폭 20 µs 늘림 / 줄임. W/S는 계속 사용 가능 |
+| `A` / `D` 또는 `←` / `→` | 누른 즉시 좌 / 우 최대 조향 (안쪽 42° 목표) |
+| 조향 키 + `E` / `Q` | 보드에 설정한 끝점 안에서 조향 폭 20 µs 늘림 / 줄임. W/S는 계속 사용 가능 |
 | `Space` | 구동 정지, 조향 중립 |
 | `Esc` | 정지 및 조종 해제 |
 
-키보드 조향 끝점은 화면에서 좌우 각각 1000–2000 µs 범위에서 입력하거나 조향 키를 누른 채 E/Q로 20 µs씩 맞춘다. 화면에 D9 명령값이 표시된다. 스토퍼 앞에서 설정을 멈춘다.
+A/D와 FPV 스틱 양 끝은 같은 42° 목표를 쓴다. D9 기본 명령은 좌 1000, 중립 1500, 우 2000 µs다. 실제 바퀴각은 [좌·중립·우 보정](hardware/steering/README.md#pwm-보정)이 필요하다. 첫 시험은 차체를 띄워 진행한다. 정지 상태에서 세 값을 적용·저장하면 보드 앱이 시작할 때 다시 불러온다. 스토퍼를 계속 누르지 않도록 조정한다.
 
 테스트 듀티는 약 30%이며 출발 때 서서히 올린다. 탭이 포커스를 잃으면 조종을 해제한다. STM32는 유효 명령이 300ms 동안 없으면 구동을 멈추고 조향을 중립으로 돌린다. 조종 코드는 앱을 시작할 때마다 새로 발급된다.
 

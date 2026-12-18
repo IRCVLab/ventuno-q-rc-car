@@ -1,5 +1,5 @@
 ﻿분류,부품명,규격,한 대 수량,조립 STEP ID
-3D 출력,차체,앞바퀴 R27.6 mm 곡면 · 조향 스토퍼 ±42° · 전방 M2 홀 피치 21×13.5 mm · 배선 고정부 4곳과 서보 수직 출구 일체형,1,Chassis_MG996R_v1_Smooth_Relief
+3D 출력,차체,앞바퀴 R27.6 mm 곡면 · 조향 스토퍼 ±42° · 전방 M2 홀 피치 21×13.5 mm · 높이 15.6 mm 배선 고정부 4곳과 서보 수직 출구 일체형,1,Chassis_MG996R_v1_Slim_Loom
 3D 출력,왼쪽 너클,위·아래 회전축 Ø7.30 mm,1,Knuckle_L_730_v1
 3D 출력,오른쪽 너클,위·아래 회전축 Ø7.30 mm,1,Knuckle_R_730_v1
 3D 출력,타이로드,양 끝 스냅 결합,1,Tie_Rod_v1
@@ -13,13 +13,13 @@
 전장,좌우 후륜 기어모터,JGA25-371 · 12 V · 홀 엔코더,2,Rear_Motor_L / Rear_Motor_R
 전장,전방 카메라,SMG IMX219 8MP · 12538383 · CAMERA0 좌/CAMERA2 우 · 대각 160°,2,SMG_IMX219_160_12538383_REF
 전장,후방 카메라,IMX577 B0488 · CAMERA1,1,Rear_IMX577_B0488_Top_Holes
-배선,전원 하네스,XT60 → J5 DC 케이블 및 J8 → MDD3A VB± 한 세트,1,Harness_Power_Routed
+배선,전원 하네스,XT60 → J5 DC 케이블 및 J8 → MDD3A VB± 한 세트,1,Harness_Power_Slim
 배선,전방 카메라 FFC,300 mm · 22핀 0.5 mm ↔ 15핀 1.0 mm · 실물 핀맵/접점 방향 확인,2,CSI_FFC_22_to_15_IMX219_Top
 배선,후방 카메라 FFC,CAMERA1 · 보드 측 22핀 0.5 mm · 모듈 측 규격 확인,1,FFC_CAMERA1_Rear_IMX577_Upper_Exit
 배선,모터 드라이버 신호 커넥터,CH254 1×6 · 5VO 비움 · 실차 조립품,1,실차 배선도 참조
-배선,모터 제어 하네스,실차 사진 기준 M1A/D3·M2A/D5 흰색 · M1B/D4·M2B/D6 빨강 · 신호 GND 노랑,1,Harness_MDD3A_Routed
+배선,모터 제어 하네스,실차 사진 기준 M1A/D3·M2A/D5 흰색 · M1B/D4·M2B/D6 빨강 · 신호 GND 노랑,1,Harness_MDD3A_Slim
 배선,모터 구동 하네스,M1·M2 출력 · 두 모터 합계 4선 한 세트,1,Harness_MDD3A_M1_M2_Motor_Outputs
-배선,엔코더 하네스,D10–D13 및 3.3 V·GND · 좌우 한 세트,1,Harness_Encoder_Routed
+배선,엔코더 하네스,D10–D13 및 3.3 V·GND · 좌우 한 세트,1,Harness_Encoder_Slim
 서보 부속,서보 3선 리드,실차 사진 기준 노랑 D9 · 빨강 5 V · 갈색 GND,1,Harness_Servo_Routed
 서보 부속,혼 중심 나사,서보 동봉품,1,Servo_Horn_Center_OEM
 서보 부속,방진 고무,장착 귀 4곳,4,MG996R_Rubber_Grommet

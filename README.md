@@ -9,7 +9,7 @@
 | 작업 | 파일과 확인 사항 |
 | --- | --- |
 | [곡면 섀시 변경 전후](hardware/cover/RC-Wheel-Relief.png) | 양쪽 앞바퀴 뒤를 R27.6 mm로 깎았다. [최대 조향 명령표](hardware/steering/steering-commands.csv) · [실차 보정](hardware/steering/README.md#pwm-보정) |
-| 배선 통로 일체형 차체 출력 | [기종별 출력 파일](hardware/README.md#출력-파일)에서 본체 한 판과 조향 5개 한 판을 선택한다. |
+| 배선 통로 일체형 차체 출력 | [기종별 출력 파일](hardware/README.md#출력-파일)에서 **본체와 조향 5개 한 판**을 선택한다. 커버와 범퍼는 별도다. |
 | K-151 커버·범퍼·일체형 배선 | [조립과 출력 파일](hardware/README.md#k-151-커버와-배선-정리) · [장착 3D](hardware/cover/RC_K151_Modular_Cover.png) · [선별 3D 경로](https://noritools.com/embedded-ai-ta/harness) · [단자와 길이](hardware/RC-wiring.csv) |
 | 기존 차체에 조향만 교체 | 조향 5개 판에 양쪽 너클이 포함된다. 너클만 교체할 때는 [좌우 한 쌍](hardware/README.md#출력-파일)을 쓴다. |
 | 조립 모델 열기 | ZIP 전체를 풀고 `CATIA/RC_MG996R_v1_Smooth_Relief.CATProduct`를 연다. [조립 STEP](hardware/RC_MG996R_v1_Smooth_Relief.stp) · [3D 보기용 GLB](hardware/RC_MG996R_v1_Smooth_Relief.glb) |

@@ -12,10 +12,11 @@ ZIP 전체를 풀고 [현재 CATProduct](catia/RC_MG996R_v1_Smooth_Relief.CATPro
 
 [차체 하부 변경 전후 3D](cover/RC-Wheel-Relief.png) · 앞바퀴 뒤의 계단을 반경 27.6 mm 곡선으로 깎았다. 곡선 중앙(Y 57.92 mm)에서 좌우 각각 9.90 mm를 제거했다. 킹핀 받침과 42° 스토퍼 위치는 유지했다.
 
-배선 고정부는 섀시와 한 몸이다. 배선용 추가 출력물과 접착테이프, 케이블타이는 필요 없다. 신규 한 대는 본체 한 판과 조향 5개 한 판을 사용한다. 좌우 너클 한 쌍은 교체용이다.
+배선 고정부는 섀시와 한 몸이다. 배선용 추가 출력물과 접착테이프, 케이블타이는 필요 없다. 신규 한 대는 **본체와 조향 5개 한 판**을 선택한다. 섀시, 좌우 너클, 타이로드, 푸시로드, 서보 혼이 들어 있다. K-151 커버와 PETG 범퍼는 별도다. 부품 교체 시에는 아래의 개별 판을 사용한다.
 
 | 플레이트 | P1S | P2S |
 | --- | --- | --- |
+| **본체와 조향 5개 한 판** | [편집용 3MF](print/3MF/P1S/RC_IMX219_Complete_P1S_44C.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Complete_P1S_44C.gcode.3mf) · 11시간 15분 · 276.79 g | [편집용 3MF](print/3MF/P2S/RC_IMX219_Complete_P2S_44C.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Complete_P2S_44C.gcode.3mf) · 11시간 5분 · 276.69 g |
 | 본체 1개 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Chassis_P1S_44C.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Chassis_P1S_44C.gcode.3mf) | [편집용 3MF](print/3MF/P2S/RC_IMX219_Chassis_P2S_44C.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Chassis_P2S_44C.gcode.3mf) |
 | 조향 5개 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Steering_P1S_44C.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Steering_P1S_44C.gcode.3mf) | [편집용 3MF](print/3MF/P2S/RC_IMX219_Steering_P2S_44C.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Steering_P2S_44C.gcode.3mf) |
 | 좌우 너클 교체용 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Knuckles_P1S_44C.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Knuckles_P1S_44C.gcode.3mf) | [편집용 3MF](print/3MF/P2S/RC_IMX219_Knuckles_P2S_44C.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Knuckles_P2S_44C.gcode.3mf) |

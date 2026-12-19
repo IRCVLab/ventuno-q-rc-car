@@ -1,6 +1,6 @@
 # VENTUNO Q RC카 v1 제원
 
-[조립 STEP](RC_MG996R_v1_OpenRing.stp) · [CATIA와 출력 부품](README.md) · [한 대 기준 부품표](bom.csv)
+[조립 STEP](RC_MG996R_v1_Round9.stp) · [CATIA와 출력 부품](README.md) · [한 대 기준 부품표](bom.csv)
 
 ## 차체와 조향
 
@@ -11,7 +11,7 @@
 | 항목 | 값 | 기준 |
 | --- | --- | --- |
 | MANTA 케이스 | 지면부터 최고점 132.2 mm · 앞 중앙 124.4 mm · 옆면 하단 27 mm · FLOW 앞뒤 범퍼 하단 40.2 mm · 렌즈 대비 중앙 돌출 앞 4.4 mm, 뒤 7.7 mm | [앞뒤 범퍼 전후 비교](cover/RC_MANTA_Front.png) |
-| 일체형 배선 | 측면 열린 고리 4곳 · 입구 3.0 mm · 두께 3.2 mm · 내부 폭 8.8 mm · 후륜 지지대 고리 2곳 · 중앙 원형 고리 3곳 · 서보 전용 출구 | 추가 출력 부품 0개 · [3D 배치](cover/RC-Harness.png) |
+| 일체형 배선 | 동일한 원형 고리 9곳(측면 4 · 후륜 2 · 배터리 3) · 안쪽 Ø9.0 mm · 입구 3.0 mm · 폭 3.2 mm · 서보 전용 출구 | 추가 출력 부품 0개 · [3D 배치](cover/RC-Harness.png) |
 | 축거 | 157 mm | 앞축 Y 92 mm, 뒤축 Y −65 mm |
 | 윤거 | 앞·뒤 171 mm | 타이어 중심 X ±85.5 mm |
 | 타이어 외경 | 앞 66 mm, 뒤 64 mm | 차축 높이 33 mm, 32 mm |

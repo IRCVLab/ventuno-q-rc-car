@@ -4,32 +4,32 @@
 
 ## 조립 파일
 
-**[변경 전후 3D](steering/camera-mount-sections.png)**
+**[원형 고리 변경 전후](cover/RC-Harness-compare.png) · [전선 장착 위치](cover/RC-Harness.png) · [조립부 3D](steering/camera-mount-sections.png)**
 
 - 메인보드 M3 열압입 홀 4곳은 모두 Ø4.30 mm다. 앞은 깊이 5.30 mm와 하부 Ø3.45 mm 통과홀, 뒤는 깊이 7.20 mm를 유지한다.
 - [푸시로드 홈](cover/RC-Pushrod-Mirror.png)은 아래쪽 양끝에서 같은 거리까지 파여 있다. 깊이는 2.75 mm, 중앙 두께는 2.25 mm다. 평평한 면을 위로 둔다. 양끝 Ø6.76 mm 중 아무 쪽이나 혼과 타이로드의 Ø6.50 mm 핀에 누른다. 핀 Ø7.00 mm를 쓰던 차량은 타이로드도 함께 교체한다. Ø6.50 mm 타이로드는 그대로 쓴다. 기존 혼은 그대로 쓴다.
 - 왼쪽에서 차량 앞쪽부터 LAN, USB-A 두 개, HDMI, USB-C, DC 순서다. 왼쪽 인코더 4선을 HDMI와 USB-A 사이로 올리고 DC는 뒤쪽 별도 창을 이용한다. 플러그 몸체는 LAN 19×19, USB-A 각각 17×8.15, 세로 HDMI 13×22, USB-C 14×9, DC 13×13 mm로 직선 진입을 검사했다. 실제 몰딩 크기와 손가락 접근은 확인 전이다.
 
-ZIP 전체를 풀고 [현재 CATProduct](catia/RC_MG996R_v1_OpenRing.CATProduct)를 연다. 조립품이 참조하는 CATPart 80개가 두 하위 폴더에 있다. 원본 조립 구속 중 참조 끊김 21개가 남아 있다.
+ZIP 전체를 풀고 [현재 CATProduct](catia/RC_MG996R_v1_Round9.CATProduct)를 연다. 조립품이 참조하는 CATPart 80개가 두 하위 폴더에 있다. 원본 조립 구속 중 참조 끊김 21개가 남아 있다.
 
-[전체 조립 STEP](RC_MG996R_v1_OpenRing.stp) · [3D 모델 GLB](RC_MG996R_v1_OpenRing.glb) · [전체 조립 웹 뷰어](https://noritools.com/embedded-ai-ta)
+[전체 조립 STEP](RC_MG996R_v1_Round9.stp) · [3D 모델 GLB](RC_MG996R_v1_Round9.glb) · [전체 조립 웹 뷰어](https://noritools.com/embedded-ai-ta)
 
 ## 출력 파일
 
 [차체 하부 변경 전후 3D](cover/RC-Wheel-Relief.png) · 앞바퀴 뒤의 계단을 반경 27.6 mm 곡선으로 깎았다. 곡선 중앙(Y 57.92 mm)에서 좌우 각각 9.90 mm를 제거했다. 킹핀 받침과 42° 스토퍼 위치는 유지했다.
 
-섀시에 측면 고리 4곳, 후륜 메인보드 지지대 고리 2곳과 배터리선 중앙 원형 고리 3곳을 함께 출력한다. 아홉 곳 모두 두께 3.2 mm, 위쪽 입구 폭 3.0 mm다. 측면 내부 폭은 8.8 mm다. 배터리선 고리의 안쪽 원은 Ø6.8 mm다. 배선용 추가 출력물과 접착테이프, 케이블타이는 필요 없다. 신규 한 대는 **본체와 조향 5개 한 판**을 선택한다. 섀시, 좌우 너클, 타이로드, 푸시로드, 서보 혼이 들어 있다. MANTA 커버와 PETG 범퍼는 별도다. 부품 교체 시에는 아래의 개별 판을 사용한다.
+섀시에 측면 고리 4곳, 후륜 메인보드 지지대 고리 2곳과 배터리선 중앙 원형 고리 3곳을 함께 출력한다. 아홉 곳 모두 안쪽 Ø9.0 mm, 벽 두께 2.1 mm, 폭 3.2 mm의 원형 고리다. 위쪽 입구 폭은 3.0 mm다. 배선용 추가 출력물과 접착테이프, 케이블타이는 필요 없다. 신규 한 대는 **본체와 조향 5개 한 판**을 선택한다. 섀시, 좌우 너클, 타이로드, 푸시로드, 서보 혼이 들어 있다. MANTA 커버와 PETG 범퍼는 별도다. 부품 교체 시에는 아래의 개별 판을 사용한다.
 
 | 플레이트 | P1S | P2S |
 | --- | --- | --- |
-| **본체와 조향 5개 한 판** | [편집용 3MF](print/3MF/P1S/RC_IMX219_Complete_P1S_44C.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Complete_P1S_44C.gcode.3mf) · 11시간 23분 · 277.93 g | [편집용 3MF](print/3MF/P2S/RC_IMX219_Complete_P2S_44C.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Complete_P2S_44C.gcode.3mf) · 11시간 12분 · 277.84 g |
+| **본체와 조향 5개 한 판** | [편집용 3MF](print/3MF/P1S/RC_IMX219_Complete_P1S_44C.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Complete_P1S_44C.gcode.3mf) · 11시간 25분 · 278.03 g | [편집용 3MF](print/3MF/P2S/RC_IMX219_Complete_P2S_44C.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Complete_P2S_44C.gcode.3mf) · 11시간 14분 · 277.93 g |
 | 본체 1개 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Chassis_P1S_44C.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Chassis_P1S_44C.gcode.3mf) | [편집용 3MF](print/3MF/P2S/RC_IMX219_Chassis_P2S_44C.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Chassis_P2S_44C.gcode.3mf) |
 | 조향 5개 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Steering_P1S_44C.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Steering_P1S_44C.gcode.3mf) | [편집용 3MF](print/3MF/P2S/RC_IMX219_Steering_P2S_44C.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Steering_P2S_44C.gcode.3mf) |
 | 좌우 너클 교체용 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Knuckles_P1S_44C.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Knuckles_P1S_44C.gcode.3mf) | [편집용 3MF](print/3MF/P2S/RC_IMX219_Knuckles_P2S_44C.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Knuckles_P2S_44C.gcode.3mf) |
 
 출력 검수 조건은 Generic PLA, Ø0.4 mm 노즐, 0.20 mm 레이어, Textured PEI, 베드 44℃, 자동 트리 서포트다. 다른 재료나 장비에서는 편집용 3MF로 다시 슬라이스한다.
 
-[차체 STEP](print/STEP/Chassis_MG996R_v1_SplitRing.stp) · [차체 STL](print/STL/Chassis_MG996R_v1_SplitRing.stl) · [나머지 STEP](print/STEP/) · [나머지 STL](print/STL/)
+[차체 STEP](print/STEP/Chassis_MG996R_v1_Round9.stp) · [차체 STL](print/STL/Chassis_MG996R_v1_Round9.stl) · [나머지 STEP](print/STEP/) · [나머지 STL](print/STL/)
 
 ## 변경 부위와 조립
 
@@ -41,7 +41,7 @@ ZIP 전체를 풀고 [현재 CATProduct](catia/RC_MG996R_v1_OpenRing.CATProduct)
 
 ## MANTA 커버와 배선 정리
 
-[앞뒤 범퍼 전후 3D](cover/RC_MANTA_Front.png) · [조립 GLB](cover/RC_MG996R_v1_K151_Manta_OpenRing.glb) · [커버 조립 CATProduct](catia/RC_MG996R_v1_K151_Manta_OpenRing.CATProduct) · [커버 조립 STEP](RC_MG996R_v1_K151_Manta_OpenRing.stp)
+[앞뒤 범퍼 전후 3D](cover/RC_MANTA_Front.png) · [조립 GLB](cover/RC_MG996R_v1_K151_Manta_Round9.glb) · [커버 조립 CATProduct](catia/RC_MG996R_v1_K151_Manta_Round9.CATProduct) · [커버 조립 STEP](RC_MG996R_v1_K151_Manta_Round9.stp)
 
 [선별 3D 경로](https://noritools.com/embedded-ai-ta/harness) · [단자와 중심선 길이](RC-wiring.csv) · [전선 고리 9곳 전후 비교](cover/RC-Harness-compare.png) · [오프라인 3D](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-Harness.html)
 
@@ -73,7 +73,7 @@ MANTA는 윗면을 V자로 열고 양쪽 날개와 옆면 핀을 한 번에 출�
 
 1. 배터리를 분리한다. 서보선 세 가닥은 서보 고정 전에 하부 통로에서 오른쪽 출구로 올린다. 메인보드를 얹기 전에 전선 중간을 위쪽 입구에 한 가닥씩 넣는다. 고리마다 입구 위치가 다르므로 순서대로 안착시킨다.
 2. 양쪽 인코더선은 후륜 지지대 → 측면 뒤 → 측면 앞 고리의 아래쪽으로 보낸다. 오른쪽 위에는 드라이버 제어선 5가닥을 넣는다. 왼쪽 J8 전원선은 측면 뒤 → 후륜 지지대 위쪽을 거쳐 VB±에 연결한다. 후륜 지지대 고리는 왼쪽 6가닥, 오른쪽 9가닥을 잡는다. 모터 출력선은 뒤쪽 단자로 직결한다.
-3. XT60에서 J5로 가는 두 선은 배터리 앞쪽 원형 고리 세 곳에 넣는다. 검정을 먼저 아래에 넣고 빨강을 위에 놓는다. 차량을 들어 올리고 오른쪽 배터리 탭 끝을 아래로 눌러 팩을 오른쪽에서 밀어 넣는다. 탭을 놓아 팩을 고정한다. 가운데 입구를 양끝과 1.8 mm 어긋나게 두어 배터리를 뺀 상태에서도 세 입구가 직선으로 겹치는 폭은 1.2 mm다. 분리할 때는 배터리 탭을 누른다. 전선은 인코더 Ø1.05 mm, 제어 Ø1.25 mm, 서보 Ø1.35 mm, 전원 Ø2.4 mm를 가정했다. 실물 외경과 고정력은 미확인이다. CSV는 여유분을 제외한 중심선 길이다. 남는 선은 조향부와 타이어에서 멀리 둔다.
+3. XT60에서 J5로 가는 두 선은 배터리 앞쪽 원형 고리 세 곳에 넣는다. 검정을 먼저 아래에 넣고 빨강을 위에 놓는다. 차량을 들어 올리고 오른쪽 배터리 탭 끝을 아래로 눌러 팩을 오른쪽에서 밀어 넣는다. 탭을 놓아 팩을 고정한다. 가운데 입구를 양끝과 2.2 mm 어긋나게 두어 배터리를 뺀 상태에서도 세 입구가 직선으로 겹치는 폭은 0.8 mm다. 분리할 때는 배터리 탭을 누른다. 전선은 인코더 Ø1.05 mm, 제어 Ø1.25 mm, 서보 Ø1.35 mm, 전원 Ø2.4 mm를 가정했다. 실물 외경과 고정력은 미확인이다. CSV는 여유분을 제외한 중심선 길이다. 남는 선은 조향부와 타이어에서 멀리 둔다.
 4. 앞 카메라 리본은 상부 슬롯을 따라 넘기고 뒤 범퍼를 커버에 먼저 고정한다. 앞뒤 받침에 1.5 mm 패드를 붙인다. 앞 범퍼는 분리한 채 커버와 뒤 범퍼를 함께 위에서 내린다. 양쪽을 고르게 눌러 스냅 4곳이 모두 걸렸는지 확인한다. 두 앞 범퍼를 렌즈에 맞춰 전방에서 수평으로 각각 밀어 넣는다. 왼쪽은 짧은 가이드와 M3 볼트로 고정한다. 오른쪽 걸쇠의 공칭 물림은 0.9 mm다.
 5. 범퍼 네 곳에 M3×22와 풀림 방지 너트를 사용한다. 앞은 너트를 위에 놓고 아래에서 볼트를 넣는다. 앞바퀴를 달기 전에 체결하는 것이 편하다. 바퀴가 있으면 체결할 쪽 안쪽 바퀴를 약 30° 꺾어 볼트 길을 확보한다. 위쪽 너트를 잡을 때는 폭 13 mm, 두께 3.2 mm 이하의 얇은 공구를 뒤쪽에서 넣는다. 오른쪽 배선을 피해 중심보다 바깥쪽으로 약 2.5 mm 떨어져 진입한 뒤 너트 쪽으로 옮긴다. 분해할 때는 외부 케이블과 앞 잠금 볼트를 풀고 오른쪽 걸쇠를 누른다. 양쪽 앞범퍼를 앞으로 뺀 뒤 케이스 양옆을 잡고 조금씩 들어 올려 스냅을 푼다.
 

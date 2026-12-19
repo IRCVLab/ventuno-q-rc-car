@@ -18,7 +18,7 @@
 
 ## 벤투노 미러링 · 실차 전체 복원
 
-[**Windows 미러링 앱**](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoMirror.exe) · [**실차 설치 ZIP**](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.8/VentunoQ-Setup-1.0.4.zip) · [보드와 PC 설치 방법](setup/ventuno/README.md) · [미러링 소스](windows/ventuno-mirror)
+[**Windows 미러링 앱**](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoMirror.exe) · [**실차 설치 ZIP**](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-setup-v1.0.5/VentunoQ-Setup-1.0.5.zip) · [보드와 PC 설치 방법](setup/ventuno/README.md) · [미러링 소스](windows/ventuno-mirror)
 
 새 VENTUNO Q의 Codex에 아래 문장을 전달한다.
 
@@ -26,7 +26,7 @@
 
 HDMI 없이 PC 창에서 키보드와 마우스로 보드를 조작할 수 있다. 실차 복원에는 Arduino 기본 앱, 휴대폰 Wi-Fi·블루투스 조종, 화면 공유, 자동 로그인, Codex 자동 시작, 무선 절전 해제가 포함된다. **2026-12-19 실차의 조향 목표는 ±38°**다. 아래 일반 설치와 루트 설계는 42° 기준이므로 실차를 그대로 복원할 때는 위 설치 방법만 사용한다.
 
-실차 설치 1.0.2부터 휴대폰 입력, STM32 응답, 카메라 상태와 내부 전압을 보드와 PC에 기록한다. [기록 위치와 해석](setup/ventuno/README.md#주행-장애-기록)
+실차 설치 1.0.5는 휴대폰 입력, STM32 응답, 카메라 상태, 보드 입력 전압·전류와 시스템 상태를 기록한다. 보드 재부팅 시 직전 기록을 보관하고 PC가 재연결되면 빠진 구간을 복구한다. [기록 위치와 해석](setup/ventuno/README.md#주행-장애-기록)
 
 ## Android FPV
 
@@ -34,7 +34,7 @@ HDMI 없이 PC 창에서 키보드와 마우스로 보드를 조작할 수 있�
 
 **앱 1.0.8 자동 연결** · Android 10 이상에서 이미 차량 전용 Wi-Fi에 연결돼 있으면 그 경로부터 확인한다. 그 외에는 공유기에서 검색하고 차량 전용망을 요청한다. 전용망 밖에서 Wi-Fi를 쓸 수 없으면 자동 모드는 블루투스를 시도한다. 여러 대가 검색되면 사용할 차량을 고른다.
 
-**공유기 없이 연결** · [실차 복원 1.0.4](setup/ventuno/README.md)이 설치된 차량에서 휴대폰 Wi-Fi와 블루투스를 켜고 처음 한 번 **ventunoq**와 페어링한다. 앱에서 **☰ → 차량 전용 Wi-Fi 연결 → 연결**을 누른다. 차량은 부팅할 때마다 비밀번호 없는 **VENTUNO-Q-XXXXXX**를 연다. IP와 연결 키는 입력하지 않는다. 주변 사람도 접속할 수 있는 인터넷 없는 공개망이다.
+**공유기 없이 연결** · [실차 복원 1.0.5](setup/ventuno/README.md)이 설치된 차량에서 휴대폰 Wi-Fi와 블루투스를 켜고 처음 한 번 **ventunoq**와 페어링한다. 앱에서 **☰ → 차량 전용 Wi-Fi 연결 → 연결**을 누른다. 차량은 부팅할 때마다 비밀번호 없는 **VENTUNO-Q-XXXXXX**를 연다. IP와 연결 키는 입력하지 않는다. 주변 사람도 접속할 수 있는 인터넷 없는 공개망이다.
 
 주행 중 앱을 벗어나거나 정지·연결 해제를 누르면 조종을 중단한다. 일반 Wi-Fi와 블루투스가 끊기면 최대 90초간 같은 차량으로 재연결을 시도한다. 전용망에서는 같은 인증 정보로 두 번 더 연결을 시도한다. 전용 Wi-Fi를 직접 선택했거나 이미 해당 망에 있으면 블루투스 조종으로 임의 전환하지 않는다. 재연결 시 레버는 중립이다.
 

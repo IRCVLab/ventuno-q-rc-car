@@ -12,6 +12,22 @@ if cmp -s "$here/fpv/fpv.py" "$dir/fpv.py" && cmp -s "$here/fpv/drive_trace.py" 
     cmp -s "$here/fpv/ventuno-drive-trace.service" "$units/ventuno-drive-trace.service"; then
     exec bash "$here/restore.sh" --verify
 fi
+# 1.0.4 already has the same driving code. Only upgrade the recorder.
+if cmp -s "$here/fpv/fpv.py" "$dir/fpv.py" &&
+   cmp -s "$here/fpv/ventuno-drive-trace.service" "$units/ventuno-drive-trace.service" &&
+   [[ $(sha256sum "$dir/drive_trace.py" | cut -d' ' -f1) == 3dd04b601cb4a9eb869f7cebe7244b3bd333ef9489c5224280f362b2930832a4 ]]; then
+    backup="$dir/previous/drive_trace-before-recovery.py"
+    [[ ! -e $backup ]] || { echo "Existing backup preserved" >&2; exit 1; }
+    install -Dm600 "$dir/drive_trace.py" "$backup"
+    install -m600 "$here/fpv/drive_trace.py" "$dir/drive_trace.py.new"
+    mv "$dir/drive_trace.py.new" "$dir/drive_trace.py"
+    if ! systemctl --user restart ventuno-drive-trace.service || ! bash "$here/restore.sh" --verify; then
+        install -m600 "$backup" "$dir/drive_trace.py"
+        systemctl --user restart ventuno-drive-trace.service
+        exit 1
+    fi
+    exit 0
+fi
 case "$(sha256sum "$dir/fpv.py" | cut -d' ' -f1)" in
     b9f1a211bf92ef86890b40bec9a3adb79c14594747db6969884fabdde07159b6) trace=install ;;
     af4a2aa6b5f13c0c0b247a1b7f325e099b12f0d1be77464ca573731f6d976d3c) trace=keep ;;

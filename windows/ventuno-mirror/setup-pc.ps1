@@ -59,7 +59,7 @@ Host *
     [IO.File]::WriteAllText($config,$entry+[Environment]::NewLine+$old,[Text.UTF8Encoding]::new($false))
     if(!(Test-VentunoLogin)){throw '보드의 차량 설치와 SSH 설정을 확인하세요.'}
 }
-$dir=Join-Path $env:LOCALAPPDATA 'IRCVLab\VentunoMirror\1.0.2'
+$dir=Join-Path $env:LOCALAPPDATA 'IRCVLab\VentunoMirror\1.0.5'
 if(!(Test-Path "$dir\VentunoMirror.exe") -or !(Test-Path "$dir\VentunoReconnect.exe")){
     & "$PSScriptRoot\build.ps1" -Destination $dir
 }
@@ -81,9 +81,27 @@ if(!$existing){
         throw '기존 예약 작업의 실행 경로가 달라서 유지했습니다.'
     }
     $action=New-ScheduledTaskAction -Execute "$dir\VentunoReconnect.exe" -WorkingDirectory $dir
-    Set-ScheduledTask -TaskName $name -Action $action | Out-Null
+    $oldExe=$existing.Actions.Execute
     Stop-ScheduledTask -TaskName $name
-    Start-Sleep -Milliseconds 1000
+    for($i=0;$i -lt 40;$i++){
+        if(!(Get-Process -Name VentunoReconnect -ErrorAction SilentlyContinue | Where-Object Path -eq $oldExe)){ break }
+        Start-Sleep -Milliseconds 200
+    }
+    try {
+        Set-ScheduledTask -TaskName $name -Action $action | Out-Null
+        Start-Sleep -Milliseconds 1200
+        Start-ScheduledTask -TaskName $name
+        Start-Sleep -Seconds 2
+        if(!(Get-Process -Name VentunoReconnect -ErrorAction SilentlyContinue | Where-Object Path -eq $action.Execute)){
+            throw '새 수집기를 시작하지 못했습니다.'
+        }
+    } catch {
+        Stop-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue
+        Set-ScheduledTask -TaskName $name -Action $existing.Actions | Out-Null
+        Start-ScheduledTask -TaskName $name
+        throw
+    }
+} elseif($existing.State -ne 'Running') {
     Start-ScheduledTask -TaskName $name
 }
 Write-Output '바탕화면에서 벤투노 미러링을 실행하세요.'

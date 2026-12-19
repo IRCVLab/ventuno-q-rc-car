@@ -1,6 +1,6 @@
-# 실차 복원 1.0.4 · 벤투노 미러링 1.0.0
+# 실차 복원 1.0.5 · 벤투노 미러링 1.0.0
 
-[Windows 앱 받기](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoMirror.exe) · [전체 설치 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.8/VentunoQ-Setup-1.0.4.zip) · [휴대폰 앱 1.0.8](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.8/VENTUNO-FPV-10008.apk) · [Windows 소스](../../windows/ventuno-mirror)
+[Windows 앱 받기](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoMirror.exe) · [전체 설치 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-setup-v1.0.5/VentunoQ-Setup-1.0.5.zip) · [휴대폰 앱 1.0.8](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.8/VENTUNO-FPV-10008.apk) · [Windows 소스](../../windows/ventuno-mirror)
 
 ## 새 보드의 Codex에 전달할 요청
 
@@ -75,7 +75,7 @@ systemctl --user daemon-reload
 
 ### 주행 장애 기록
 
-실차 설치 1.0.4에는 보드 기록기와 Windows 자동 수집기가 들어 있다. 새 보드는 위의 전체 설치를 사용한다. 기존 1.0.1~1.0.3은 아래 스크립트로 FPV 원본을 확인한 뒤 기록 기능, 전용망과 주행 보호를 적용한다. 차량을 정지하고 모터 전원을 분리한 뒤 실행한다. Arduino 스케치와 보정값은 변경하지 않는다.
+실차 설치 1.0.5에는 보드 기록기와 Windows 자동 수집기가 들어 있다. 새 보드는 위의 전체 설치를 사용한다. 기존 1.0.4는 기록기만 교체한다. 1.0.1~1.0.3은 아래 스크립트로 FPV 원본을 확인한 뒤 기록 기능, 전용망과 주행 보호를 적용한다. 차량을 정지하고 모터 전원을 분리한 뒤 실행한다. Arduino 스케치와 보정값은 변경하지 않는다.
 
 ```bash
 bash setup/ventuno/enable-trace.sh --motors-disconnected
@@ -87,14 +87,20 @@ PC에서 전체 ZIP에 포함된 `windows\ventuno-mirror\setup-pc.ps1`을 실행
 | --- | --- |
 | 보드 `~/.local/state/ventuno-fpv/drive.jsonl` | 현재 파일과 이전 3개, 각 4 MiB |
 | PC `%LOCALAPPDATA%\IRCVLab\VentunoDiagnostics\drive.jsonl` | PC 수신 시각이 추가된 현재 파일과 이전 3개, 각 8 MiB |
-| 같은 PC 폴더의 `disconnect-*.jsonl` | 수집용 SSH가 종료됐을 때 현재 파일의 마지막 최대 512 KiB, 최근 5회 |
+| 같은 PC 폴더의 `disconnect-*.jsonl` | 수집용 SSH 종료 시 마지막 최대 2 MiB, 최근 10회 |
+| 보드 `~/.local/state/ventuno-fpv/incidents/tail-*.jsonl` | 부팅 변경, 기록기 비정상 종료 또는 주요 오류 전후의 최대 2 MiB, 최근 10회 |
 
-- 보드 부팅별 `boot`, 기록 순서 `seq`, 발생 시각 `mono_ns`를 먼저 본다. 네트워크 시각 동기화 전에는 UTC가 어긋날 수 있다. PC의 `ssh_lost`만으로 정전 여부를 판단할 수 없다. 재접속 시 끝 행이 중복될 수 있다.
+- 보드 부팅별 `boot`, 기록 순서 `seq`, 발생 시각 `mono_ns`를 먼저 본다. 네트워크 시각 동기화 전에는 UTC가 어긋날 수 있다. PC의 `ssh_lost`만으로 정전 여부를 판단할 수 없다. 기록기만 재시작해도 `seq`는 1부터 시작한다.
+- `ssh_lost` 뒤의 `loss_probe`는 수집기 연결 종료 직후 PC에서 확인한 보드와 공유기의 응답 시간(ms)이다. −1은 응답 없음, −2는 확인할 주소 없음이다. `ssh_up.boot_changed`는 재접속 시 부팅 ID가 바뀌었는지 나타낸다. 수동으로 다시 켰을 때도 바뀐다.
+- `backfill_start`부터 `backfill_end`까지는 이전 연결 종료 후 보드에 쌓인 기록이다. 이 구간의 `pc_utc`는 복구 시각이다. `cursor_missing`은 보드에 마지막 수신 행이 없어 최근 구간만 대조할 수 있다는 뜻이다. 보드 로그가 덮어쓰였거나 전원 손실로 저장되지 않은 구간은 복원할 수 없다.
+- `prior_tail`은 기록기를 시작할 때 직전 로그의 마지막 5초를 정리한다. `command`, `forwarded`, `response`, `frame`의 첫 값은 마지막 관측 시점에서 거슬러 올라간 ms다. `min_mv`와 `max_board_ma`는 관측된 값만 나타낸다. `samples`, `max_sample_gap_ms`, `last_sample_age_ms`를 함께 본다. `null`은 측정값 없음이다.
+- PC 또는 보드에서 `python3 setup/ventuno/fpv/drive_trace.py --summary 파일경로`로 저장된 사고 파일을 읽을 수 있다. Windows에서는 `python.exe`를 쓴다. Python 3.9 이상을 사용한다.
+- `system_status`는 최대 온도(천분의 °C), 가용 메모리(KiB), 공유기 신호(dBm), 공유기 링크 변경 횟수, 공유기와 전용망 인터페이스의 링크 상태 순서다. 링크 상태만으로 휴대폰 접속은 판단하지 않는다. `journal_scan`은 현 부팅(0)과 이전 부팅(−1)의 시스템 기록 조회 성공 여부를 남긴다. `journal_unclean_journal`은 비정상 종료 흔적이다. 전압 강하 여부는 별도 계측이 필요하다.
 - `session`은 블루투스 0, 공유기 Wi-Fi 1, 전용 Wi-Fi 2이다. `command`의 값은 수신한 가속, 조향(각 −100~100), 직전 제어 허용 상태다. `rpc_start`는 실제 전달 시도값, `rpc_result`는 STM32 호출 성공 여부와 왕복 시간(µs), `reply`는 휴대폰에 보낼 상태다. 모터의 실제 전류나 바퀴 회전수는 별도 계측이 필요하다. 키보드 경로는 이 FPV 기록에 포함되지 않는다.
 - `video_open`, `frame`, `video_error`는 카메라 시작, 프레임 크기 표본, 오류다. 영상, 음성, 인증 정보는 기록하지 않는다. 커널 경고는 분류 이름만 기록한다.
 - `board_input`은 [보드 회로도 50쪽](https://docs.arduino.cc/resources/schematics/ABX00181-schematics.pdf#page=50)의 U20 INA232가 측정한 R229 뒤 전압(mV)과 보드 전류(mA)다. J8 모터 전류는 R229 앞에서 분기하므로 포함되지 않는다. 조작 중 센서 갱신은 2 ms 설정이며 실제 저장 간격은 `mono_ns`로 확인한다. 짧은 전압 강하는 놓칠 수 있다.
 - `wifi_setup`의 1은 전용망 정보 발급, `wifi_handoff_wait`는 이전 블루투스 설정 연결 종료 대기다. `wifi_accept`, `wifi_busy`, `wifi_denied`, `wifi_error`로 TCP 접속, 조종 중 충돌, 인증 거부, 통신 오류를 구분한다. 최종 연결 방식은 `session`에서 확인한다.
-- `rails.raw`는 PMIC 두 곳의 VPH_PWR ADC 원시값이다. 현재 보드의 평상시 값은 약 330만이다. 유휴 시 약 2초, 조종 중 약 20 ms마다 측정하며 순간적인 전압 강하는 놓칠 수 있다. 배터리 J5, 모터 J8, 서보 5 V를 직접 측정한 값으로 해석하지 않는다.
+- `rails.raw`는 PMIC 두 곳의 VPH_PWR ADC 원시값이다. 현재 보드의 평상시 값은 약 330만이다. 유휴 시 약 2초, 조종 중 부하에 따라 약 20~50 ms마다 측정하며 순간적인 전압 강하는 놓칠 수 있다. 배터리 J5, 모터 J8, 서보 5 V를 직접 측정한 값으로 해석하지 않는다.
 - `missed`는 직전까지 기록기에 전달하지 못한 이벤트 수다. 제어 루프는 파일 저장을 기다리지 않는다. 전원 손실 직전의 일부 행은 저장되지 않을 수 있다. 로그는 PC와 보드 로컬에만 두고 공개 저장소에 올리지 않는다.
 
 ### 문제가 있을 때

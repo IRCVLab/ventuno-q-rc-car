@@ -35,11 +35,11 @@ ZIP 전체를 풀고 [현재 CATProduct](catia/RC_MG996R_v1_Vision52.CATProduct)
 
 ## MANTA 커버와 배선 정리
 
-[앞범퍼 전후 3D](cover/RC_MANTA_Front.png) · [조립 GLB](cover/RC_MG996R_v1_K151_Manta_V2.glb) · [커버 조립 CATProduct](catia/RC_MG996R_v1_K151_Manta_V2.CATProduct) · [커버 조립 STEP](RC_MG996R_v1_K151_Manta_V2.stp)
+[앞범퍼 전후 3D](cover/RC_MANTA_Front.png) · [조립 GLB](cover/RC_MG996R_v1_K151_Manta_Ray.glb) · [커버 조립 CATProduct](catia/RC_MG996R_v1_K151_Manta_Ray.CATProduct) · [커버 조립 STEP](RC_MG996R_v1_K151_Manta_Ray.stp)
 
 [선별 3D 경로](https://noritools.com/embedded-ai-ta/harness) · [단자와 중심선 길이](RC-wiring.csv) · [측면 고리 전후 비교](cover/RC-Harness-compare.png) · [오프라인 3D](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-Harness.html)
 
-MANTA는 윗면을 V자로 열고 양쪽 날개와 옆면 핀을 한 번에 출력하는 커버다. 최고점 132.2 mm, 앞 중앙 124.4 mm, 하단 27 mm는 지면 기준이다. 상부 개구부로 케이블과 보드가 노출된다. 기존 MANTA 커버와 104 mm 간격의 헤드램프 차체가 있으면 **앞 범퍼만 좌우 2개**를 출력한다. 커버와 뒤 범퍼는 그대로 쓴다. 기존 M3×22 볼트와 너트를 재사용한다. 앞 범퍼 아래와 타이어의 최소 CAD 간격은 42° 조향 범위에서 7.2 mm다.
+MANTA는 윗면을 V자로 열고 양쪽 날개와 옆면 핀을 한 번에 출력하는 커버다. 최고점 132.2 mm, 앞 중앙 124.4 mm, 하단 27 mm는 지면 기준이다. 상부 개구부로 케이블과 보드가 노출된다. RAY 앞범퍼는 지면에서 40.2 mm 높이에 하단 윙이 있고 그 위로 관통 덕트가 열려 있다. 기존 MANTA 커버와 104 mm 간격의 헤드램프 차체가 있으면 **앞 범퍼만 좌우 2개**를 출력한다. 커버와 뒤 범퍼는 그대로 쓴다. 기존 M3×22 볼트와 너트를 재사용한다. 앞 범퍼와 타이어의 최소 CAD 간격은 42° 조향 범위에서 7.2 mm다.
 
 전방 IMX219 렌즈 두 개가 헤드램프 자리에 온다. 렌즈 중심은 X ±52 mm, Y 146.9 mm, Z 100.5 mm다. 보호턱은 렌즈 앞면보다 중앙에서 4.4 mm, 렌즈 바로 아래에서 3.0 mm 앞에 있다. 넓은 수직 평면에는 보호턱이 먼저 닿는다. 돌출물이나 비스듬한 충돌에는 렌즈가 노출될 수 있다. 대각 160° 등거리 모델에서 시야 간섭은 없고, 실제 화각과 충격 강도는 실물 확인이 필요하다. 이 외장은 렌즈 간격 104 mm인 섀시와 조립한다. 직진 시 펜더 바로 아래 간격은 앞 4.6 mm, 뒤 4.5 mm다. 조향 중 앞 타이어와 커버 사이 최소 거리는 CAD 기준 3.18 mm다.
 
@@ -48,6 +48,8 @@ MANTA는 윗면을 V자로 열고 양쪽 날개와 옆면 핀을 한 번에 출�
 | 외장 1개 · PLA | [편집용](print/3MF/P1S/RC_K151_Cover_P1S.3mf) · [슬라이스](print/GCODE/P1S/RC_K151_Cover_P1S.gcode.3mf) | [편집용](print/3MF/P2S/RC_K151_Cover_P2S.3mf) · [슬라이스](print/GCODE/P2S/RC_K151_Cover_P2S.gcode.3mf) |
 | 앞 범퍼만 좌우 2개 · PETG HF | [편집용](print/3MF/P1S/RC_Manta_FrontPair_P1S.3mf) · [슬라이스](print/GCODE/P1S/RC_Manta_FrontPair_P1S.gcode.3mf) | [편집용](print/3MF/P2S/RC_Manta_FrontPair_P2S.3mf) · [슬라이스](print/GCODE/P2S/RC_Manta_FrontPair_P2S.gcode.3mf) |
 | 앞 범퍼 좌우와 뒤 범퍼 · PETG HF | [편집용](print/3MF/P1S/RC_K151_Bumpers_P1S.3mf) · [슬라이스](print/GCODE/P1S/RC_K151_Bumpers_P1S.gcode.3mf) | [편집용](print/3MF/P2S/RC_K151_Bumpers_P2S.3mf) · [슬라이스](print/GCODE/P2S/RC_K151_Bumpers_P2S.gcode.3mf) |
+
+앞범퍼 한 쌍은 PETG HF, 0.4 mm 노즐, 0.20 mm 레이어, 텍스처 PEI 65 °C, 벽 5줄과 자동 트리 서포트로 슬라이스했다. P1S는 약 5시간 21분과 110.8 g, P2S는 약 5시간 17분과 111.0 g이 든다. 하단 윙을 베드에 두고 걸쇠 팔이 수평을 유지하도록 저장된 방향으로 출력한다. 아래에서 걸쇠와 가로대의 서포트를 떼고 앞뒤로 열린 덕트와 그릴, 렌즈 테두리에 남은 지지재를 제거한다. 조립 전에 Ø3.4 mm 관통홀과 걸쇠 사이가 비었는지 확인한다.
 
 1. 배터리를 분리한다. 서보선 세 가닥은 서보 고정 전에 하부 통로에서 오른쪽 출구로 올린다. 단자에 연결하기 전에 선 끝을 닫힌 고리 안으로 통과시킨다. 플러그 몸체는 통과시키지 않는다.
 2. 양쪽 인코더선은 후륜 지지대 → 측면 뒤 → 측면 앞 고리의 아래쪽으로 보낸다. 오른쪽 위에는 드라이버 제어선 5가닥을 넣는다. 왼쪽 J8 전원선은 측면 뒤 → 후륜 지지대 위쪽을 거쳐 VB±에 연결한다. 후륜 지지대 고리는 왼쪽 6가닥, 오른쪽 9가닥을 잡는다. 모터 출력선은 뒤쪽 단자로 직결한다.

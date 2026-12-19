@@ -4,7 +4,7 @@
 
 다른 PC와 새 세션은 [main](https://github.com/IRCVLab/ventuno-q-rc-car/tree/main) 및 [최신 릴리스](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest)에서 시작한다.
 
-[벤투노 미러링·실차 복원](setup/ventuno/README.md) · [Android FPV](#android-fpv) · [설계·출력 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-design-current.zip) · [보드 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/ventuno-rc-app-current.zip) · [실사 회로도](hardware/single-battery-wiring.png) · [차량 제원](hardware/vehicle-spec.md) · [부품표](hardware/bom.csv)
+[벤투노 미러링·실차 복원](setup/ventuno/README.md) · [Android FPV](#android-fpv) · [설계·출력 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-design-current.zip) · [보드 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-setup-v1.0.7/ventuno-rc-app-current.zip) · [실사 회로도](hardware/single-battery-wiring.png) · [차량 제원](hardware/vehicle-spec.md) · [부품표](hardware/bom.csv)
 
 | 작업 | 파일과 확인 사항 |
 | --- | --- |
@@ -19,7 +19,7 @@
 
 ## 벤투노 미러링 · 실차 전체 복원
 
-[**Windows 미러링 앱**](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoMirror.exe) · [**실차 설치 ZIP**](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.9/VentunoQ-Setup-1.0.6.zip) · [보드와 PC 설치 방법](setup/ventuno/README.md) · [미러링 소스](windows/ventuno-mirror)
+[**Windows 미러링 앱**](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoMirror.exe) · [**실차 설치 ZIP**](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-setup-v1.0.7/VentunoQ-Setup-1.0.7.zip) · [보드와 PC 설치 방법](setup/ventuno/README.md) · [미러링 소스](windows/ventuno-mirror)
 
 새 VENTUNO Q의 Codex에 아래 문장을 전달한다.
 
@@ -27,15 +27,15 @@
 
 HDMI 없이 PC 창에서 키보드와 마우스로 보드를 조작할 수 있다. 실차 복원에는 Arduino 기본 앱, 휴대폰 Wi-Fi·블루투스 조종, 화면 공유, 자동 로그인, Codex 자동 시작, 무선 절전 해제가 포함된다. **2026-12-19 실차의 조향 목표는 ±38°**다. 아래 일반 설치와 루트 설계는 42° 기준이므로 실차를 그대로 복원할 때는 위 설치 방법만 사용한다.
 
-실차 설치 1.0.6은 휴대폰 입력, STM32 응답, 카메라 상태, 보드 입력 전압·전류와 시스템 상태를 기록한다. 보드 재부팅 시 직전 기록을 보관하고 PC가 재연결되면 빠진 구간을 복구한다. [기록 위치와 해석](setup/ventuno/README.md#주행-장애-기록)
+실차 설치 1.0.7은 좌우 후륜 엔코더 누적값·변화량과 출력 명령, 휴대폰 입력, STM32 응답, 카메라 상태, 보드 입력 전압·전류와 시스템 상태를 기록한다. 보드 재부팅 시 직전 기록을 보관하고 PC가 재연결되면 빠진 구간을 복구한다. [기록 위치와 해석](setup/ventuno/README.md#주행-장애-기록)
 
 ## Android FPV
 
-[Android APK](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.9/VENTUNO-FPV-10009.apk) · [VENTUNO Q 보드 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/ventuno-rc-app-current.zip)
+[Android APK](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.9/VENTUNO-FPV-10009.apk) · [VENTUNO Q 보드 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-setup-v1.0.7/ventuno-rc-app-current.zip)
 
 **차량 연결** · Android 10 이상에서는 앱을 열고 화면 가운데 **차량 연결**을 한 번 누른다. 앱이 저장된 차량의 **VENTUNO-Q-XXXXXX** Wi-Fi로 연결을 요청한다. 다른 공유기에 연결돼 있거나 모바일 데이터를 쓰고 있어도 된다. 연결이 끝나면 버튼은 사라지고 원본 비율로 영상이 나온다.
 
-**첫 등록** · [실차 복원 1.0.6](setup/ventuno/README.md) 구성을 사용한다. 처음에는 블루투스에서 **ventunoq**와 페어링하고 Android의 주변 기기 및 Wi-Fi 연결 요청을 허용한다. Wi-Fi가 꺼져 있으면 앱이 여는 시스템 패널에서 켠다. 차량 IP와 비밀번호는 입력하지 않는다. 등록 후에는 저장된 차량을 직접 요청하므로 평소 블루투스가 꺼져 있어도 된다. 보드의 공개망은 인터넷을 제공하지 않는다.
+**첫 등록** · [실차 복원 1.0.7](setup/ventuno/README.md) 구성을 사용한다. 처음에는 블루투스에서 **ventunoq**와 페어링하고 Android의 주변 기기 및 Wi-Fi 연결 요청을 허용한다. Wi-Fi가 꺼져 있으면 앱이 여는 시스템 패널에서 켠다. 차량 IP와 비밀번호는 입력하지 않는다. 등록 후에는 저장된 차량을 직접 요청하므로 평소 블루투스가 꺼져 있어도 된다. 보드의 공개망은 인터넷을 제공하지 않는다.
 
 다른 경로로 이미 조종 중일 때는 **☰ → 차량 전용 Wi-Fi 연결**로 전환한다. 전용망 연결을 직접 요청한 경우에는 블루투스 조종으로 넘어가지 않는다. 앱을 벗어나거나 연결을 해제하면 조종을 중단한다. 다시 연결할 때는 레버를 중립에서 시작한다.
 
@@ -89,7 +89,7 @@ fpv_dir="${XDG_DATA_HOME:-$HOME/.local/share}/ventuno-fpv"
 
 ## 키보드 주행
 
-App Lab에서 [최신 보드 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/ventuno-rc-app-current.zip)을 가져오면 키보드 주행도 사용할 수 있다. Git으로 실행할 때는 아래 명령을 사용한다.
+App Lab에서 [최신 보드 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-setup-v1.0.7/ventuno-rc-app-current.zip)을 가져오면 키보드 주행도 사용할 수 있다. Git으로 실행할 때는 아래 명령을 사용한다.
 
 ```sh
 git clone --depth 1 --filter=blob:none --sparse https://github.com/IRCVLab/ventuno-q-rc-car.git
@@ -114,7 +114,7 @@ A/D와 FPV 스틱 양 끝은 같은 42° 목표를 쓴다. D9 기본 명령은 �
 
 테스트 듀티는 약 30%이며 출발 때 서서히 올린다. 탭이 포커스를 잃으면 조종을 해제한다. STM32는 유효 명령이 300ms 동안 없으면 구동을 멈추고 조향을 중립으로 돌린다. 조종 코드는 앱을 시작할 때마다 새로 발급된다.
 
-[STM32 스케치](sketch/sketch.ino)에서 모터 방향은 `kLeftDriveSign`과 `kRightDriveSign`, 엔코더 부호는 `kLeftEncoderSign`과 `kRightEncoderSign`으로 조정한다. [Python 서버](python/main.py)가 [조종 화면](python/keyboard.html)과 STM32를 연결해 양쪽 엔코더 누적값을 표시한다.
+[STM32 스케치](sketch/sketch.ino)에서 모터 방향은 `kLeftDriveSign`과 `kRightDriveSign`, 엔코더 부호는 `kLeftEncoderSign`과 `kRightEncoderSign`으로 조정한다. [Python 서버](python/main.py)가 [조종 화면](python/keyboard.html)과 STM32를 연결해 양쪽 엔코더 누적값을 표시한다. 두 후륜 모두 A선 양쪽 에지에서 B선 상태로 방향을 읽는다(전기적 한 주기에 2카운트). 전원 버튼과 인터럽트 번호가 겹치는 D13은 입력으로만 쓴다.
 
 Git으로 설치한 경우 `git pull --ff-only`로 갱신하고 `arduino-app-cli app restart "$PWD"`로 재시작한다. [Arduino App CLI](https://docs.arduino.cc/software/app-lab/cli/cli)
 
@@ -135,6 +135,8 @@ Git으로 설치한 경우 `git pull --ff-only`로 갱신하고 `arduino-app-cli
 | D10 / D11 | 왼쪽 엔코더 A / B |
 | D12 / D13 | 오른쪽 엔코더 A / B |
 | UNO 3.3 V / GND | 양쪽 엔코더 파랑 전원 / 검정 접지 |
+
+**한쪽이 전진 시 급가속하고 후진 시 멈출 때** 주행을 중지한다. 오른쪽은 D5 → M2A 흰색 PWM 신호선의 접촉과 단선 여부를 먼저 확인한다. 전원을 모두 분리한 상태에서 검사한다. 보드 출력이 정상이어도 드라이버 입력 연결과 동작은 별도로 확인해야 한다.
 
 **전원 확인** — [J5와 J8은 보드 안에서 연결된다](https://docs.arduino.cc/resources/schematics/ABX00181-schematics.pdf#page=50). J8은 전원 입력 단자이며, 모터 전원을 꺼내 쓰는 이 구성의 허용 전류는 별도로 확인되지 않았다. 보드를 꺼도 J8에 전압이 남으므로 배선 작업 전 XT60을 분리한다.
 

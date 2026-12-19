@@ -1,6 +1,6 @@
-# 실차 복원 1.0.6 · 벤투노 미러링 1.0.0
+# 실차 복원 1.0.7 · 벤투노 미러링 1.0.0
 
-[Windows 앱 받기](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoMirror.exe) · [전체 설치 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.9/VentunoQ-Setup-1.0.6.zip) · [휴대폰 앱 1.0.9](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.9/VENTUNO-FPV-10009.apk) · [Windows 소스](../../windows/ventuno-mirror)
+[Windows 앱 받기](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoMirror.exe) · [전체 설치 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-setup-v1.0.7/VentunoQ-Setup-1.0.7.zip) · [휴대폰 앱 1.0.9](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.9/VENTUNO-FPV-10009.apk) · [Windows 소스](../../windows/ventuno-mirror)
 
 ## 새 보드의 Codex에 전달할 요청
 
@@ -75,10 +75,12 @@ systemctl --user daemon-reload
 
 ### 주행 장애 기록
 
-기존 1.0.5 사용자는 Android 앱만 업데이트한다. 실차 설치 1.0.6에는 보드 기록기와 Windows 자동 수집기가 들어 있다. 새 보드는 위의 전체 설치를 사용한다. 기존 1.0.4는 기록기만 교체한다. 1.0.1~1.0.3은 아래 스크립트로 FPV 원본을 확인한 뒤 기록 기능, 전용망과 주행 보호를 적용한다. 차량을 정지하고 모터 전원을 분리한 뒤 실행한다. Arduino 스케치와 보정값은 변경하지 않는다.
+1.0.7은 좌우 A선(D10, D12) 양쪽 에지에서 B선(D11, D13)을 읽는다. D13(PB13)은 전원 버튼 PK13과 EXTI13을 공유하므로 인터럽트를 등록하지 않는다. 양쪽 모두 전기적 한 주기에 2카운트다. 엔코더는 기록에만 사용한다. 모터의 방향·속도·조향 감속 설정은 그대로다.
+
+새 보드는 전체 설치를 사용한다. 기존 1.0.5·1.0.6의 경우 모터·서보 전원을 분리한 뒤 아래 명령으로 스케치와 기록기를 같이 교체한다. 다른 판본의 스케치는 자동으로 교체하지 않는다.
 
 ```bash
-bash setup/ventuno/enable-trace.sh --motors-disconnected
+bash setup/ventuno/upgrade-wheels.sh --motors-disconnected
 ```
 
 PC에서 전체 ZIP에 포함된 `windows\ventuno-mirror\setup-pc.ps1`을 실행한다. 미러링 실행 파일만 받으면 PC 수집기는 설치되지 않는다. Windows 사용자가 로그인되어 있고 보드에 SSH로 접속할 수 있으면 미러링 창을 닫아도 기록한다. 보드 단독 상태에서는 보드 파일만 남는다.
@@ -96,7 +98,8 @@ PC에서 전체 ZIP에 포함된 `windows\ventuno-mirror\setup-pc.ps1`을 실행
 - `prior_tail`은 기록기를 시작할 때 직전 로그의 마지막 5초를 정리한다. `command`, `forwarded`, `response`, `frame`의 첫 값은 마지막 관측 시점에서 거슬러 올라간 ms다. `min_mv`와 `max_board_ma`는 관측된 값만 나타낸다. `samples`, `max_sample_gap_ms`, `last_sample_age_ms`를 함께 본다. `null`은 측정값 없음이다.
 - PC 또는 보드에서 `python3 setup/ventuno/fpv/drive_trace.py --summary 파일경로`로 저장된 사고 파일을 읽을 수 있다. Windows에서는 `python.exe`를 쓴다. Python 3.9 이상을 사용한다.
 - `system_status`는 최대 온도(천분의 °C), 가용 메모리(KiB), 공유기 신호(dBm), 공유기 링크 변경 횟수, 공유기와 전용망 인터페이스의 링크 상태 순서다. 링크 상태만으로 휴대폰 접속은 판단하지 않는다. `journal_scan`은 현 부팅(0)과 이전 부팅(−1)의 시스템 기록 조회 성공 여부를 남긴다. `journal_unclean_journal`은 비정상 종료 흔적이다. 전압 강하 여부는 별도 계측이 필요하다.
-- `session`은 블루투스 0, 공유기 Wi-Fi 1, 전용 Wi-Fi 2이다. `command`의 값은 수신한 가속, 조향(각 −100~100), 직전 제어 허용 상태다. `rpc_start`는 실제 전달 시도값, `rpc_result`는 STM32 호출 성공 여부와 왕복 시간(µs), `reply`는 휴대폰에 보낼 상태다. 모터의 실제 전류나 바퀴 회전수는 별도 계측이 필요하다. 키보드 경로는 이 FPV 기록에 포함되지 않는다.
+- `session`은 블루투스 0, 공유기 Wi-Fi 1, 전용 Wi-Fi 2이다. `command`의 값은 수신한 가속, 조향(각 −100~100), 직전 제어 허용 상태다. `rpc_start`는 실제 전달 시도값, `rpc_result`는 STM32 호출 성공 여부와 왕복 시간(µs), `reply`는 휴대폰에 보낼 상태다. 모터 전류는 별도 계측이 필요하다. 키보드 입력 자체는 기록하지 않는다.
+- `rc_wheels`는 주행 명령과 독립된 읽기 전용 조회다. `wheel_count`는 좌·우 누적 카운트, 좌·우 변화량, 구간 길이(µs), 읽기 소요 시간(ms)이다. 구간 길이 0은 처음이거나 기록이 끊긴 경우다. 변화량을 구간 길이(초)로 나누면 초당 카운트가 된다. 회전당 카운트를 보정하기 전에는 RPM으로 해석하지 않는다. `wheel_command`는 경사 제어와 안쪽 감속을 적용한 좌·우 PWM 명령(−255~255), 조향, MCU 시각(ms)이다. 실제 핀 전압은 별도 계측한다. `wheel_reader_failed`는 읽기 실패를 나타내며 정지로 해석하지 않는다.
 - `video_open`, `frame`, `video_error`는 카메라 시작, 프레임 크기 표본, 오류다. 영상, 음성, 인증 정보는 기록하지 않는다. 커널 경고는 분류 이름만 기록한다.
 - `board_input`은 [보드 회로도 50쪽](https://docs.arduino.cc/resources/schematics/ABX00181-schematics.pdf#page=50)의 U20 INA232가 측정한 R229 뒤 전압(mV)과 보드 전류(mA)다. J8 모터 전류는 R229 앞에서 분기하므로 포함되지 않는다. 조작 중 센서 갱신은 2 ms 설정이며 실제 저장 간격은 `mono_ns`로 확인한다. 짧은 전압 강하는 놓칠 수 있다.
 - `wifi_setup`의 1은 전용망 정보 발급, `wifi_handoff_wait`는 이전 블루투스 설정 연결 종료 대기다. `wifi_accept`, `wifi_busy`, `wifi_denied`, `wifi_error`로 TCP 접속, 조종 중 충돌, 인증 거부, 통신 오류를 구분한다. 최종 연결 방식은 `session`에서 확인한다.

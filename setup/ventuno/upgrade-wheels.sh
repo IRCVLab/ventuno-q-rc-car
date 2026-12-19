@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Upgrade only the known dual-encoder profile. Do not touch calibration or networking.
+set -Eeuo pipefail
+umask 077
+here=$(cd "$(dirname "$0")" && pwd)
+car="$HOME/ArduinoApps/ventuno-q-rc-car"
+dir="$HOME/ventuno-q-rc-car/data/fpv-boot"
+sketch="$car/sketch/sketch.ino"
+trace="$dir/drive_trace.py"
+die(){ echo "$*" >&2; exit 1; }
+[[ $# == 1 && $1 == --motors-disconnected && $EUID != 0 ]] || die "Disconnect drive and servo power first. Run as desktop user with --motors-disconnected."
+if cmp -s "$here/car/sketch/sketch.ino" "$sketch" && cmp -s "$here/fpv/drive_trace.py" "$trace"; then
+    exec bash "$here/restore.sh" --verify
+fi
+[[ $(sha256sum "$sketch" | cut -d' ' -f1) == ea8a66d9af32e5e0dce8ea1320f897f9d8e875f58c3f499476eb08456d5a3e84 ]] || die "Unknown car firmware"
+[[ $(sha256sum "$trace" | cut -d' ' -f1) == cac738e91f2ccb5c4d1af79154ad1bb0d772355d8124e09b4ee771fb50bd6b90 ]] || die "Unknown recorder"
+[[ -z $(ss -Hnt state established '( sport = :8742 or sport = :8765 )') ]] || die "Disconnect controllers first"
+if journalctl --user -b -u ventuno-fpv --no-pager -o cat | grep -E 'session (opened|closed)' | tail -1 | grep -q opened; then
+    die "Disconnect phone first"
+fi
+backup=$(mktemp -d "$dir/previous-wheels.XXXXXXXX")
+cp -p "$sketch" "$trace" "$backup/"
+echo "Backup $backup"
+watch=ventuno-wheel-watch.service
+rollback(){
+    trap - ERR
+    set +e
+    systemctl --user stop ventuno-fpv ventuno-drive-trace
+    cp -p "$backup/sketch.ino" "$sketch"
+    cp -p "$backup/drive_trace.py" "$trace"
+    arduino-app-cli app restart "$car" && systemctl --user start ventuno-drive-trace ventuno-fpv
+    if [[ $legacy == yes ]]; then systemctl --user enable --now "$watch"; fi
+    die "Upgrade failed. Check original app and services before use."
+}
+legacy=no
+if systemctl --user is-enabled --quiet "$watch" 2>/dev/null; then
+    legacy=yes
+    systemctl --user disable --now "$watch"
+fi
+trap rollback ERR
+systemctl --user stop ventuno-fpv ventuno-drive-trace
+install -m600 "$here/car/sketch/sketch.ino" "$sketch"
+install -m600 "$here/fpv/drive_trace.py" "$trace"
+arduino-app-cli app restart "$car"
+systemctl --user start ventuno-drive-trace ventuno-fpv
+for i in {1..30}; do
+    if tail -100 "$HOME/.local/state/ventuno-fpv/drive.jsonl" | grep -q '"event":"wheel_command"'; then break; fi
+    sleep 1
+done
+tail -100 "$HOME/.local/state/ventuno-fpv/drive.jsonl" | grep -q '"event":"wheel_command"'
+bash "$here/restore.sh" --verify

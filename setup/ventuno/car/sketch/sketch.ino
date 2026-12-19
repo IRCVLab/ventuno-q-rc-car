@@ -48,7 +48,7 @@ constexpr uint32_t kReverseDelayMs = 100;
 struct Encoder {
   pin_size_t a, b;
   int sign;
-  volatile uint8_t previous;
+  volatile uint8_t previousA;
   volatile int32_t count;
 };
 
@@ -66,23 +66,17 @@ bool motorPwmFault = false;
 uint32_t lastCommandMs = 0, lastRampMs = 0, stoppedMs = 0;
 uint32_t lastCalibrationMs = 0, steeringTestStartedMs = 0;
 
-uint8_t encoderState(const Encoder &encoder) {
-  return (digitalRead(encoder.a) << 1) | digitalRead(encoder.b);
-}
-
+// EXTI13 belongs to the board power key (PK13). D13/PB13 is read as
+// a level only. Use both edges of A on BOTH wheels, preserving the old
+// sign convention. Counts now have two ticks per electrical cycle.
 void updateEncoder(Encoder &encoder) {
-  static constexpr int8_t transitions[] = {
-       0,  1, -1,  0,
-      -1,  0,  0,  1,
-       1,  0,  0, -1,
-       0, -1,  1,  0,
-  };
-  const uint8_t state = encoderState(encoder);
-  const int step = transitions[(encoder.previous << 2) | state] * encoder.sign;
+  const uint8_t a = digitalRead(encoder.a);
+  if (a == encoder.previousA) return;
+  encoder.previousA = a;
+  const int step = (a == digitalRead(encoder.b) ? 1 : -1) * encoder.sign;
   if ((step > 0 && encoder.count < INT32_MAX) || (step < 0 && encoder.count > INT32_MIN)) {
     encoder.count += step;
   }
-  encoder.previous = state;
 }
 
 void onLeftEdge() { updateEncoder(leftEncoder); }
@@ -124,14 +118,19 @@ bool writeMotor(size_t pwmIndex, pin_size_t pwmPin, pin_size_t directionPin,
       pwm.dev, state_pin_index_from_spec_index(kMotorPwm, pwmIndex)) == 0;
 }
 
+int appliedLeft = 0, appliedRight = 0;
+
 void writeDrive(int magnitude) {
   const int reduction = fpvOwnsDrive ? magnitude * abs(steer) * kInsideReductionPercent / 10000 : 0;
   const int left = steer < 0 ? magnitude - reduction : magnitude;
   const int right = steer > 0 ? magnitude - reduction : magnitude;
+  appliedLeft = driveDirection * left;
+  appliedRight = driveDirection * right;
   if (!writeMotor(0, kLeftPwm, kLeftDirection, driveDirection * kLeftDriveSign, left) ||
       !writeMotor(1, kRightPwm, kRightDirection, driveDirection * kRightDriveSign, right)) {
     stopMotor(kLeftPwm, kLeftDirection);
     stopMotor(kRightPwm, kRightDirection);
+    appliedLeft = appliedRight = 0;
     motorPwmFault = true;
     duty = 0;
     targetDuty = 0;
@@ -261,12 +260,20 @@ String setDrive(int nextThrottle, int nextSteer) {
   return String(left) + "," + String(right);
 }
 
+// Independent read-only snapshot. Does not arm, steer or refresh the watchdog.
+String wheelSnapshot() {
+  noInterrupts();
+  const int32_t left = leftEncoder.count, right = rightEncoder.count;
+  interrupts();
+  return String(millis()) + "," + String(left) + "," + String(right) + "," +
+         String(appliedLeft) + "," + String(appliedRight) + "," + String(steer);
+}
+
 void configureEncoder(Encoder &encoder, void (*handler)()) {
   pinMode(encoder.a, INPUT_PULLUP);
   pinMode(encoder.b, INPUT_PULLUP);
-  encoder.previous = encoderState(encoder);
+  encoder.previousA = digitalRead(encoder.a);
   attachInterrupt(digitalPinToInterrupt(encoder.a), handler, CHANGE);
-  attachInterrupt(digitalPinToInterrupt(encoder.b), handler, CHANGE);
 }
 
 void setup() {
@@ -279,6 +286,7 @@ void setup() {
   if (steeringReady) steering.writeMicroseconds(kSteerCenterUs);
 
   if (Bridge.begin()) {
+    Bridge.provide_safe("rc_wheels", wheelSnapshot);
     Bridge.provide_safe("rc_set_drive", setDrive);
     Bridge.provide_safe("rc_fpv_drive", setFpvDrive);
     Bridge.provide_safe("rc_steering_targets", steeringTargets);

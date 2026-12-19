@@ -112,6 +112,7 @@ def evidence(rows):
     return dict(previous_boot=tail["boot"], last_seq=tail["seq"], last_event=tail["event"],
                 last_ns=end, command=last("command"), forwarded=last("rpc_start"),
                 response=last("rpc_result"), frame=last("frame"),
+                wheel_count=last("wheel_count"), wheel_command=last("wheel_command"),
                 min_mv=min((r["mv"] for r in power), default=None),
                 last_mv=power[-1]["mv"] if power else None,
                 max_board_ma=max((r["ma"] for r in power if isinstance(r.get("ma"), int)), default=None),
@@ -353,6 +354,71 @@ def stream(cursor):
                 current.close()
 
 
+# Separate Router connection. This process never sends a drive or a keepalive.
+WHEEL_READER = """
+from arduino.router_bridge import Bridge
+import sys
+b = Bridge()
+if not b.connect(timeout=1):
+    raise SystemExit(1)
+try:
+    for req in sys.stdin:
+        if req != 'read\\n':
+            break
+        print(b.call("rc_wheels", timeout=.15), flush=True)
+finally:
+    b.disconnect()
+"""
+
+
+def parse_wheels(line, prev, read_ms):
+    fields = line.strip().split(b",")
+    if len(fields) != 6:
+        raise ValueError("wheel response")
+    ms, left, right, lcmd, rcmd, steer = map(int, fields)
+    if not (0 <= ms <= 0xffffffff and -2**31 <= left < 2**31 and -2**31 <= right < 2**31
+            and max(abs(lcmd),abs(rcmd)) <= 255 and abs(steer) <= 100):
+        raise ValueError("wheel range")
+    dt = (ms-prev[0]) & 0xffffffff if prev else 0
+    if not 0 < dt <= 1000:
+        dl = dr = dt = 0
+    else:
+        dl, dr = left-prev[1], right-prev[2]
+    return (ms, left, right), (left, right, dl, dr, dt*1000, read_ms), (lcmd, rcmd, steer, ms)
+
+
+def wheels(stop):
+    import select
+    cmd = ["docker", "exec", "-i", "ventuno-fpv-bridge", "/usr/local/bin/python", "-uB", "-c", WHEEL_READER]
+    while not stop.is_set():
+        try:
+            with subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                  stderr=subprocess.DEVNULL, bufsize=0) as p:
+                prev = None
+                try:
+                    while not stop.is_set():
+                        started = time.monotonic_ns()
+                        p.stdin.write(b"read\n")
+                        if not select.select([p.stdout], [], [], 2)[0]:
+                            raise TimeoutError()
+                        line = p.stdout.readline(128)
+                        elapsed = (time.monotonic_ns()-started)//1000000
+                        prev, counts, drive = parse_wheels(line, prev, elapsed)
+                        emit("wheel_count", *counts)
+                        emit("wheel_command", *drive)
+                        stop.wait(.075 if any(drive[:2]) or any(counts[2:4]) else .20)
+                finally:
+                    p.stdin.close()
+                    try:
+                        p.wait(timeout=.5)
+                    except subprocess.TimeoutExpired:
+                        p.kill()
+        except (ValueError, OSError):
+            if not stop.is_set():
+                emit("wheel_reader_failed")
+        stop.wait(5)
+
+
 def record():
     import logging.handlers
     import selectors
@@ -387,6 +453,7 @@ def record():
     threading.Thread(target=journal_events, daemon=True).start()
     threading.Thread(target=status, daemon=True).start()
     threading.Thread(target=boot_checks, daemon=True).start()
+    threading.Thread(target=wheels, args=(stop,), daemon=True).start()
     seq = 0
 
     def write(kind, stamp, **fields):

@@ -1,0 +1,16 @@
+[Unit]
+Description=VENTUNO FPV command timing and PMIC diagnostics
+Before=ventuno-fpv.service
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/usr/bin/python3 -IB %h/ventuno-q-rc-car/data/fpv-boot/drive_trace.py
+Restart=always
+RestartSec=3
+UMask=0077
+NoNewPrivileges=yes
+TimeoutStopSec=4
+Nice=5
+
+[Install]
+WantedBy=default.target

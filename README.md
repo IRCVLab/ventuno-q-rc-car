@@ -18,13 +18,15 @@
 
 ## 벤투노 미러링 · 실차 전체 복원
 
-[**Windows 미러링 앱**](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoMirror.exe) · [**실차 설치 ZIP**](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.6/VentunoQ-Setup-1.0.1.zip) · [보드와 PC 설치 방법](setup/ventuno/README.md) · [미러링 소스](windows/ventuno-mirror)
+[**Windows 미러링 앱**](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoMirror.exe) · [**실차 설치 ZIP**](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-setup-v1.0.2/VentunoQ-Setup-1.0.2.zip) · [보드와 PC 설치 방법](setup/ventuno/README.md) · [미러링 소스](windows/ventuno-mirror)
 
 새 VENTUNO Q의 Codex에 아래 문장을 전달한다.
 
 > https://github.com/IRCVLab/ventuno-q-rc-car 의 main에서 setup/ventuno/README.md를 읽고 이 차량의 설정을 복원해 줘. 기존 앱과 모터 전원 분리를 확인한 뒤 설치하고 --verify까지 실행해 줘. 주행 명령은 보내지 마.
 
 HDMI 없이 PC 창에서 키보드와 마우스로 보드를 조작할 수 있다. 실차 복원에는 Arduino 기본 앱, 휴대폰 Wi-Fi·블루투스 조종, 화면 공유, 자동 로그인, Codex 자동 시작, 무선 절전 해제가 포함된다. **2026-12-19 실차의 조향 목표는 ±38°**다. 아래 일반 설치와 루트 설계는 42° 기준이므로 실차를 그대로 복원할 때는 위 설치 방법만 사용한다.
+
+실차 설치 1.0.2부터 휴대폰 입력, STM32 응답, 카메라 상태와 내부 전압을 보드와 PC에 기록한다. [기록 위치와 해석](setup/ventuno/README.md#주행-장애-기록)
 
 ## Android FPV
 

@@ -1,6 +1,6 @@
-# 실차 복원 1.0.1 · 벤투노 미러링 1.0.0
+# 실차 복원 1.0.2 · 벤투노 미러링 1.0.0
 
-[Windows 앱 받기](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoMirror.exe) · [전체 설치 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.6/VentunoQ-Setup-1.0.1.zip) · [휴대폰 앱 1.0.6](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.6/VENTUNO-FPV-10006.apk) · [Windows 소스](../../windows/ventuno-mirror)
+[Windows 앱 받기](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoMirror.exe) · [전체 설치 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-setup-v1.0.2/VentunoQ-Setup-1.0.2.zip) · [휴대폰 앱 1.0.6](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.6/VENTUNO-FPV-10006.apk) · [Windows 소스](../../windows/ventuno-mirror)
 
 ## 새 보드의 Codex에 전달할 요청
 
@@ -68,6 +68,28 @@ systemctl --user daemon-reload
 | 카메라 | 실제 로그에서 CAM0 IMX219 확인. QCOM cam-server와 qtiqmmfsrc 사용. 나머지 포트는 장착 상태에 따라 달라진다. |
 | 자동 실행 | Arduino 기본 앱, FPV·BlueZ 서비스, Codex, GNOME 화면 공유, 키링 열기, HDMI 감지 |
 | 기기별 데이터 | Wi-Fi 인증서·토큰, RDP 인증 정보, SSH 키는 새로 생성한다. 기존 계정, 키링 내용, Wi-Fi 비밀번호, 휴대폰 페어링 기록은 복사하지 않는다. |
+
+### 주행 장애 기록
+
+실차 설치 1.0.2에는 보드 기록기와 Windows 자동 수집기가 들어 있다. 새 보드는 위의 전체 설치를 사용한다. 기존 1.0.1에서 아래 스크립트는 해당 판본의 FPV 원본인지 확인하고 기록 기능만 추가한다. 차량을 정지하고 모터 전원을 분리한 뒤 실행한다. Arduino 스케치와 보정값은 변경하지 않는다.
+
+```bash
+bash setup/ventuno/enable-trace.sh --motors-disconnected
+```
+
+PC에서 전체 ZIP에 포함된 `windows\ventuno-mirror\setup-pc.ps1`을 실행한다. 미러링 실행 파일만 받으면 PC 수집기는 설치되지 않는다. Windows 사용자가 로그인되어 있고 보드에 SSH로 접속할 수 있으면 미러링 창을 닫아도 기록한다. 보드 단독 상태에서는 보드 파일만 남는다.
+
+| 위치 | 내용 |
+| --- | --- |
+| 보드 `~/.local/state/ventuno-fpv/drive.jsonl` | 현재 파일과 이전 3개, 각 4 MiB |
+| PC `%LOCALAPPDATA%\IRCVLab\VentunoDiagnostics\drive.jsonl` | PC 수신 시각이 추가된 현재 파일과 이전 3개, 각 8 MiB |
+| 같은 PC 폴더의 `disconnect-*.jsonl` | 수집용 SSH가 종료됐을 때 현재 파일의 마지막 최대 512 KiB, 최근 5회 |
+
+- 보드 부팅별 `boot`, 기록 순서 `seq`, 발생 시각 `mono_ns`를 먼저 본다. 네트워크 시각 동기화 전에는 UTC가 어긋날 수 있다. PC의 `ssh_lost`만으로 정전 여부를 판단할 수 없다. 재접속 시 끝 행이 중복될 수 있다.
+- `session`은 블루투스 0, Wi-Fi 1이다. `command`의 값은 수신한 가속, 조향(각 −100~100), 직전 제어 허용 상태다. `rpc_start`는 실제 전달 시도값, `rpc_result`는 STM32 호출 성공 여부와 왕복 시간(µs), `reply`는 휴대폰에 보낼 상태다. 모터의 실제 전류나 바퀴 회전수는 별도 계측이 필요하다. 키보드 경로는 이 FPV 기록에 포함되지 않는다.
+- `video_open`, `frame`, `video_error`는 카메라 시작, 프레임 크기 표본, 오류다. 영상, 음성, 인증 정보는 기록하지 않는다. 커널 경고는 분류 이름만 기록한다.
+- `rails.raw`는 PMIC 두 곳의 VPH_PWR ADC 원시값이다. 현재 보드의 평상시 값은 약 330만이다. 유휴 시 약 2초, 조종 중 약 20 ms마다 측정하며 순간적인 전압 강하는 놓칠 수 있다. 배터리 J5, 모터 J8, 서보 5 V를 직접 측정한 값으로 해석하지 않는다.
+- `missed`는 직전까지 기록기에 전달하지 못한 이벤트 수다. 제어 루프는 파일 저장을 기다리지 않는다. 전원 손실 직전의 일부 행은 저장되지 않을 수 있다. 로그는 PC와 보드 로컬에만 두고 공개 저장소에 올리지 않는다.
 
 ### 문제가 있을 때
 

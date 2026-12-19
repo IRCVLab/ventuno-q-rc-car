@@ -59,7 +59,7 @@ Host *
     [IO.File]::WriteAllText($config,$entry+[Environment]::NewLine+$old,[Text.UTF8Encoding]::new($false))
     if(!(Test-VentunoLogin)){throw '보드의 차량 설치와 SSH 설정을 확인하세요.'}
 }
-$dir=Join-Path $env:LOCALAPPDATA 'IRCVLab\VentunoMirror\1.0.0'
+$dir=Join-Path $env:LOCALAPPDATA 'IRCVLab\VentunoMirror\1.0.2'
 if(!(Test-Path "$dir\VentunoMirror.exe") -or !(Test-Path "$dir\VentunoReconnect.exe")){
     & "$PSScriptRoot\build.ps1" -Destination $dir
 }
@@ -69,11 +69,21 @@ $shortcut.WorkingDirectory=$dir
 $shortcut.IconLocation="$env:WINDIR\System32\mstsc.exe,0"
 $shortcut.Save()
 $name='VentunoQ-SSH-Reconnect'
-if(!(Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue)){
+$existing=Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue
+if(!$existing){
     $action=New-ScheduledTaskAction -Execute "$dir\VentunoReconnect.exe" -WorkingDirectory $dir
     $user=[Security.Principal.WindowsIdentity]::GetCurrent().Name
     $settings=New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -RestartCount 5 -RestartInterval (New-TimeSpan -Minutes 1)
     Register-ScheduledTask -TaskName $name -Action $action -Trigger (New-ScheduledTaskTrigger -AtLogOn -User $user) -Settings $settings -Principal (New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited) | Out-Null
+    Start-ScheduledTask -TaskName $name
+} elseif($existing.Actions.Execute -ne "$dir\VentunoReconnect.exe"){
+    if($existing.Actions.Execute -notlike "$env:LOCALAPPDATA\IRCVLab\Ventuno*\VentunoReconnect.exe"){
+        throw '기존 예약 작업의 실행 경로가 달라서 유지했습니다.'
+    }
+    $action=New-ScheduledTaskAction -Execute "$dir\VentunoReconnect.exe" -WorkingDirectory $dir
+    Set-ScheduledTask -TaskName $name -Action $action | Out-Null
+    Stop-ScheduledTask -TaskName $name
+    Start-Sleep -Milliseconds 1000
     Start-ScheduledTask -TaskName $name
 }
 Write-Output '바탕화면에서 벤투노 미러링을 실행하세요.'

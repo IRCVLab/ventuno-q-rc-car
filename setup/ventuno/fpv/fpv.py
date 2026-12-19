@@ -15,6 +15,12 @@ import struct
 import threading
 import time
 
+try:
+    from drive_trace import emit
+except ImportError:
+    def emit(*_):
+        pass
+
 from phone_policy import UUID, permitted as paired_phone
 PROFILE_PATH = "/lab/ircv/ventuno/fpv"
 MODES = ((160, 90, 10, 36), (256, 144, 8, 40), (320, 180, 5, 42))
@@ -68,6 +74,7 @@ class Camera:
         self.selection = None
 
     def open(self, preset, index):
+        emit("video_open", preset, index)
         import gi
         gi.require_version("Gst", "1.0")
         from gi.repository import Gst
@@ -92,6 +99,7 @@ class Camera:
         self.selection = (preset, index)
         self.pipeline.set_state(Gst.State.PLAYING)
         self.last_sample = time.monotonic()
+        self.next_trace = 0
 
     def latest(self, preset, index):
         try:
@@ -112,8 +120,12 @@ class Camera:
             self.last_sample = time.monotonic()
             buf = sample.get_buffer()
             size = buf.get_size()
+            if self.last_sample >= self.next_trace:
+                emit("frame", preset, index, size)
+                self.next_trace = self.last_sample + 1
             return buf.extract_dup(0, size) if size <= self.max_jpeg else b""
         except Exception as error:
+            emit("video_error", index)
             logging.warning("Camera %d: %s", index, error)
             self.close()
             self.retry_at = time.monotonic() + 2
@@ -189,6 +201,7 @@ class Session:
                     if first_packet and commands == b"W01":
                         payload = self.provision() if self.provision else None
                         if payload is not None:
+                            emit("wifi_setup")
                             self.send(b"W", payload)
                             logging.info("W01 reply sent to paired phone (73 bytes)")
                             # Leave the RFCOMM link open until the phone consumes the reply.
@@ -205,8 +218,10 @@ class Session:
                     kind, first, second = struct.unpack(">cbb", commands)
                     commands.clear()
                     if kind == b"D" and -100 <= first <= 100 and -100 <= second <= 100:
+                        emit("command", first, second, int(armed))
                         drive_requested = True
                         armed = (armed or (first == 0 and second == 0)) and self.drive(first, second)
+                        emit("reply", int(armed))
                         self.send(b"A", bytes((armed,)))
                     elif kind == b"V" and 0 <= first < len(MODES) and 0 <= second <= 2:
                         if video.ident is None:
@@ -221,6 +236,7 @@ class Session:
         finally:
             self.close()
             if drive_requested:
+                emit("neutral_on_close")
                 self.drive(0, 0)
             self.link.close()
             if video.ident is not None:
@@ -277,18 +293,23 @@ def run_service(test_pattern, wifi=None, wifi_host="0.0.0.0", bluetooth=True):
     from rc_bridge import DriveBridge
 
     loop = GLib.MainLoop()
+    emit("bridge_start")
     bridge = DriveBridge()
+    emit("bridge_ready")
     logging.info("RC bridge and STM32 read-only check passed")
     bound_ip = wifi_address() if wifi else None
     last_error = None
 
     def drive(throttle, steer):
         nonlocal last_error
+        started = time.monotonic_ns()
+        emit("rpc_start", throttle, steer)
         try:
             ok = bridge.drive(throttle, steer)
             error = None if ok else "STM32 rejected FPV command"
         except Exception as exc:
             ok, error = False, str(exc)
+        emit("rpc_result", int(ok), (time.monotonic_ns() - started) // 1000)
         if error and error != last_error:
             logging.warning("%s", error)
         last_error = error
@@ -305,6 +326,7 @@ def run_service(test_pattern, wifi=None, wifi_host="0.0.0.0", bluetooth=True):
             provision = None if is_wifi else lambda: wifi_setup_payload(device, wifi, bound_ip)
             session = Session(link, drive, Camera(test_pattern, is_wifi), provision)
             logging.info("%s session opened", "Wi-Fi" if is_wifi else "Bluetooth")
+            emit("session", int(is_wifi))
             active = session, device
 
         def run():
@@ -314,6 +336,7 @@ def run_service(test_pattern, wifi=None, wifi_host="0.0.0.0", bluetooth=True):
             finally:
                 with lock:
                     active = None
+                emit("session_end", int(is_wifi))
                 logging.info("%s session closed", "Wi-Fi" if is_wifi else "Bluetooth")
 
         threading.Thread(target=run, name="fpv-link", daemon=True).start()
@@ -329,6 +352,8 @@ def run_service(test_pattern, wifi=None, wifi_host="0.0.0.0", bluetooth=True):
     def check_health():
         if (not bridge.healthy() or (listener and not listener.is_alive()) or
                 (wifi and wifi_address() != bound_ip)):
+            emit("health_restart", int(bridge.healthy()), int(bool(listener and listener.is_alive())),
+                 int(wifi_address() == bound_ip))
             logging.warning("Network or bridge changed, restarting FPV")
             loop.quit()
             return False

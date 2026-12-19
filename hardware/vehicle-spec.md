@@ -1,6 +1,6 @@
 # VENTUNO Q RC카 v1 제원
 
-[조립 STEP](RC_MG996R_v1_OneGuide.stp) · [CATIA와 출력 부품](README.md) · [한 대 기준 부품표](bom.csv)
+[조립 STEP](RC_MG996R_v1_LiteDeck.stp) · [CATIA와 출력 부품](README.md) · [한 대 기준 부품표](bom.csv)
 
 ## 차체와 조향
 
@@ -44,6 +44,8 @@
 | 서보와 배선 | D9 신호, UNO 5 V 전원과 GND · ElectroCookie 15223161 실드 · 플러그 통과구 폭 12.6 mm |
 | 전방 카메라 | SMG IMX219 8 MP · 12538383 · 대각 160° · CAMERA0 좌 / CAMERA2 우 · 헤드램프 간격 104 mm · 렌즈 중심 X ±52 mm, Y 146.9 mm, Z 100.5 mm |
 | 전방 카메라 체결 | PCB 25×24 mm · M2 홀 피치 21×13.5 mm · FFC 300 mm 22핀 ↔ 15핀 · 핀맵과 접점 방향 미검증 |
+| 카메라 고정벽 | 전면 8곳과 후면 2곳 모두 1.33 mm · 너트 옆벽 간격 전면 4.12 mm, 후면 4.24 mm |
+| 섀시 | 바닥 장공 3개와 둥근 삼각형 2개 · MDD3A 기둥 앞 Ø6.4 mm, 뒤 Ø7.5 mm |
 | 후방 카메라 | CAMERA1 · Arducam IMX577 B0488 · 수평 75° / 수직 47° · M2×6 나사와 너트 두 쌍 |
 | 시뮬레이션 질량 | 현재 CAD·슬라이스 기준 질량과 중심은 웹 하중 화면에 표시 |
 

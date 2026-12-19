@@ -4,15 +4,18 @@
 
 ## 조립 파일
 
-**[원형 고리 변경 전후](cover/RC-Harness-compare.png) · [전선 장착 위치](cover/RC-Harness.png) · [조립부 3D](steering/camera-mount-sections.png)**
+**[섀시 경량화 전후](cover/RC-Light.png) · [원형 고리 변경 전후](cover/RC-Harness-compare.png) · [전선 장착 위치](cover/RC-Harness.png) · [조립부 3D](steering/camera-mount-sections.png)**
 
+- 바닥에 장공 3곳과 모서리를 둥글린 삼각형 2곳을 냈다. 배터리 아래 대각 지지대는 최소 6.07 mm다. MDD3A 기둥의 가는 구간은 앞 Ø6.4 mm, 후방 카메라를 같이 받치는 뒤 Ø7.5 mm다. 위쪽 체결부와 밑동은 그대로다.
+- 전후 카메라 벽은 모두 1.33 mm다. 후방 M2 너트 두 개를 간격 4.24 mm의 옆벽 사이로 넣어 얇은 벽까지 밀착시킨 후 M2×6 나사를 조인다. 후방 모듈 위치는 유지했다.
+- 섀시 일반부는 벽 4줄, 자이로이드 12%, 위 4층과 아래 3층이다. 배터리 스프링, 모터, 조향, 서보, 인서트, 후방 카메라와 후륜 고리의 보강 영역 14곳에는 벽 5줄과 채움 35%를 지정했다. 이 설정은 편집용 3MF에 들어 있다. 실물 휨·충격과 너트 끼움은 미확인이다.
 - 메인보드 M3 열압입 홀 4곳은 모두 Ø4.30 mm다. 앞은 깊이 5.30 mm와 하부 Ø3.45 mm 통과홀, 뒤는 깊이 7.20 mm를 유지한다.
 - [푸시로드 홈](cover/RC-Pushrod-Mirror.png)은 아래쪽 양끝에서 같은 거리까지 파여 있다. 깊이는 2.75 mm, 중앙 두께는 2.25 mm다. 평평한 면을 위로 둔다. 양끝 Ø6.76 mm 중 아무 쪽이나 혼과 타이로드의 Ø6.50 mm 핀에 누른다. 핀 Ø7.00 mm를 쓰던 차량은 타이로드도 함께 교체한다. Ø6.50 mm 타이로드는 그대로 쓴다. 기존 혼은 그대로 쓴다.
 - 왼쪽에서 차량 앞쪽부터 LAN, USB-A 두 개, HDMI, USB-C, DC 순서다. 왼쪽 인코더 4선을 HDMI와 USB-A 사이로 올리고 DC는 뒤쪽 별도 창을 이용한다. 플러그 몸체는 LAN 19×19, USB-A 각각 17×8.15, 세로 HDMI 13×22, USB-C 14×9, DC 13×13 mm로 직선 진입을 검사했다. 실제 몰딩 크기와 손가락 접근은 확인 전이다.
 
-ZIP 전체를 풀고 [현재 CATProduct](catia/RC_MG996R_v1_OneGuide.CATProduct)를 연다. 조립품이 참조하는 CATPart 80개가 두 하위 폴더에 있다. 원본 조립 구속 중 참조 끊김 21개가 남아 있다.
+ZIP 전체를 풀고 [현재 CATProduct](catia/RC_MG996R_v1_LiteDeck.CATProduct)를 연다. 조립품이 참조하는 CATPart 80개가 두 하위 폴더에 있다. 원본 조립 구속 중 참조 끊김 21개가 남아 있다.
 
-[전체 조립 STEP](RC_MG996R_v1_OneGuide.stp) · [3D 모델 GLB](RC_MG996R_v1_OneGuide.glb) · [전체 조립 웹 뷰어](https://noritools.com/embedded-ai-ta)
+[전체 조립 STEP](RC_MG996R_v1_LiteDeck.stp) · [3D 모델 GLB](RC_MG996R_v1_LiteDeck.glb) · [전체 조립 웹 뷰어](https://noritools.com/embedded-ai-ta)
 
 ## 출력 파일
 
@@ -22,14 +25,14 @@ ZIP 전체를 풀고 [현재 CATProduct](catia/RC_MG996R_v1_OneGuide.CATProduct)
 
 | 플레이트 | P1S | P2S |
 | --- | --- | --- |
-| **본체와 조향 5개 한 판** | [편집용 3MF](print/3MF/P1S/RC_IMX219_Complete_P1S_44C.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Complete_P1S_44C.gcode.3mf) · 11시간 24분 · 278.18 g | [편집용 3MF](print/3MF/P2S/RC_IMX219_Complete_P2S_44C.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Complete_P2S_44C.gcode.3mf) · 11시간 13분 · 278.08 g |
+| **본체와 조향 5개 한 판** | [편집용 3MF](print/3MF/P1S/RC_IMX219_Complete_P1S_44C.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Complete_P1S_44C.gcode.3mf) · 9시간 56분 · 225.02 g | [편집용 3MF](print/3MF/P2S/RC_IMX219_Complete_P2S_44C.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Complete_P2S_44C.gcode.3mf) · 9시간 47분 · 224.92 g |
 | 본체 1개 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Chassis_P1S_44C.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Chassis_P1S_44C.gcode.3mf) | [편집용 3MF](print/3MF/P2S/RC_IMX219_Chassis_P2S_44C.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Chassis_P2S_44C.gcode.3mf) |
 | 조향 5개 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Steering_P1S_44C.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Steering_P1S_44C.gcode.3mf) | [편집용 3MF](print/3MF/P2S/RC_IMX219_Steering_P2S_44C.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Steering_P2S_44C.gcode.3mf) |
 | 좌우 너클 교체용 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Knuckles_P1S_44C.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Knuckles_P1S_44C.gcode.3mf) | [편집용 3MF](print/3MF/P2S/RC_IMX219_Knuckles_P2S_44C.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Knuckles_P2S_44C.gcode.3mf) |
 
 출력 검수 조건은 Generic PLA, Ø0.4 mm 노즐, 0.20 mm 레이어, Textured PEI, 베드 44℃, 자동 트리 서포트다. 다른 재료나 장비에서는 편집용 3MF로 다시 슬라이스한다.
 
-[차체 STEP](print/STEP/Chassis_MG996R_v1_OneGuide.stp) · [차체 STL](print/STL/Chassis_MG996R_v1_OneGuide.stl) · [나머지 STEP](print/STEP/) · [나머지 STL](print/STL/)
+[차체 STEP](print/STEP/Chassis_MG996R_v1_LiteDeck.stp) · [차체 STL](print/STL/Chassis_MG996R_v1_LiteDeck.stl) · [나머지 STEP](print/STEP/) · [나머지 STL](print/STL/)
 
 ## 변경 부위와 조립
 
@@ -41,7 +44,7 @@ ZIP 전체를 풀고 [현재 CATProduct](catia/RC_MG996R_v1_OneGuide.CATProduct)
 
 ## MANTA 커버와 배선 정리
 
-[앞뒤 범퍼 전후 3D](cover/RC_MANTA_Front.png) · [조립 GLB](cover/RC_MG996R_v1_K151_Manta_OneGuide.glb) · [커버 조립 CATProduct](catia/RC_MG996R_v1_K151_Manta_OneGuide.CATProduct) · [커버 조립 STEP](RC_MG996R_v1_K151_Manta_OneGuide.stp)
+[앞뒤 범퍼 전후 3D](cover/RC_MANTA_Front.png) · [조립 GLB](cover/RC_MG996R_v1_K151_Manta_LiteDeck.glb) · [커버 조립 CATProduct](catia/RC_MG996R_v1_K151_Manta_LiteDeck.CATProduct) · [커버 조립 STEP](RC_MG996R_v1_K151_Manta_LiteDeck.stp)
 
 [선별 3D 경로](https://noritools.com/embedded-ai-ta/harness) · [단자와 중심선 길이](RC-wiring.csv) · [배터리 앞 고리 3개 → 1개 비교](cover/RC-Harness-compare.png) · [오프라인 3D](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-Harness.html)
 
@@ -62,12 +65,12 @@ MANTA는 윗면을 V자로 열고 양쪽 날개와 옆면 핀을 한 번에 출�
 
 | 프린터 | 커버 1개 · PLA | 앞뒤 범퍼 3개 · PETG HF | 두 판 합계 |
 | --- | --- | --- | --- |
-| P1S | 172.90 g · 9시간 18분 | 110.68 g · 6시간 28분 | **283.58 g** |
-| P2S | 172.81 g · 8시간 54분 | 110.58 g · 6시간 19분 | **283.39 g** |
+| P1S | 169.31 g · 9시간 12분 | 108.85 g · 6시간 27분 | **278.16 g** |
+| P2S | 169.22 g · 8시간 48분 | 108.74 g · 6시간 17분 | **277.96 g** |
 
 0.4 mm 노즐과 0.20 mm 레이어, 텍스처 PEI 기준이다. 커버는 44 °C, 범퍼는 65 °C로 출력한다. 일반부는 벽 2줄과 8% 격자 채움, 위아래 각 3층을 쓴다. 커버의 체결부 네 곳, 범퍼 연결부 네 곳과 후방 카메라 가로대에는 벽 4줄과 25% 채움을 적용했다. 편집용 3MF에서 보강용 설정 영역과 저장된 방향을 유지한다. STL만 불러오면 이 설정은 적용되지 않는다. 왼쪽 앞범퍼는 LAN 단자 쪽 걸쇠 끝을 줄여 M3 볼트가 고정한다. 실물 충격 강도와 반복 수명은 확인 전이다.
 
-교체용 뒤범퍼 단독은 P1S 56.83 g, P2S 56.73 g이다. 앞범퍼 한 쌍은 P1S 53.95 g, P2S 53.85 g이다.
+교체용 뒤범퍼 단독은 P1S 55.93 g, P2S 55.83 g이다. 앞범퍼 한 쌍은 P1S 53.01 g, P2S 52.91 g이다.
 
 저장된 방향으로 출력하고 하단 윙과 걸쇠 아래 서포트를 떼어낸다. 관통 덕트, 후방 카메라 창, Ø3.4 mm 구멍과 걸쇠 사이에 남은 지지재를 제거한다.
 

@@ -18,7 +18,7 @@
 
 ## Android FPV
 
-[Android APK](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/VENTUNO-FPV-10003.apk) · [VENTUNO Q 보드 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/ventuno-rc-app-current.zip)
+[Android APK](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/VENTUNO-FPV-10004.apk) · [VENTUNO Q 보드 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/ventuno-rc-app-current.zip)
 
 가로 화면에 카메라 프레임 전체를 원본 비율로 표시한다. 기본 배치에서 왼쪽 세로 레버는 전진·후진, 오른쪽 가로 레버는 좌우 방향을 조작한다. 레버를 민 만큼 출력과 방향이 바뀌고 손을 떼면 중립으로 돌아간다. 회전 안쪽 후륜은 조향량에 따라 구동 PWM을 최대 32% 줄인다. STM32는 유효 명령을 300 ms 동안 받지 못하면 구동을 멈추고 조향을 중립으로 돌린다.
 
@@ -35,7 +35,7 @@ Android 에뮬레이터에서 주행 화면을 캡처했다. 화면 중앙의 �
 | 연결 | 기본 화질 | 화질 상한 | 연결 방법 |
 | --- | --- | --- | --- |
 | 블루투스 | 160×90 · 10 fps 목표 | 320×180 · 5 fps 목표 | Android 설정에서 보드와 페어링한 뒤 앱에서 선택 |
-| Wi-Fi | 640×360 · 15 fps 목표 | 960×540 · 15 fps 목표 | 같은 네트워크에서 보드 IP와 발급된 연결 키 입력 |
+| Wi-Fi | 640×360 · 15 fps 목표 | 960×540 · 15 fps 목표 | 처음 한 번 블루투스로 등록한 뒤 Wi-Fi로 바로 연결 |
 
 **카메라 포트** · CAMERA0 왼쪽 전방 · CAMERA1 후방 · CAMERA2 오른쪽 전방
 
@@ -51,13 +51,10 @@ fpv_dir="${XDG_DATA_HOME:-$HOME/.local/share}/ventuno-fpv"
 "$fpv_dir/venv/bin/python" board/fpv.py --wifi "$fpv_dir/wifi"
 ```
 
-3. 앱에서 **☰ → 차량 연결**을 누른다. **블루투스**는 휴대폰 설정에서 보드와 먼저 페어링한 뒤 앱에서 해당 보드를 선택한다. **Wi-Fi**는 보드에서 다음 명령으로 IP와 연결 키를 확인한 뒤 앱에 입력한다.
-
-```sh
-hostname -I
-fpv_dir="${XDG_DATA_HOME:-$HOME/.local/share}/ventuno-fpv"
-"$fpv_dir/venv/bin/python" board/fpv.py --wifi "$fpv_dir/wifi" --wifi-key
-```
+3. 휴대폰과 보드를 같은 네트워크에 연결한다. 처음 한 번 Android 블루투스 설정에서 VENTUNO Q를 페어링하고 보드에서 해당 휴대폰만 신뢰 기기로 승인한다.
+   - **Wi-Fi 첫 연결**은 앱에서 **☰ → 차량 연결 → Wi-Fi → 페어링한 차량**을 누른다. 보드가 블루투스로 주소와 연결 키를 보내면 앱이 Wi-Fi로 전환한다. 등록에는 앱 1.0.4 이상과 간편 등록을 지원하는 보드 앱이 모두 필요하다.
+   - **다음 연결**은 **☰ → 차량 연결 → Wi-Fi · 바로 연결**을 누른다. 주소가 바뀌어 연결되지 않으면 설정 창에서 블루투스로 주소를 다시 확인한다. 보드를 바꿀 때는 **다른 차량 등록**을 누른다.
+   - **블루투스 주행**은 **☰ → 차량 연결 → 블루투스**에서 차량을 고른다. 같은 Wi-Fi에 접속할 필요가 없다.
 
 4. 모터 구동선을 분리한 상태로 MDD3A의 M1A·M1B·M2A·M2B 입력이 GND 대비 각각 0 V인지 확인한다. 전원을 끄고 모터선을 연결한 뒤 바퀴를 띄워 구동 방향·조향 중립·정지를 확인한다.
 

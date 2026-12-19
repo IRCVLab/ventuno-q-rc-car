@@ -99,7 +99,8 @@ def receive(link, size):
 
 
 class Session:
-    def __init__(self, link, drive, camera):
+    def __init__(self, link, drive, camera, pairing_key=None):
+        self.pairing_key = pairing_key
         self.link = link
         self.drive = drive
         self.camera = camera
@@ -135,8 +136,9 @@ class Session:
 
     def run(self):
         video = threading.Thread(target=self.video, name="fpv-camera", daemon=True)
-        video.start()
         armed = False
+        first_packet = True
+        provisioning = False
         commands = bytearray()
         received_at = time.monotonic()
         try:
@@ -153,7 +155,15 @@ class Session:
                 if len(commands) == 3:
                     received_at = time.monotonic()
                     kind, first, second = struct.unpack(">cbb", commands)
+                    if first_packet and commands == b"W01":
+                        provisioning = True
+                        if self.pairing_key:
+                            self.send(b"W", pairing_payload(self.pairing_key))
+                        break
                     commands.clear()
+                    if first_packet:
+                        video.start()
+                        first_packet = False
                     if kind == b"D" and -100 <= first <= 100 and -100 <= second <= 100:
                         armed = (armed or (first == 0 and second == 0)) and self.drive(first, second)
                         self.send(b"A", bytes((armed,)))
@@ -167,9 +177,31 @@ class Session:
             pass
         finally:
             self.close()
-            self.drive(0, 0)
+            if not provisioning:
+                self.drive(0, 0)
             self.link.close()
-            video.join()
+            if not first_packet:
+                video.join()
+
+
+def pairing_payload(key):
+    # Prefer the wireless LAN even when Ethernet owns the default route.
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+        for _, name in socket.if_nameindex():
+            if not name.startswith("wl"):
+                continue
+            try:
+                import fcntl
+                request = struct.pack("256s", name.encode()[:15])
+                address = fcntl.ioctl(probe, 0x8915, request)[20:24]  # SIOCGIFADDR
+                break
+            except OSError:
+                continue
+        else:
+            # Select the local route without sending a datagram.
+            probe.connect(("192.0.2.1", 9))
+            address = socket.inet_aton(probe.getsockname()[0])
+    return key.encode("ascii") + address
 
 
 def wifi_credentials(path):
@@ -233,12 +265,13 @@ def run_service(test_pattern, wifi=None, wifi_host="0.0.0.0", bluetooth=True):
     active = None
     lock = threading.Lock()
 
-    def serve(link, device, is_wifi):
+    def serve(link, device, is_wifi, trusted=False):
         nonlocal active
         with lock:
             if active is not None:
                 return None
-            session = Session(link, drive, Camera(test_pattern, is_wifi))
+            key = wifi[2] if wifi and not is_wifi and device and trusted else None
+            session = Session(link, drive, Camera(test_pattern, is_wifi), key)
             active = session, device
 
         def run():
@@ -285,7 +318,14 @@ def setup_bluetooth(serve, close_active, loop):
         @dbus.service.method("org.bluez.Profile1", in_signature="oha{sv}", out_signature="")
         def NewConnection(self, device, fd, _properties):
             link = socket.socket(fileno=fd.take())
-            if serve(link, device, False) is None:
+            trusted = False
+            try:
+                props = dbus.Interface(bus.get_object("org.bluez", device), "org.freedesktop.DBus.Properties")
+                info = props.GetAll("org.bluez.Device1")
+                trusted = bool(info.get("Paired") and info.get("Trusted"))
+            except dbus.DBusException:
+                logging.warning("Cannot verify Bluetooth trust for Wi-Fi setup")
+            if serve(link, device, False, trusted) is None:
                 link.close()
                 raise dbus.exceptions.DBusException("FPV in use", name="org.bluez.Error.Rejected")
 

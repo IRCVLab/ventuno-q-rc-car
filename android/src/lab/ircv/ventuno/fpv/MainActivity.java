@@ -6,6 +6,8 @@ import android.app.AlertDialog;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothManager;
+import android.bluetooth.BluetoothSocket;
+import java.io.IOException;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -21,12 +23,10 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.provider.Settings;
-import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -57,6 +57,10 @@ public final class MainActivity extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private SharedPreferences preferences;
     private FpvLink link;
+    private BluetoothSocket registering;
+    private boolean wifiPermission, retrySaved;
+    private WifiSetup pending;
+    private String pendingDevice;
     private FpvLink.Frame shown;
     private ImageView video;
     private TextView linkReadout, status, imageStatus;
@@ -187,7 +191,8 @@ public final class MainActivity extends Activity {
         controls.addView(view, place);
     }
 
-    private void chooseDevice() {
+    private void chooseDevice(boolean wifi) {
+        wifiPermission = wifi;
         if (Updater.installing) {
             toast("업데이트 설치를 완료하거나 취소하세요.");
             return;
@@ -208,10 +213,20 @@ public final class MainActivity extends Activity {
             return;
         }
         List<BluetoothDevice> devices = new ArrayList<>(adapter.getBondedDevices());
+        if (wifi && retrySaved) {
+            retrySaved = false;
+            String saved = preferences.getString("wifiDevice", "");
+            for (BluetoothDevice device : devices) {
+                if (saved.equals(device.getAddress())) {
+                    registerWifi(device);
+                    return;
+                }
+            }
+        }
         devices.sort(Comparator.comparing(this::nameOf, String.CASE_INSENSITIVE_ORDER));
         CharSequence[] names = new CharSequence[devices.size()];
         for (int i = 0; i < devices.size(); i++) names[i] = nameOf(devices.get(i)) + "  ·  " + devices.get(i).getAddress();
-        AlertDialog.Builder dialog = new AlertDialog.Builder(this).setTitle("블루투스 차량 선택")
+        AlertDialog.Builder dialog = new AlertDialog.Builder(this).setTitle(wifi ? "Wi-Fi 등록 · 페어링한 차량 선택" : "블루투스 차량 선택")
                 .setNegativeButton("닫기", null)
                 .setNeutralButton("블루투스 설정", (view, which) ->
                         startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)));
@@ -219,6 +234,10 @@ public final class MainActivity extends Activity {
         else dialog.setItems(names, (view, index) -> {
             if (Updater.installing) return;
             BluetoothDevice selected = devices.get(index);
+            if (wifi) {
+                registerWifi(selected);
+                return;
+            }
             dropLink("연결 안 됨");
             deviceName = nameOf(selected);
             link = new FpvLink(selected, selection(false));
@@ -233,54 +252,66 @@ public final class MainActivity extends Activity {
             toast("업데이트 설치를 완료하거나 취소하세요.");
             return;
         }
+        String savedKey = preferences.getString("wifiKey", "");
+        String savedHost = preferences.getString("wifiHost", "");
+        boolean saved = savedKey.matches("[A-Za-z0-9_-]{64}") && !savedHost.isEmpty();
+        String[] choices = saved
+                ? new String[]{"Wi-Fi · 바로 연결", "블루투스 · 저화질 FPV", "다른 차량 등록"}
+                : new String[]{"Wi-Fi · 블루투스로 간편 등록", "블루투스 · 저화질 FPV"};
         new AlertDialog.Builder(this).setTitle("차량 연결")
-                .setItems(new String[]{"블루투스 · 저화질 FPV", "Wi-Fi · 고화질 FPV"}, (dialog, index) -> {
-                    if (index == 0) chooseDevice();
-                    else chooseWifi();
+                .setItems(choices, (dialog, index) -> {
+                    if (Updater.installing || !running) return;
+                    if (index == 0 && saved) {
+                        startWifi(new WifiSetup(savedHost, savedKey), null);
+                    } else {
+                        retrySaved = false;
+                        chooseDevice(index != 1);
+                    }
                 }).setNegativeButton("취소", null).show();
     }
 
-    private void chooseWifi() {
-        LinearLayout fields = column();
-        fields.setPadding(dp(20), 0, dp(20), dp(8));
-        EditText host = new EditText(this);
-        host.setSingleLine();
-        host.setHint("VENTUNO Q IP 주소");
-        host.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        host.setText(preferences.getString("wifiHost", ""));
-        fields.addView(host);
-        EditText key = new EditText(this);
-        key.setSingleLine();
-        key.setHint("Wi-Fi 연결 키");
-        key.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        key.setText(preferences.getString("wifiKey", ""));
-        fields.addView(key);
-        AlertDialog dialog = new AlertDialog.Builder(this).setTitle("Wi-Fi 차량 연결").setView(fields)
-                .setNegativeButton("취소", null).setPositiveButton("연결", null).create();
-        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
-            String address = host.getText().toString().trim();
-            String password = key.getText().toString().trim();
-            if (!address.matches("[A-Za-z0-9][A-Za-z0-9.-]{0,252}")) {
-                host.setError("IP 주소나 호스트 이름을 입력하세요.");
-                return;
+    private void registerWifi(BluetoothDevice device) {
+        if (!running || !settingsOpen || Updater.installing || registering != null || link != null) return;
+        final BluetoothSocket socket;
+        try {
+            socket = device.createRfcommSocketToServiceRecord(FpvLink.SERVICE);
+        } catch (IOException | SecurityException error) {
+            dropLink("블루투스 연결을 확인하세요");
+            return;
+        }
+        registering = socket;
+        disconnected = "블루투스로 Wi-Fi 등록 중";
+        refresh();
+        ui.postDelayed(() -> {
+            if (registering == socket) dropLink("등록 시간 초과 · 보드 페어링 확인");
+        }, 12000);
+        new Thread(() -> {
+            try (BluetoothSocket channel = socket) {
+                channel.connect();
+                WifiSetup setup = WifiSetup.request(channel.getInputStream(), channel.getOutputStream());
+                String address = device.getAddress();
+                ui.post(() -> {
+                    if (registering != socket) return;
+                    registering = null;
+                    startWifi(setup, address);
+                });
+            } catch (IOException | SecurityException error) {
+                ui.post(() -> {
+                    if (registering == socket) dropLink("등록 실패 · 보드 버전과 페어링 확인");
+                });
             }
-            if (!password.matches("[A-Za-z0-9_-]{64}")) {
-                key.setError("보드에서 발급한 연결 키 64자를 입력하세요.");
-                return;
-            }
-            if (Updater.installing) {
-                dialog.dismiss();
-                return;
-            }
-            preferences.edit().putString("wifiHost", address).putString("wifiKey", password).apply();
-            dropLink("연결 안 됨");
-            deviceName = address;
-            link = new FpvLink(address, password, selection(true));
-            link.start();
-            dialog.dismiss();
-            refresh();
-        }));
-        dialog.show();
+        }, "fpv-register").start();
+    }
+
+    private void startWifi(WifiSetup setup, String address) {
+        if (!running || !settingsOpen || Updater.installing || link != null) return;
+        pending = setup;
+        pendingDevice = address;
+        retrySaved = address == null && preferences.contains("wifiDevice");
+        deviceName = "VENTUNO Q";
+        link = new FpvLink(setup.host, setup.key, selection(true));
+        link.start();
+        refresh();
     }
 
     private String nameOf(BluetoothDevice device) {
@@ -291,7 +322,7 @@ public final class MainActivity extends Activity {
     @Override public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(request, permissions, results);
         if (request != CONNECT_PERMISSION) return;
-        if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) chooseDevice();
+        if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) chooseDevice(wifiPermission);
         else toast("차량 연결에 주변 기기 권한이 필요합니다.");
     }
 
@@ -306,6 +337,12 @@ public final class MainActivity extends Activity {
     }
 
     private void dropLink(String message) {
+        if (registering != null) {
+            try { registering.close(); } catch (IOException ignored) {}
+            registering = null;
+        }
+        retrySaved = false;
+        pending = null;
         FpvLink disconnect = link;
         link = null;
         if (disconnect != null) disconnect.close();
@@ -320,9 +357,22 @@ public final class MainActivity extends Activity {
     private void refresh() {
         if (link != null) {
             link.checkConnectTimeout();
+            if (pending != null && link.lastAckAt != 0) {
+                retrySaved = false;
+                if (pendingDevice != null) {
+                    preferences.edit().putString("wifiDevice", pendingDevice)
+                            .putString("wifiHost", pending.host).putString("wifiKey", pending.key).apply();
+                }
+                pending = null;
+            }
             if (link.isClosed()) {
                 FpvLink lost = link;
+                boolean retry = retrySaved && lost.lastAckAt == 0 && running && settingsOpen;
                 dropLink(lost.error == null ? "연결 끊김" : lost.error);
+                if (retry) {
+                    retrySaved = true;
+                    chooseDevice(true);
+                }
                 return;
             }
         }
@@ -351,7 +401,7 @@ public final class MainActivity extends Activity {
             setText(status, link == null ? disconnected : connected ? transport + " · " + deviceName :
                     link.lastAckAt == 0 ? transport + " 연결 중" : "STM32 확인 중");
             status.setTextColor(connected ? DRIVE : MUTED);
-            setText(connect, link == null ? "차량 연결" : "연결 해제");
+            setText(connect, registering != null ? "취소" : link == null ? "차량 연결" : "연결 해제");
             stop.setEnabled(link != null);
             setText(imageStatus, live ? "CAMERA" + camera + " · 수신 중" :
                     link == null ? "" : "CAMERA" + camera + " · 영상 대기");
@@ -410,7 +460,8 @@ public final class MainActivity extends Activity {
         connection.addView(monitor, new LinearLayout.LayoutParams(0, -2, 1));
         connect = button("차량 연결", DRIVE, 0xFF243841);
         connect.setOnClickListener(view -> {
-            if (link == null) chooseTransport();
+            if (registering != null) dropLink("등록 취소");
+            else if (link == null) chooseTransport();
             else dropLink("연결 해제");
         });
         connection.addView(connect, actionSlot(92));
@@ -488,6 +539,7 @@ public final class MainActivity extends Activity {
 
         new AlertDialog.Builder(this).setTitle("설정").setView(scroll).setPositiveButton("닫기", null)
                 .setOnDismissListener(dialog -> {
+                    if (registering != null) dropLink("등록 취소");
                     settingsOpen = false;
                     status = imageStatus = null;
                     connect = stop = null;
@@ -518,7 +570,7 @@ public final class MainActivity extends Activity {
     }
 
     boolean canUpdate() {
-        return running && link == null;
+        return running && link == null && registering == null;
     }
 
     void handleInstallConfirmation() {

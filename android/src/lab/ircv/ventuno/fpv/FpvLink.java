@@ -113,14 +113,20 @@ final class FpvLink {
     }
 
     synchronized void close() {
+        if (closed) return;
         closed = true;
-        if (socket != null) {
+        demand = 0;
+        Closeable connection = socket;
+        socket = null;
+        if (connection == null) return;
+        // TLS close_notify can write to the network even on a user-initiated stop.
+        new Thread(() -> {
             try {
-                socket.close();
+                connection.close();
             } catch (IOException ignored) {
                 // The vehicle also has an independent command watchdog.
             }
-        }
+        }, "fpv-close").start();
     }
 
     private synchronized void fail(String message) {

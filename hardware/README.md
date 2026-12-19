@@ -47,12 +47,21 @@ MANTA는 윗면을 V자로 열고 양쪽 날개와 옆면 핀을 한 번에 출�
 
 | 플레이트 | P1S | P2S |
 | --- | --- | --- |
-| 외장 1개 · PLA | [편집용](print/3MF/P1S/RC_K151_Cover_P1S.3mf) · [슬라이스](print/GCODE/P1S/RC_K151_Cover_P1S.gcode.3mf) | [편집용](print/3MF/P2S/RC_K151_Cover_P2S.3mf) · [슬라이스](print/GCODE/P2S/RC_K151_Cover_P2S.gcode.3mf) |
+| 커버 1개 · PLA | [편집용](print/3MF/P1S/RC_K151_Cover_P1S.3mf) · [슬라이스](print/GCODE/P1S/RC_K151_Cover_P1S.gcode.3mf) | [편집용](print/3MF/P2S/RC_K151_Cover_P2S.3mf) · [슬라이스](print/GCODE/P2S/RC_K151_Cover_P2S.gcode.3mf) |
 | 뒤 범퍼 1개 · PETG HF | [편집용](print/3MF/P1S/RC_Manta_Rear_P1S.3mf) · [슬라이스](print/GCODE/P1S/RC_Manta_Rear_P1S.gcode.3mf) | [편집용](print/3MF/P2S/RC_Manta_Rear_P2S.3mf) · [슬라이스](print/GCODE/P2S/RC_Manta_Rear_P2S.gcode.3mf) |
 | 앞 범퍼만 좌우 2개 · PETG HF | [편집용](print/3MF/P1S/RC_Manta_FrontPair_P1S.3mf) · [슬라이스](print/GCODE/P1S/RC_Manta_FrontPair_P1S.gcode.3mf) | [편집용](print/3MF/P2S/RC_Manta_FrontPair_P2S.3mf) · [슬라이스](print/GCODE/P2S/RC_Manta_FrontPair_P2S.gcode.3mf) |
 | 앞 범퍼 좌우와 뒤 범퍼 · PETG HF | [편집용](print/3MF/P1S/RC_K151_Bumpers_P1S.3mf) · [슬라이스](print/GCODE/P1S/RC_K151_Bumpers_P1S.gcode.3mf) | [편집용](print/3MF/P2S/RC_K151_Bumpers_P2S.3mf) · [슬라이스](print/GCODE/P2S/RC_K151_Bumpers_P2S.gcode.3mf) |
 
-범퍼는 PETG HF, 0.4 mm 노즐, 0.20 mm 레이어, 텍스처 PEI 65 °C, 벽 5줄과 자동 트리 서포트로 슬라이스했다. 뒤범퍼 단독은 P1S 5시간 52분·123.3 g, P2S 5시간 49분·123.2 g이다. 앞범퍼 한 쌍은 P1S 5시간 43분·122.3 g, P2S 5시간 40분·122.3 g이다. 세 조각 한 판은 P1S 11시간 2분·245.5 g, P2S 10시간 54분·245.5 g이다.
+**외장 한 대분은 커버와 앞뒤 범퍼 3개 한 판, 총 두 판으로 출력한다.** 아래 수치는 자동 트리 서포트와 브림을 포함한 Bambu Studio 예상량이다. 뒤범퍼 단독판과 앞범퍼 한 쌍은 교체용이다. 출력 시작 전 퍼지나 별도 보정에 쓰는 양은 달라질 수 있다.
+
+| 프린터 | 커버 1개 · PLA | 앞뒤 범퍼 3개 · PETG HF | 두 판 합계 |
+| --- | --- | --- | --- |
+| P1S | 180.83 g · 9시간 42분 | 111.66 g · 6시간 31분 | **292.49 g** |
+| P2S | 180.75 g · 9시간 19분 | 111.55 g · 6시간 22분 | **292.30 g** |
+
+0.4 mm 노즐과 0.20 mm 레이어, 텍스처 PEI 기준이다. 커버는 44 °C, 범퍼는 65 °C로 출력한다. 일반부는 벽 2줄과 8% 격자 채움, 위아래 각 3층을 쓴다. 커버의 체결부 네 곳, 앞뒤 걸쇠 네 곳과 후방 카메라 가로대에는 벽 4줄과 25% 채움을 적용했다. 편집용 3MF에서 보강용 설정 영역과 저장된 방향을 유지한다. STL만 불러오면 이 설정은 적용되지 않는다. 기존 외형과 체결 위치는 그대로다. 실물 충격 강도와 반복 수명은 확인 전이다.
+
+교체용 뒤범퍼 단독은 P1S 56.83 g, P2S 56.73 g이다. 앞범퍼 한 쌍은 P1S 54.92 g, P2S 54.82 g이다.
 
 저장된 방향으로 출력하고 하단 윙과 걸쇠 아래 서포트를 떼어낸다. 관통 덕트, 후방 카메라 창, Ø3.4 mm 구멍과 걸쇠 사이에 남은 지지재를 제거한다.
 

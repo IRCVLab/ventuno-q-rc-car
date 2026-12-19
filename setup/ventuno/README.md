@@ -1,6 +1,6 @@
-# 실차 복원과 벤투노 미러링 1.0.0
+# 실차 복원 1.0.1 · 벤투노 미러링 1.0.0
 
-[Windows 앱 받기](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoMirror.exe) · [전체 설치 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoQ-Setup-1.0.0.zip) · [휴대폰 앱 1.0.5](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.24/VENTUNO-FPV-10005.apk) · [Windows 소스](../../windows/ventuno-mirror)
+[Windows 앱 받기](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoMirror.exe) · [전체 설치 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.6/VentunoQ-Setup-1.0.1.zip) · [휴대폰 앱 1.0.6](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.6/VENTUNO-FPV-10006.apk) · [Windows 소스](../../windows/ventuno-mirror)
 
 ## 새 보드의 Codex에 전달할 요청
 
@@ -47,7 +47,16 @@ bash setup/ventuno/restore.sh --verify
 
 ### 3. 휴대폰과 키보드
 
-- 같은 Wi-Fi에서 Android FPV 1.0.5를 열면 UDP 8743으로 차량을 찾고 TCP 8742로 연결한다. 블루투스는 보드 이름을 처음 한 번 선택한다. 한 번에 한 휴대폰만 연결된다.
+보드는 FPV 서비스를 시작할 때 영상 플러그인 목록을 먼저 준비한다. 이때 카메라 영상을 전송하거나 모터 명령을 보내지 않는다. 기존 1.0.0 구성의 경우 주행을 마치고 전원을 분리한 뒤 보드 전원만 연결하고 아래를 실행한다. 다음 서비스 시작부터 적용된다.
+
+```bash
+install -Dm600 setup/ventuno/fpv/ventuno-fpv.service.d/10-video-cache.conf "$HOME/.config/systemd/user/ventuno-fpv.service.d/10-video-cache.conf"
+systemctl --user daemon-reload
+```
+
+**자동 연결**에서 Wi-Fi로 찾지 못하면 이미 페어링한 ventunoq 한 대에 블루투스로 연결한다. 처음 한 번 주변 기기 권한과 페어링이 필요하다. 사용자가 정지·연결 해제를 누르거나 앱을 떠나면 재시도를 중단한다.
+
+- 같은 Wi-Fi에서 Android FPV 1.0.6를 열면 UDP 8743으로 차량을 찾고 TCP 8742로 연결한다. 블루투스는 보드 이름을 처음 한 번 선택한다. 한 번에 한 휴대폰만 연결된다.
 - 키보드 페이지는 보드에서 `http://localhost:8765`를 연다. 키보드와 휴대폰을 동시에 조작하지 않는다.
 - [이 차량의 Arduino 앱](car)과 [FPV 서비스](fpv)는 2026-12-19 차량에 설치된 파일을 기준으로 한다. Wi-Fi 검색과 휴대폰 판별에는 저장소의 [discovery.py](../../board/discovery.py)와 [phone_policy.py](../../board/phone_policy.py)를 함께 쓴다. [가상 모니터 설정](../../windows/ventuno-mirror/board)은 물리 출력 연결 상태를 감시한다.
 

@@ -21,6 +21,7 @@ stage(){
     install -m600 "$here/car/python"/{main.py,keyboard.html} "$dest/car/python/"
     install -m600 "$here/fpv"/{fpv,phone_pairing,rc_bridge}.py "$root/board"/{discovery,phone_policy}.py "$dest/fpv-boot/"
     install -m600 "$here/fpv/"*.service "$mirror/ventuno-display-mode.service" "$here/desktop/desktop-unlock.service" "$dest/units/"
+    install -Dm600 "$here/fpv/ventuno-fpv.service.d/10-video-cache.conf" "$dest/units/ventuno-fpv.service.d/10-video-cache.conf"
     install -m700 "$mirror/ventuno-display-mode.py" "$here/desktop/desktop-unlock.py" "$dest/libexec/"
     /usr/bin/python3 -B - "$dest" <<'PY'
 from pathlib import Path

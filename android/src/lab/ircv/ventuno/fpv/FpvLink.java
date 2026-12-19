@@ -87,6 +87,15 @@ final class FpvLink {
         return wifiKey != null;
     }
 
+    BluetoothDevice bluetoothDevice() { return device; }
+
+    boolean matches(WifiSetup setup) {
+        if (wifiKey == null) return false;
+        byte[] other = Base64.decode(setup.key, Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING);
+        return other.length == 48 && MessageDigest.isEqual(
+                Arrays.copyOf(wifiKey, 32), Arrays.copyOf(other, 32));
+    }
+
     void start() {
         new Thread(this::connectAndRead, "fpv-reader").start();
     }

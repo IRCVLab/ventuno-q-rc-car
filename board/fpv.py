@@ -322,7 +322,8 @@ def setup_bluetooth(serve, close_active, loop):
             try:
                 props = dbus.Interface(bus.get_object("org.bluez", device), "org.freedesktop.DBus.Properties")
                 info = props.GetAll("org.bluez.Device1")
-                trusted = bool(info.get("Paired") and info.get("Trusted"))
+                is_phone = (int(info.get("Class", 0)) & 0x1F00) == 0x0200
+                trusted = bool(is_phone and info.get("Paired") and info.get("Trusted"))
             except dbus.DBusException:
                 logging.warning("Cannot verify Bluetooth trust for Wi-Fi setup")
             if serve(link, device, False, trusted) is None:

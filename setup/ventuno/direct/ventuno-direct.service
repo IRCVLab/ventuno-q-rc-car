@@ -1,0 +1,18 @@
+[Unit]
+Description=Local-only VENTUNO FPV access point
+After=NetworkManager.service nftables.service ufw.service
+Wants=NetworkManager.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+RuntimeDirectory=ventuno-direct
+ExecStart=/usr/local/libexec/ventuno-direct
+Restart=on-failure
+RestartSec=12
+TimeoutStopSec=8
+KillMode=control-group
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

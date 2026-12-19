@@ -18,7 +18,7 @@
 
 ## 벤투노 미러링 · 실차 전체 복원
 
-[**Windows 미러링 앱**](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoMirror.exe) · [**실차 설치 ZIP**](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-setup-v1.0.2/VentunoQ-Setup-1.0.2.zip) · [보드와 PC 설치 방법](setup/ventuno/README.md) · [미러링 소스](windows/ventuno-mirror)
+[**Windows 미러링 앱**](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoMirror.exe) · [**실차 설치 ZIP**](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.7/VentunoQ-Setup-1.0.3.zip) · [보드와 PC 설치 방법](setup/ventuno/README.md) · [미러링 소스](windows/ventuno-mirror)
 
 새 VENTUNO Q의 Codex에 아래 문장을 전달한다.
 
@@ -30,11 +30,13 @@ HDMI 없이 PC 창에서 키보드와 마우스로 보드를 조작할 수 있�
 
 ## Android FPV
 
-[Android APK](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.6/VENTUNO-FPV-10006.apk) · [VENTUNO Q 보드 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/ventuno-rc-app-current.zip)
+[Android APK](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.7/VENTUNO-FPV-10007.apk) · [VENTUNO Q 보드 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/ventuno-rc-app-current.zip)
 
-**바로 연결** · 휴대폰을 차량과 같은 Wi-Fi에 연결하고 앱을 연다. 차량 한 대가 검색되면 자동으로 연결된다. 다시 연결하려면 왼쪽 위 빨간 점을 누른다. 차량이 여러 대면 원하는 차량을 고른다. IP 주소나 연결 키를 입력할 필요가 없다.
+**앱 1.0.7 자동 연결** · 같은 공유기에서 차량을 찾는다. 없으면 Android 10 이상에서 페어링한 차량의 전용 Wi-Fi를 요청하고, 연결하지 못하면 자동 모드에서 블루투스로 전환한다. 여러 대가 검색되면 사용할 차량을 고른다.
 
-**1.0.6 자동 모드** · Wi-Fi 검색에 실패하면 주변 기기 권한이 있는 경우 이미 페어링한 ventunoq 한 대 또는 이전에 선택한 블루투스 차량에 연결한다. 주행 중 통신이 끊기면 레버를 중립으로 되돌리고 앱이 화면에 떠 있는 동안 최대 90초간 같은 차량으로 재연결을 시도한다. 이전 가속값을 재사용하지 않는다. 정지·취소·연결 해제 또는 앱을 벗어나면 시도를 중단한다.
+**공유기 없이 연결** · [실차 복원 1.0.3](setup/ventuno/README.md)이 설치된 차량에서 휴대폰 Wi-Fi와 블루투스를 켜고 처음 한 번 **ventunoq**와 페어링한다. 앱에서 **☰ → 차량 전용 Wi-Fi 연결 → 연결**을 누른다. 차량은 부팅할 때마다 비밀번호 없는 **VENTUNO-Q-XXXXXX**를 연다. IP와 연결 키는 입력하지 않는다. 주변 사람도 접속할 수 있는 인터넷 없는 공개망이다.
+
+주행 중 앱을 벗어나거나 정지·연결 해제를 누르면 조종을 중단한다. 일반 Wi-Fi와 블루투스가 끊기면 최대 90초간 같은 차량으로 재연결을 시도한다. 전용망이 끊기면 자동 모드에서 같은 차량의 블루투스를 시도한다. 재연결 시 레버는 중립이다.
 
 **주행 전 확인** · MDD3A 입력은 [제조사 사양상 4~16 V](https://www.cytron.io/c-motor-driver/c-stepper-driver/p-3amp-4v-16v-dc-motor-driver-2-channels)다. J8을 드라이버에 연결한 구성에는 24 V를 인가하지 않는다. 전원을 분리한 상태에서 배선을 확인한다.
 
@@ -57,7 +59,9 @@ Android 에뮬레이터에서 주행 화면을 캡처했다. 화면 중앙의 �
 
 **카메라 포트** · CAMERA0 왼쪽 전방 · CAMERA1 후방 · CAMERA2 오른쪽 전방
 
-### 보드 설치와 앱 연결
+### 기본 보드 앱 설치와 공유기 연결
+
+아래 기본 보드 ZIP은 공유기와 블루투스용이다. 전용 Wi-Fi, 급조향 시 출력 제한, 주행 기록과 PC 미러링을 함께 쓰려면 [실차 복원](setup/ventuno/README.md)을 사용한다.
 
 1. Android 8 이상 휴대폰에 APK를 설치한다.
 2. XT60을 분리하고 후륜 두 모터의 구동선을 빼 둔다. VENTUNO Q에서 보드 ZIP을 새 폴더에 풀고 이전 조종 앱을 종료한다. ZIP을 푼 폴더에서 아래 명령을 실행한다. 카메라에는 [VENTUNO Q IMX577 드라이버와 GStreamer 설정](https://docs.arduino.cc/tutorials/ventuno-q/mipi-csi-camera/)이 필요하다.
@@ -70,7 +74,7 @@ fpv_dir="${XDG_DATA_HOME:-$HOME/.local/share}/ventuno-fpv"
 ```
 
 3. 위 명령의 `--open-phones`를 사용하면 **같은 Wi-Fi의 다른 사람이나 근처에서 블루투스로 페어링한 사람도 조종할 수 있다.** 한 번에 한 폰만 연결된다. 개인용 네트워크에서 사용하고, 차량을 쓰지 않을 때는 모터 전원을 분리한다.
-   - **Wi-Fi** · 앱 1.0.6과 이 버전의 보드 프로그램이 필요하다. 휴대폰과 보드가 같은 무선망에 있어야 한다. 공유기의 기기 간 통신 차단이 켜져 있으면 검색되지 않을 수 있다. 폰에서 Wi-Fi가 꺼져 있으면 왼쪽 위 점을 누르고 열리는 Wi-Fi 창에서 켠다.
+   - **Wi-Fi** · 앱 1.0.7과 이 버전의 보드 프로그램이 필요하다. 휴대폰과 보드가 같은 무선망에 있어야 한다. 공유기의 기기 간 통신 차단이 켜져 있으면 검색되지 않을 수 있다. 폰에서 Wi-Fi가 꺼져 있으면 왼쪽 위 점을 누르고 열리는 Wi-Fi 창에서 켠다.
    - **블루투스** · 처음 한 번 휴대폰 블루투스 설정에서 **ventunoq**를 선택한다. 보드에서 따로 승인할 필요가 없다. 앱에서 **☰ → 연결 방식 → 블루투스만 → 차량 연결**을 누른다. 자동 모드에서도 Wi-Fi 검색 실패 시 차량 연결을 누르면 페어링된 차량을 찾는다.
    - 설정을 열면 조종 입력이 중립으로 돌아간다. 주행 중 연결이 끊기면 사용자가 다시 연결할 때까지 정지한다. 자동 승인과 Wi-Fi 검색을 끄려면 보드 실행 명령에서 `--open-phones`를 뺀다.
 

@@ -47,7 +47,7 @@ verify(){
     for u in ventuno-drive-trace ventuno-fpv ventuno-fpv-pairing gnome-remote-desktop ventuno-display-mode desktop-unlock; do
         systemctl --user is-enabled --quiet "$u.service" && systemctl --user is-active --quiet "$u.service" || die "$u unavailable"
     done
-    for u in arduino-app-cli arduino-router cam-server bluetooth avahi-daemon ventuno-rdp-local; do
+    for u in arduino-app-cli arduino-router cam-server bluetooth avahi-daemon ventuno-rdp-local ventuno-direct; do
         systemctl is-active --quiet "$u.service" || die "$u unavailable"
     done
     [[ $(loginctl show-user "$USER" -p Linger --value) == yes ]] || die "Linger disabled"
@@ -65,6 +65,13 @@ verify(){
     for port in 22 3389 8742 8765; do
         [[ -n $(ss -H -ltn "sport = :$port") ]] || die "TCP $port missing"
     done
+    systemctl is-enabled --quiet ventuno-direct.service || die "Direct Wi-Fi disabled"
+    iw dev vqfpv0 info | grep -q 'ssid VENTUNO-Q-' || die "Missing vehicle network"
+    grep -qx 'wpa=0' /etc/ventuno-direct/hostapd.conf || die "Expected open AP"
+    ss -H -lun 'sport = :67' | grep -q 'vqfpv0' || die "Direct DHCP missing"
+    ss -H -ltn 'sport = :8742' | grep -q '10.77.42.1:8742' || die "Direct controller unavailable"
+    cmp -s "$here/direct/start.sh" /usr/local/libexec/ventuno-direct || die "Direct start script differs"
+    cmp -s "$here/direct/ventuno-direct.service" /etc/systemd/system/ventuno-direct.service || die "Direct service differs"
     [[ -n $(ss -H -lun 'sport = :8743') ]] || die "UDP discovery missing"
     /usr/bin/python3 -IB "$HOME/.local/libexec/desktop-unlock.py" --status | grep -qx unlocked || die "Keyring is locked"
     compare_tree "$work/tree/car" "$car"
@@ -148,6 +155,7 @@ sudo loginctl enable-linger "$USER"
 sudo systemctl enable --now bluetooth avahi-daemon ssh cam-server
 sudo nmcli connection modify "$profile" 802-11-wireless.powersave 2 connection.autoconnect yes
 sudo iwconfig "$wifi" power off
+bash "$here/direct/install.sh"
 gsettings set org.gnome.desktop.session idle-delay 0
 for power in ac battery;do gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-$power-type nothing; done
 bash "$here/desktop/configure.sh"
@@ -155,7 +163,7 @@ arduino-app-cli app start "$car"
 arduino-app-cli properties set default "$car"
 systemctl --user enable --now ventuno-drive-trace.service ventuno-fpv.service ventuno-fpv-pairing.service
 for i in {1..30}; do
-    if [[ -n $(ss -H -ltn 'sport = :8742') ]];then break;fi
+    if ss -H -ltn 'sport = :8742' | grep -q '10.77.42.1:8742' && [[ -n $(ss -H -lun 'sport = :8743') ]];then break;fi
     sleep 2
 done
 verify

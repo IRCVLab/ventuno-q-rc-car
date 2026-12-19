@@ -29,11 +29,14 @@ WIFI_PORT = 8742
 WIFI_INTERFACE = b"wlp3s0"
 
 
-def wifi_address():
+DIRECT_IP = "10.77.42.1"
+
+
+def wifi_address(name=WIFI_INTERFACE):
     """Query the Wi-Fi interface on each request, including after DHCP renewal."""
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
-            interface = struct.pack("256s", WIFI_INTERFACE)
+            interface = struct.pack("256s", name)
             flags = fcntl.ioctl(probe, 0x8913, interface)  # SIOCGIFFLAGS
             if struct.unpack_from("H", flags, 16)[0] & 0x41 != 0x41:  # UP and RUNNING
                 return None
@@ -58,6 +61,27 @@ def wifi_setup_payload(device, credentials, bound_ip):
     return None
 
 
+def direct_payload(device, credentials):
+    # W02 is only accepted on a paired phone's Bluetooth channel.
+    if not device or not credentials or not paired_phone(device):
+        return None
+    if wifi_address(b"vqfpv0") != DIRECT_IP:
+        return None
+    try:
+        lines = Path("/etc/ventuno-direct/hostapd.conf").read_text().splitlines()
+        fields = dict(line.split("=", 1) for line in lines if "=" in line)
+        name = fields["ssid"].encode("ascii")
+        if fields.get("wpa") != "0":
+            return None
+        mac = Path("/sys/class/net/vqfpv0/address").read_text().strip().encode("ascii")
+        key = credentials[2].encode("ascii")
+        if (len(key), len(name), len(mac)) != (64, 16, 17):
+            return None
+        return key + socket.inet_aton(DIRECT_IP) + name + mac
+    except (OSError, KeyError, ValueError, UnicodeError):
+        return None
+
+
 class Camera:
     def __init__(self, test_pattern=False, wifi=False):
         self.test_pattern = test_pattern
@@ -66,6 +90,7 @@ class Camera:
         self.pipeline = None
         self.selection = None
         self.retry_at = 0
+        self.failed_index = None
 
     def close(self):
         if self.pipeline is not None:
@@ -104,7 +129,7 @@ class Camera:
     def latest(self, preset, index):
         try:
             if self.selection != (preset, index):
-                if time.monotonic() < self.retry_at:
+                if self.failed_index == index and time.monotonic() < self.retry_at:
                     return b""
                 self.close()
                 self.open(preset, index)
@@ -128,7 +153,8 @@ class Camera:
             emit("video_error", index)
             logging.warning("Camera %d: %s", index, error)
             self.close()
-            self.retry_at = time.monotonic() + 2
+            self.failed_index = index
+            self.retry_at = time.monotonic() + (15 if index else 2)
             return b""
 
 
@@ -140,6 +166,40 @@ def receive(link, size):
             return None
         data.extend(chunk)
     return bytes(data)
+
+
+class DriveGuard:
+    """Shape only fresh commands. Never repeat a command on a timer."""
+    def __init__(self):
+        self.turn = 0
+        self.forward = 0
+        self.last = None
+        self.hold_until = 0
+
+    def apply(self, power, turn, now):
+        dt = 0.05 if self.last is None else min(0.06, max(0., now - self.last))
+        self.last = now
+        # Neutral is always immediate, including when the phone releases both axes.
+        if power == 0 and turn == 0:
+            self.forward = self.turn = 0
+            self.hold_until = 0
+            return 0, 0
+        delta = turn - self.turn
+        hard = abs(delta) > 20
+        # The MCU applies the new steering pulse immediately, but changes PWM
+        # on the next 20 ms tick. Lower power one command ahead of a large turn.
+        if hard and self.forward > 30:
+            self.hold_until = now + .04
+        if now < self.hold_until:
+            self.forward = min(power, 30) if power > 0 else 0
+            return self.forward, self.turn
+        step = int(250 * dt)
+        self.turn += max(-step, min(step, delta))
+        if power > 0:
+            limit = 30 if hard or abs(turn) >= 30 or abs(self.turn) >= 30 else 100
+            power = min(power, limit, self.forward + int(150 * dt))
+        self.forward = max(0, power)
+        return power, self.turn
 
 
 class Session:
@@ -181,6 +241,7 @@ class Session:
     def run(self):
         video = threading.Thread(target=self.video, name="fpv-camera", daemon=True)
         armed = False
+        guard = DriveGuard()
         first_packet = True
         drive_requested = False
         commands = bytearray()
@@ -198,12 +259,13 @@ class Session:
                         break
                 if len(commands) == 3:
                     received_at = time.monotonic()
-                    if first_packet and commands == b"W01":
-                        payload = self.provision() if self.provision else None
+                    if first_packet and commands in (b"W01", b"W02"):
+                        direct = commands == b"W02"
+                        payload = self.provision(direct) if self.provision else None
                         if payload is not None:
-                            emit("wifi_setup")
+                            emit("wifi_setup", int(direct))
                             self.send(b"W", payload)
-                            logging.info("W01 reply sent to paired phone (73 bytes)")
+                            logging.info("Wi-Fi setup reply sent to paired phone")
                             # Leave the RFCOMM link open until the phone consumes the reply.
                             # Do not interpret any later bytes as a drive or video command.
                             self.link.settimeout(0.5)
@@ -220,7 +282,13 @@ class Session:
                     if kind == b"D" and -100 <= first <= 100 and -100 <= second <= 100:
                         emit("command", first, second, int(armed))
                         drive_requested = True
-                        armed = (armed or (first == 0 and second == 0)) and self.drive(first, second)
+                        if armed or (first == 0 and second == 0):
+                            safe = guard.apply(first, second, received_at)
+                            armed = self.drive(*safe)
+                            if not armed:
+                                guard = DriveGuard()
+                        else:
+                            armed = False
                         emit("reply", int(armed))
                         self.send(b"A", bytes((armed,)))
                     elif kind == b"V" and 0 <= first < len(MODES) and 0 <= second <= 2:
@@ -256,12 +324,14 @@ def wifi_credentials(path):
     return context, token, key
 
 
-def wifi_server(credentials, serve, host):
+def wifi_server(credentials, serve, host, direct=False):
     context, token, _key = credentials
-    from discovery import Discovery
-    discovery = Discovery(base64.urlsafe_b64decode(_key)[:32])
-    discovery.start()
-    logging.info("Phone discovery active on Wi-Fi UDP 8743")
+    discovery = None
+    if not direct:
+        from discovery import Discovery
+        discovery = Discovery(base64.urlsafe_b64decode(_key)[:32])
+        discovery.start()
+        logging.info("Phone discovery active on Wi-Fi UDP 8743")
     listener = socket.create_server((host, WIFI_PORT))
 
     def accept():
@@ -275,10 +345,10 @@ def wifi_server(credentials, serve, host):
                     presented = receive(link, 20)
                     if not (presented and presented[:4] == b"WFP1" and
                             (hmac.compare_digest(presented[4:], token) or
-                             discovery.consume(_address[0], presented[4:]))):
+                             (discovery and discovery.consume(_address[0], presented[4:])))):
                         link.close()
                         continue
-                    if serve(link, None, True) is None:
+                    if serve(link, None, True, direct) is None:
                         link.close()
                 except OSError:
                     link.close()
@@ -298,6 +368,7 @@ def run_service(test_pattern, wifi=None, wifi_host="0.0.0.0", bluetooth=True):
     emit("bridge_ready")
     logging.info("RC bridge and STM32 read-only check passed")
     bound_ip = wifi_address() if wifi else None
+    direct_on = bool(wifi and wifi_address(b"vqfpv0") == DIRECT_IP)
     last_error = None
 
     def drive(throttle, steer):
@@ -318,15 +389,20 @@ def run_service(test_pattern, wifi=None, wifi_host="0.0.0.0", bluetooth=True):
     active = None
     lock = threading.Lock()
 
-    def serve(link, device, is_wifi):
+    def serve(link, device, is_wifi, via_ap=False):
         nonlocal active
         with lock:
             if active is not None:
                 return None
-            provision = None if is_wifi else lambda: wifi_setup_payload(device, wifi, bound_ip)
+            def provision(direct):
+                if is_wifi:
+                    return None
+                if direct:
+                    return direct_payload(device, wifi) if direct_on else None
+                return wifi_setup_payload(device, wifi, bound_ip)
             session = Session(link, drive, Camera(test_pattern, is_wifi), provision)
             logging.info("%s session opened", "Wi-Fi" if is_wifi else "Bluetooth")
-            emit("session", int(is_wifi))
+            emit("session", 2 if via_ap else int(is_wifi))
             active = session, device
 
         def run():
@@ -336,7 +412,7 @@ def run_service(test_pattern, wifi=None, wifi_host="0.0.0.0", bluetooth=True):
             finally:
                 with lock:
                     active = None
-                emit("session_end", int(is_wifi))
+                emit("session_end", 2 if via_ap else int(is_wifi))
                 logging.info("%s session closed", "Wi-Fi" if is_wifi else "Bluetooth")
 
         threading.Thread(target=run, name="fpv-link", daemon=True).start()
@@ -347,11 +423,13 @@ def run_service(test_pattern, wifi=None, wifi_host="0.0.0.0", bluetooth=True):
             if active is not None and (device is None or active[1] == device):
                 active[0].close()
 
-    profile = listener = None
+    profile = listener = ap_listener = None
 
     def check_health():
+        changed = wifi and (wifi_address() != bound_ip or
+                            (wifi_address(b"vqfpv0") == DIRECT_IP) != direct_on)
         if (not bridge.healthy() or (listener and not listener.is_alive()) or
-                (wifi and wifi_address() != bound_ip)):
+                (ap_listener and not ap_listener.is_alive()) or (changed and active is None)):
             emit("health_restart", int(bridge.healthy()), int(bool(listener and listener.is_alive())),
                  int(wifi_address() == bound_ip))
             logging.warning("Network or bridge changed, restarting FPV")
@@ -361,6 +439,8 @@ def run_service(test_pattern, wifi=None, wifi_host="0.0.0.0", bluetooth=True):
 
     try:
         profile = setup_bluetooth(serve, close_active, loop) if bluetooth else None
+        if direct_on:
+            ap_listener = wifi_server(wifi, serve, DIRECT_IP, direct=True)
         if bound_ip:
             listener = wifi_server(wifi, serve, bound_ip)
             logging.info("VENTUNO FPV Wi-Fi listener on %s:%d", bound_ip, WIFI_PORT)

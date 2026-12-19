@@ -1,0 +1,15 @@
+add table inet ventuno_direct
+flush table inet ventuno_direct
+table inet ventuno_direct {
+    chain input {
+        type filter hook input priority -15; policy accept;
+        iifname "vqfpv0" udp sport 68 udp dport 67 accept
+        iifname "vqfpv0" ip saddr 10.77.42.0/24 ip daddr 10.77.42.1 tcp dport 8742 accept
+        iifname "vqfpv0" counter drop
+    }
+    chain forward {
+        type filter hook forward priority -15; policy accept;
+        iifname "vqfpv0" counter drop
+        oifname "vqfpv0" counter drop
+    }
+}

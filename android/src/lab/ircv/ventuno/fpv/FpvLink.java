@@ -49,6 +49,8 @@ final class FpvLink {
     volatile long lastAckAt;
     volatile int commandRttMs = -1;
     volatile boolean controllerReady;
+    volatile boolean resetControls;
+    private long rejectedAt;
     volatile String error;
     volatile Frame frame;
 
@@ -103,6 +105,12 @@ final class FpvLink {
     void input(int throttle, int steering) {
         demand = (throttle & 255) << 8 | steering & 255;
         inputAt = SystemClock.elapsedRealtime();
+    }
+
+    void releaseControls() {
+        demand = 0;
+        inputAt = 0;
+        resetControls = false;
     }
 
     void select(int next) {
@@ -222,11 +230,22 @@ final class FpvLink {
             int length = input.readInt();
             if (kind == 'A' && length == 1) {
                 int result = input.readUnsignedByte();
-                if (controllerReady && result != 1) {
-                    fail("STM32 응답이 끊겼습니다");
-                    return;
-                }
+                if (result != 0 && result != 1) throw new IOException("Invalid control reply");
                 long ackAt = SystemClock.elapsedRealtime();
+                if (result == 0) {
+                    // A negative reply after the MCU watchdog fired is a live link.
+                    // Discard held touches and request neutral before allowing new input.
+                    controllerReady = false;
+                    demand = 0;
+                    resetControls = true;
+                    if (rejectedAt == 0) rejectedAt = ackAt;
+                    if (ackAt - rejectedAt >= 2000) {
+                        fail("중립 확인 실패 · 차량을 확인하세요");
+                        return;
+                    }
+                } else {
+                    rejectedAt = 0;
+                }
                 long sentAt = drivePendingAt;
                 if (result == 1 && sentAt != 0) {
                     int sample = (int) (ackAt - sentAt);
@@ -269,7 +288,7 @@ final class FpvLink {
                     return;
                 }
                 if (now >= nextDrive && drivePendingAt == 0) {
-                    int value = controllerReady && now - inputAt < 150 ? demand : 0;
+                    int value = controllerReady && !resetControls && now - inputAt < 150 ? demand : 0;
                     command[0] = 'D';
                     command[1] = (byte) (value >> 8);
                     command[2] = (byte) value;

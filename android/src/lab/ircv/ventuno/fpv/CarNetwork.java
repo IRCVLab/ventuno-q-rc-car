@@ -2,6 +2,7 @@ package lab.ircv.ventuno.fpv;
 
 import android.net.ConnectivityManager;
 import android.net.MacAddress;
+import android.net.LinkProperties;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.NetworkRequest;
@@ -27,20 +28,39 @@ final class CarNetwork extends ConnectivityManager.NetworkCallback {
     void request(Handler ui, Listener target) {
         listener = target;
         try {
-            WifiNetworkSpecifier ap = new WifiNetworkSpecifier.Builder()
-                    .setSsid(setup.ssid).setBssid(MacAddress.fromString(setup.bssid)).build();
+            WifiNetworkSpecifier.Builder targetAp = new WifiNetworkSpecifier.Builder().setSsid(setup.ssid);
+            if (setup.bssid != null) targetAp.setBssid(MacAddress.fromString(setup.bssid));
+            WifiNetworkSpecifier ap = targetAp.build();
             NetworkRequest request = new NetworkRequest.Builder()
                     .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
                     .removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
                     .setNetworkSpecifier(ap).build();
             manager.requestNetwork(request, this, ui, 45000);
+            ui.postDelayed(() -> {
+                if (listener != null && setup.network == null) listener.failed();
+            }, 50000);
         } catch (RuntimeException e) {
             target.failed();
         }
     }
 
-    @Override public void onAvailable(Network network) {
-        if (listener == null || setup.network != null) return;
+    static boolean hasCarAddress(LinkProperties props) {
+        if (props == null) return false;
+        for (android.net.LinkAddress addr : props.getLinkAddresses()) {
+            byte[] ip = addr.getAddress().getAddress();
+            if (ip.length == 4 && addr.getPrefixLength() == 24 && ip[0] == 10 && ip[1] == 77 &&
+                    ip[2] == 42 && ip[3] >= 20 && ip[3] <= 60) return true;
+        }
+        return false;
+    }
+
+    @Override public void onLinkPropertiesChanged(Network network, LinkProperties properties) {
+        // Wait for the car DHCP lease. onAvailable can arrive before the address.
+        if (hasCarAddress(properties)) use(network);
+    }
+
+    void use(Network network) {
+        if (listener == null || setup.network != null || network == null) return;
         setup.network = network;
         listener.ready();
     }

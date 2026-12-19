@@ -36,7 +36,8 @@ final class TrustedCar {
             Cipher cipher = Cipher.getInstance(AES);
             cipher.init(Cipher.ENCRYPT_MODE, key(true));
             cipher.updateAAD(address.getBytes(StandardCharsets.US_ASCII));
-            byte[] data = cipher.doFinal((setup.key + setup.ssid).getBytes(StandardCharsets.US_ASCII));
+            String radio = setup.bssid == null ? "" : setup.bssid;
+            byte[] data = cipher.doFinal((setup.key + setup.ssid + radio).getBytes(StandardCharsets.US_ASCII));
             prefs.edit().putString(RECORD, Base64.encodeToString(cipher.getIV(), Base64.NO_WRAP)
                     + "." + Base64.encodeToString(data, Base64.NO_WRAP)).apply();
         } catch (Exception ignored) {
@@ -54,9 +55,11 @@ final class TrustedCar {
             cipher.updateAAD(address.getBytes(StandardCharsets.US_ASCII));
             String value = new String(cipher.doFinal(Base64.decode(parts[1], Base64.NO_WRAP)),
                     StandardCharsets.US_ASCII);
-            if (!value.matches("[A-Za-z0-9_-]{64}VENTUNO-Q-[0-9A-F]{6}")) return null;
+            if (!value.matches("[A-Za-z0-9_-]{64}VENTUNO-Q-[0-9A-F]{6}(02(:[0-9a-f]{2}){5})?")) return null;
             WifiSetup car = new WifiSetup("10.77.42.1", value.substring(0, 64));
-            car.ssid = value.substring(64);
+            // 1.0.8 recorded only the exact SSID. Its TLS pin remains authoritative.
+            car.ssid = value.substring(64, 80);
+            if (value.length() == 97) car.bssid = value.substring(80);
             return car;
         } catch (Exception ignored) {
             return null;

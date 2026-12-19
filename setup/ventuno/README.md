@@ -1,6 +1,6 @@
-# 실차 복원 1.0.5 · 벤투노 미러링 1.0.0
+# 실차 복원 1.0.6 · 벤투노 미러링 1.0.0
 
-[Windows 앱 받기](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoMirror.exe) · [전체 설치 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-setup-v1.0.5/VentunoQ-Setup-1.0.5.zip) · [휴대폰 앱 1.0.8](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.8/VENTUNO-FPV-10008.apk) · [Windows 소스](../../windows/ventuno-mirror)
+[Windows 앱 받기](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoMirror.exe) · [전체 설치 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.9/VentunoQ-Setup-1.0.6.zip) · [휴대폰 앱 1.0.9](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.9/VENTUNO-FPV-10009.apk) · [Windows 소스](../../windows/ventuno-mirror)
 
 ## 새 보드의 Codex에 전달할 요청
 
@@ -54,13 +54,13 @@ install -Dm600 setup/ventuno/fpv/ventuno-fpv.service.d/10-video-cache.conf "$HOM
 systemctl --user daemon-reload
 ```
 
-**전용 Wi-Fi** · 전원을 켜면 보드가 2.4 GHz 공개망 **VENTUNO-Q-XXXXXX**를 자동으로 연다. 뒤 여섯 자리는 보드별로 고정된다. 공유기가 없어도 쓸 수 있다. 휴대폰에서 Wi-Fi와 블루투스를 켜고 처음 한 번 **ventunoq**와 페어링한다. Android 10 이상에서 앱의 **☰ → 차량 전용 Wi-Fi 연결**을 누른다. Android 권한 및 연결 창이 나오면 허용한다. 비밀번호와 IP 입력은 없다.
+**전용 Wi-Fi** · 전원을 켜면 보드가 2.4 GHz 공개망 **VENTUNO-Q-XXXXXX**를 자동으로 연다. 뒤 여섯 자리는 보드별로 고정된다. 공유기가 없어도 쓸 수 있다. 휴대폰에서 Wi-Fi와 블루투스를 켜고 처음 한 번 **ventunoq**와 페어링한다. Android 10 이상에서 앱 화면 중앙의 **차량 연결**을 누른다. 다른 경로로 이미 연결돼 있으면 **☰ → 차량 전용 Wi-Fi 연결**로 바꾼다. Android 권한 및 연결 창이 나오면 허용한다. 비밀번호와 IP 입력은 없다.
 
-폰이 전용망에 있으면 앱이 해당 망을 우선 사용한다. 처음 연결할 때는 블루투스로 차량을 인증한다. 연결에 성공한 차량의 인증 정보를 Android Keystore로 암호화해 저장하고 다음 접속에 사용한다. 전용망에 직접 연결한 상태에서는 블루투스 조종으로 자동 전환하지 않는다. 전용망 접속은 누구나 가능하며 인터넷을 제공하지 않는다. 앱은 블루투스로 해당 차량의 인증 정보를 받고 영상·조종 소켓만 전용망에 연결한다. 전용망에서 보드로 들어오는 통신은 DHCP와 TLS 조종 포트만 허용한다. 근처에서 페어링한 다른 폰도 이용할 수 있다. PC는 기존 공유기에서 미러링한다.
+폰이 전용망에 있으면 앱이 해당 망을 우선 사용한다. 다른 Wi-Fi나 모바일 데이터 사용 중에도 버튼 한 번으로 등록된 차량의 전용망에 접속을 요청한다. 처음 연결할 때는 블루투스로 차량을 인증한다. 연결에 성공한 차량의 인증 정보를 Android Keystore로 암호화해 저장하고 다음 접속에 사용한다. 전용망에 직접 연결한 상태에서는 블루투스 조종으로 자동 전환하지 않는다. 전용망 접속은 누구나 가능하며 인터넷을 제공하지 않는다. 앱은 영상·조종 소켓만 전용망에 연결한다. 다른 앱이 쓰는 인터넷 경로는 Android에서 관리한다. 전용망에서 보드로 들어오는 통신은 DHCP와 TLS 조종 포트만 허용한다. 근처에서 페어링한 다른 폰도 이용할 수 있다. PC는 기존 공유기에서 미러링한다.
 
 **주행 보호** · 급조향 시 먼저 전진 출력을 낮추고 조향을 단계적으로 적용한다. 큰 조향 입력에서는 전진 명령을 최대 30%로 제한한다. 양쪽 레버를 놓으면 즉시 중립을 요청한다. 전원 강하를 측정하거나 방지한다고 보장하는 기능은 아니다.
 
-- 같은 Wi-Fi에서 Android FPV 1.0.8을 열면 UDP 8743으로 차량을 찾고 TCP 8742로 연결한다. 블루투스는 보드 이름을 처음 한 번 선택한다. 한 번에 한 휴대폰만 연결된다.
+- 같은 Wi-Fi에서 Android FPV 1.0.9을 열면 UDP 8743으로 차량을 찾고 TCP 8742로 연결한다. 블루투스는 보드 이름을 처음 한 번 선택한다. 한 번에 한 휴대폰만 연결된다.
 - 키보드 페이지는 보드에서 `http://localhost:8765`를 연다. 키보드와 휴대폰을 동시에 조작하지 않는다.
 - [이 차량의 Arduino 앱](car)과 [FPV 서비스](fpv)는 2026-12-19 차량에 설치된 파일을 기준으로 한다. Wi-Fi 검색과 휴대폰 판별에는 저장소의 [discovery.py](../../board/discovery.py)와 [phone_policy.py](../../board/phone_policy.py)를 함께 쓴다. [가상 모니터 설정](../../windows/ventuno-mirror/board)은 물리 출력 연결 상태를 감시한다.
 
@@ -75,7 +75,7 @@ systemctl --user daemon-reload
 
 ### 주행 장애 기록
 
-실차 설치 1.0.5에는 보드 기록기와 Windows 자동 수집기가 들어 있다. 새 보드는 위의 전체 설치를 사용한다. 기존 1.0.4는 기록기만 교체한다. 1.0.1~1.0.3은 아래 스크립트로 FPV 원본을 확인한 뒤 기록 기능, 전용망과 주행 보호를 적용한다. 차량을 정지하고 모터 전원을 분리한 뒤 실행한다. Arduino 스케치와 보정값은 변경하지 않는다.
+기존 1.0.5 사용자는 Android 앱만 업데이트한다. 실차 설치 1.0.6에는 보드 기록기와 Windows 자동 수집기가 들어 있다. 새 보드는 위의 전체 설치를 사용한다. 기존 1.0.4는 기록기만 교체한다. 1.0.1~1.0.3은 아래 스크립트로 FPV 원본을 확인한 뒤 기록 기능, 전용망과 주행 보호를 적용한다. 차량을 정지하고 모터 전원을 분리한 뒤 실행한다. Arduino 스케치와 보정값은 변경하지 않는다.
 
 ```bash
 bash setup/ventuno/enable-trace.sh --motors-disconnected

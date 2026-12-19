@@ -1,6 +1,6 @@
-# 실차 복원 1.0.3 · 벤투노 미러링 1.0.0
+# 실차 복원 1.0.4 · 벤투노 미러링 1.0.0
 
-[Windows 앱 받기](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoMirror.exe) · [전체 설치 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.7/VentunoQ-Setup-1.0.3.zip) · [휴대폰 앱 1.0.7](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.7/VENTUNO-FPV-10007.apk) · [Windows 소스](../../windows/ventuno-mirror)
+[Windows 앱 받기](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoMirror.exe) · [전체 설치 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.8/VentunoQ-Setup-1.0.4.zip) · [휴대폰 앱 1.0.8](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.8/VENTUNO-FPV-10008.apk) · [Windows 소스](../../windows/ventuno-mirror)
 
 ## 새 보드의 Codex에 전달할 요청
 
@@ -56,11 +56,11 @@ systemctl --user daemon-reload
 
 **전용 Wi-Fi** · 전원을 켜면 보드가 2.4 GHz 공개망 **VENTUNO-Q-XXXXXX**를 자동으로 연다. 뒤 여섯 자리는 보드별로 고정된다. 공유기가 없어도 쓸 수 있다. 휴대폰에서 Wi-Fi와 블루투스를 켜고 처음 한 번 **ventunoq**와 페어링한다. Android 10 이상에서 앱의 **☰ → 차량 전용 Wi-Fi 연결**을 누른다. Android 권한 및 연결 창이 나오면 허용한다. 비밀번호와 IP 입력은 없다.
 
-자동 모드는 공유기 → 전용망 → 블루투스 순서다. 전용망 접속은 누구나 가능하며 인터넷을 제공하지 않는다. 앱은 블루투스로 해당 차량의 인증 정보를 받고 영상·조종 소켓만 전용망에 연결한다. 전용망에서 보드로 들어오는 통신은 DHCP와 TLS 조종 포트만 허용한다. 근처에서 페어링한 다른 폰도 이용할 수 있다. PC는 기존 공유기에서 미러링한다.
+폰이 전용망에 있으면 앱이 해당 망을 우선 사용한다. 처음 연결할 때는 블루투스로 차량을 인증한다. 연결에 성공한 차량의 인증 정보를 Android Keystore로 암호화해 저장하고 다음 접속에 사용한다. 전용망에 직접 연결한 상태에서는 블루투스 조종으로 자동 전환하지 않는다. 전용망 접속은 누구나 가능하며 인터넷을 제공하지 않는다. 앱은 블루투스로 해당 차량의 인증 정보를 받고 영상·조종 소켓만 전용망에 연결한다. 전용망에서 보드로 들어오는 통신은 DHCP와 TLS 조종 포트만 허용한다. 근처에서 페어링한 다른 폰도 이용할 수 있다. PC는 기존 공유기에서 미러링한다.
 
 **주행 보호** · 급조향 시 먼저 전진 출력을 낮추고 조향을 단계적으로 적용한다. 큰 조향 입력에서는 전진 명령을 최대 30%로 제한한다. 양쪽 레버를 놓으면 즉시 중립을 요청한다. 전원 강하를 측정하거나 방지한다고 보장하는 기능은 아니다.
 
-- 같은 Wi-Fi에서 Android FPV 1.0.7을 열면 UDP 8743으로 차량을 찾고 TCP 8742로 연결한다. 블루투스는 보드 이름을 처음 한 번 선택한다. 한 번에 한 휴대폰만 연결된다.
+- 같은 Wi-Fi에서 Android FPV 1.0.8을 열면 UDP 8743으로 차량을 찾고 TCP 8742로 연결한다. 블루투스는 보드 이름을 처음 한 번 선택한다. 한 번에 한 휴대폰만 연결된다.
 - 키보드 페이지는 보드에서 `http://localhost:8765`를 연다. 키보드와 휴대폰을 동시에 조작하지 않는다.
 - [이 차량의 Arduino 앱](car)과 [FPV 서비스](fpv)는 2026-12-19 차량에 설치된 파일을 기준으로 한다. Wi-Fi 검색과 휴대폰 판별에는 저장소의 [discovery.py](../../board/discovery.py)와 [phone_policy.py](../../board/phone_policy.py)를 함께 쓴다. [가상 모니터 설정](../../windows/ventuno-mirror/board)은 물리 출력 연결 상태를 감시한다.
 
@@ -75,7 +75,7 @@ systemctl --user daemon-reload
 
 ### 주행 장애 기록
 
-실차 설치 1.0.3에는 보드 기록기와 Windows 자동 수집기가 들어 있다. 새 보드는 위의 전체 설치를 사용한다. 기존 1.0.1과 1.0.2는 아래 스크립트로 FPV 원본을 확인한 뒤 기록 기능, 전용망과 주행 보호를 적용한다. 차량을 정지하고 모터 전원을 분리한 뒤 실행한다. Arduino 스케치와 보정값은 변경하지 않는다.
+실차 설치 1.0.4에는 보드 기록기와 Windows 자동 수집기가 들어 있다. 새 보드는 위의 전체 설치를 사용한다. 기존 1.0.1~1.0.3은 아래 스크립트로 FPV 원본을 확인한 뒤 기록 기능, 전용망과 주행 보호를 적용한다. 차량을 정지하고 모터 전원을 분리한 뒤 실행한다. Arduino 스케치와 보정값은 변경하지 않는다.
 
 ```bash
 bash setup/ventuno/enable-trace.sh --motors-disconnected
@@ -92,6 +92,8 @@ PC에서 전체 ZIP에 포함된 `windows\ventuno-mirror\setup-pc.ps1`을 실행
 - 보드 부팅별 `boot`, 기록 순서 `seq`, 발생 시각 `mono_ns`를 먼저 본다. 네트워크 시각 동기화 전에는 UTC가 어긋날 수 있다. PC의 `ssh_lost`만으로 정전 여부를 판단할 수 없다. 재접속 시 끝 행이 중복될 수 있다.
 - `session`은 블루투스 0, 공유기 Wi-Fi 1, 전용 Wi-Fi 2이다. `command`의 값은 수신한 가속, 조향(각 −100~100), 직전 제어 허용 상태다. `rpc_start`는 실제 전달 시도값, `rpc_result`는 STM32 호출 성공 여부와 왕복 시간(µs), `reply`는 휴대폰에 보낼 상태다. 모터의 실제 전류나 바퀴 회전수는 별도 계측이 필요하다. 키보드 경로는 이 FPV 기록에 포함되지 않는다.
 - `video_open`, `frame`, `video_error`는 카메라 시작, 프레임 크기 표본, 오류다. 영상, 음성, 인증 정보는 기록하지 않는다. 커널 경고는 분류 이름만 기록한다.
+- `board_input`은 [보드 회로도 50쪽](https://docs.arduino.cc/resources/schematics/ABX00181-schematics.pdf#page=50)의 U20 INA232가 측정한 R229 뒤 전압(mV)과 보드 전류(mA)다. J8 모터 전류는 R229 앞에서 분기하므로 포함되지 않는다. 조작 중 센서 갱신은 2 ms 설정이며 실제 저장 간격은 `mono_ns`로 확인한다. 짧은 전압 강하는 놓칠 수 있다.
+- `wifi_setup`의 1은 전용망 정보 발급, `wifi_handoff_wait`는 이전 블루투스 설정 연결 종료 대기다. `wifi_accept`, `wifi_busy`, `wifi_denied`, `wifi_error`로 TCP 접속, 조종 중 충돌, 인증 거부, 통신 오류를 구분한다. 최종 연결 방식은 `session`에서 확인한다.
 - `rails.raw`는 PMIC 두 곳의 VPH_PWR ADC 원시값이다. 현재 보드의 평상시 값은 약 330만이다. 유휴 시 약 2초, 조종 중 약 20 ms마다 측정하며 순간적인 전압 강하는 놓칠 수 있다. 배터리 J5, 모터 J8, 서보 5 V를 직접 측정한 값으로 해석하지 않는다.
 - `missed`는 직전까지 기록기에 전달하지 못한 이벤트 수다. 제어 루프는 파일 저장을 기다리지 않는다. 전원 손실 직전의 일부 행은 저장되지 않을 수 있다. 로그는 PC와 보드 로컬에만 두고 공개 저장소에 올리지 않는다.
 

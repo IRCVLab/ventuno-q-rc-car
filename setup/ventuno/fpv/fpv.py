@@ -208,6 +208,8 @@ class Session:
         self.drive = drive
         self.camera = camera
         self.provision = provision
+        self.handoff = False
+        self.released = threading.Event()
         self.halted = threading.Event()
         self.video_requests = queue.Queue(maxsize=1)
         self.video_response = queue.Queue(maxsize=1)
@@ -263,6 +265,7 @@ class Session:
                         direct = commands == b"W02"
                         payload = self.provision(direct) if self.provision else None
                         if payload is not None:
+                            self.handoff = direct
                             emit("wifi_setup", int(direct))
                             self.send(b"W", payload)
                             logging.info("Wi-Fi setup reply sent to paired phone")
@@ -338,19 +341,25 @@ def wifi_server(credentials, serve, host, direct=False):
         with listener:
             while True:
                 link, _address = listener.accept()
+                emit("wifi_accept", int(direct))
+                stage = 0
                 try:
                     link.settimeout(2)
                     link.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
                     link = context.wrap_socket(link, server_side=True)
+                    stage = 1
                     presented = receive(link, 20)
                     if not (presented and presented[:4] == b"WFP1" and
                             (hmac.compare_digest(presented[4:], token) or
                              (discovery and discovery.consume(_address[0], presented[4:])))):
+                        emit("wifi_denied", int(direct))
                         link.close()
                         continue
                     if serve(link, None, True, direct) is None:
+                        emit("wifi_busy", int(direct))
                         link.close()
-                except OSError:
+                except OSError as exc:
+                    emit("wifi_error", int(direct), stage, exc.errno or 0)
                     link.close()
 
     thread = threading.Thread(target=accept, name="fpv-wifi", daemon=True)
@@ -391,6 +400,14 @@ def run_service(test_pattern, wifi=None, wifi_host="0.0.0.0", bluetooth=True):
 
     def serve(link, device, is_wifi, via_ap=False):
         nonlocal active
+        # An authenticated TCP connection can beat the RFCOMM close callback.
+        # Only wait for a setup-only W02 session. Never displace a driver.
+        if via_ap:
+            with lock:
+                old = active[0] if active and active[0].handoff else None
+            if old is not None:
+                emit("wifi_handoff_wait")
+                old.released.wait(.75)
         with lock:
             if active is not None:
                 return None
@@ -412,6 +429,7 @@ def run_service(test_pattern, wifi=None, wifi_host="0.0.0.0", bluetooth=True):
             finally:
                 with lock:
                     active = None
+                    session.released.set()
                 emit("session_end", 2 if via_ap else int(is_wifi))
                 logging.info("%s session closed", "Wi-Fi" if is_wifi else "Bluetooth")
 

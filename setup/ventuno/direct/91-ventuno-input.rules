@@ -1,0 +1,1 @@
+ACTION=="add", SUBSYSTEM=="hwmon", KERNELS=="12-0040", ATTR{name}=="ina232", ATTR{update_interval}="2"

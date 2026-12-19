@@ -65,6 +65,12 @@ verify(){
     for port in 22 3389 8742 8765; do
         [[ -n $(ss -H -ltn "sport = :$port") ]] || die "TCP $port missing"
     done
+    cmp -s "$here/direct/91-ventuno-input.rules" /etc/udev/rules.d/91-ventuno-input.rules || die "Missing INA232 rules"
+    for h in /sys/bus/i2c/devices/12-0040/hwmon/hwmon*; do
+        if [[ -f $h/name && $(cat "$h/name") == ina232 ]];then
+            [[ $(cat "$h/update_interval") == 2 ]] || die "Check INA232 sampling interval"
+        fi
+    done
     systemctl is-enabled --quiet ventuno-direct.service || die "Direct Wi-Fi disabled"
     iw dev vqfpv0 info | grep -q 'ssid VENTUNO-Q-' || die "Missing vehicle network"
     grep -qx 'wpa=0' /etc/ventuno-direct/hostapd.conf || die "Expected open AP"

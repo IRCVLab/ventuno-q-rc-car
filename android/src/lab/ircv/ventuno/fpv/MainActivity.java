@@ -55,6 +55,10 @@ public final class MainActivity extends Activity {
     private BluetoothDevice directPermission, directDevice;
     private boolean manualDirect, permissionAnswered, bluetoothPrompt;
     private String directAddress;
+    private WifiSetup directSetup;
+    private boolean usingSaved;
+    private int directRetries;
+    private long directRetryAt;
     private static final String[] CAMERAS = {"전방 왼쪽 · CAMERA0", "후방 · CAMERA1", "전방 오른쪽 · CAMERA2"};
 
     static MainActivity visible;
@@ -90,6 +94,10 @@ public final class MainActivity extends Activity {
     private final Runnable tick = new Runnable() {
         @Override public void run() {
             if (!running) return;
+            if (directRetryAt != 0 && SystemClock.elapsedRealtime() >= directRetryAt) {
+                directRetryAt = 0;
+                startWifi(directSetup, directAddress);
+            }
             if (reconnectAt != 0 && SystemClock.elapsedRealtime() >= reconnectAt) retryVehicle();
             refresh();
             publishInput();
@@ -122,7 +130,7 @@ public final class MainActivity extends Activity {
             resumeDirect();
         } else if (returnFromWifi && settingsOpen) {
             returnFromWifi = false;
-            if (manualDirect && wifiEnabled()) findVehicle(true);
+            if (manualDirect && wifiEnabled()) connectVehicle();
             else if (manualDirect) dropLink("Wi-Fi를 켜 주세요");
             else discoverWifi(true, false);
         } else if (initialSearch) {
@@ -149,7 +157,7 @@ public final class MainActivity extends Activity {
         running = false;
         ui.removeCallbacks(tick);
         // Android may pause us during Wi-Fi approval. Never retain a live controller.
-        if (link != null || (!joining() && !returnFromWifi && !resumePairing && !bluetoothPrompt)) dropLink("연결 안 됨");
+        if (link != null || directRetryAt != 0 || (!joining() && !returnFromWifi && !resumePairing && !bluetoothPrompt)) dropLink("연결 안 됨");
         super.onPause();
     }
 
@@ -246,6 +254,7 @@ public final class MainActivity extends Activity {
         clearRetry();
         chooseAnother = false;
         if (joining()) return;
+        if (manualDirect && tryJoinedCar()) return;
         if ((manualDirect && wifiEnabled()) || (!manualDirect && mode == BLUETOOTH)) {
             findVehicle(true);
             return;
@@ -254,9 +263,7 @@ public final class MainActivity extends Activity {
         if (wifi != null && !wifi.isWifiEnabled()) {
             if (!manualDirect && mode == AUTO && Build.VERSION.SDK_INT < 29 && connectPaired()) return;
             if (Build.VERSION.SDK_INT < 29 && wifi.setWifiEnabled(true)) {
-                if (manualDirect && wifiEnabled()) findVehicle(true);
-            else if (manualDirect) dropLink("Wi-Fi를 켜 주세요");
-            else discoverWifi(true, false);
+                discoverWifi(true, false);
                 return;
             }
             returnFromWifi = true;
@@ -276,6 +283,7 @@ public final class MainActivity extends Activity {
     private void discoverWifi(boolean wait, boolean silent) {
         if (!running || link != null || registering != null || Updater.installing) return;
         cancelSearch();
+        if (previousLink == null && tryJoinedCar()) return;
         VehicleDiscovery scan = new VehicleDiscovery();
         discovery = scan;
         disconnected = "같은 Wi-Fi에서 차량 찾는 중…";
@@ -469,7 +477,7 @@ public final class MainActivity extends Activity {
     }
 
     private boolean joining() {
-        return directPermission != null || (carNetwork != null && link == null);
+        return directPermission != null || directRetryAt != 0 || (carNetwork != null && link == null);
     }
 
     private boolean wifiEnabled() {
@@ -494,6 +502,47 @@ public final class MainActivity extends Activity {
             }
         }
         return null;
+    }
+
+    private boolean tryJoinedCar() {
+        if (Build.VERSION.SDK_INT < 29 || Updater.installing || !running || link != null || joining()) return false;
+        android.net.Network net = joinedCarNetwork();
+        if (net == null) return false;
+        String address = preferences.getString("wifiDevice", "");
+        WifiSetup trusted = TrustedCar.load(preferences, address);
+        if (trusted != null) {
+            trusted.network = net;
+            usingSaved = true;
+            directAddress = address;
+            startWifi(trusted, address);
+            return true;
+        }
+        if (manualDirect) return false;
+        return connectPaired();
+    }
+
+    private void retryDirect() {
+        // Reusing a connection always starts with a fresh neutral handshake.
+        link.close();
+        link = null;
+        pending = null;
+        throttle.reset();
+        steer.reset();
+        noFrameSince = 0;
+        shown = null;
+        video.setImageDrawable(null);
+        if (running && !Updater.installing && directRetries < 2) {
+            directRetryAt = SystemClock.elapsedRealtime() + (++directRetries * 600L);
+            disconnected = "전용 Wi-Fi 다시 연결 중…";
+            return;
+        }
+        if (usingSaved && running && !Updater.installing) {
+            boolean forced = manualDirect;
+            dropLink("차량 인증 정보 다시 확인 중…");
+            manualDirect = forced;
+            if (forced && settingsOpen) findVehicle(true);
+            else if (!connectPaired()) dropLink("블루투스를 켜고 차량 전용 Wi-Fi를 다시 선택하세요");
+        } else fallback(directDevice);
     }
 
     private boolean hasWifiPermission() {
@@ -523,7 +572,7 @@ public final class MainActivity extends Activity {
     }
 
     private void resumeDirect() {
-        if (!running || link != null) return;
+        if (!running || link != null || directRetryAt != 0) return;
         if (directPermission != null && permissionAnswered) {
             BluetoothDevice device = directPermission;
             directPermission = null;
@@ -536,7 +585,8 @@ public final class MainActivity extends Activity {
     }
 
     private void fallback(BluetoothDevice device) {
-        boolean bluetooth = mode == AUTO && running && !Updater.installing;
+        boolean bluetooth = mode == AUTO && !manualDirect && device != null && running &&
+                !Updater.installing && joinedCarNetwork() == null;
         dropLink("전용 Wi-Fi 연결 실패 · Wi-Fi와 주변 기기 권한을 확인하세요");
         if (bluetooth) {
             try { startBluetooth(device); }
@@ -594,7 +644,7 @@ public final class MainActivity extends Activity {
                 ui.post(() -> {
                     if (registering != socket) return;
                     registering = null;
-                    if (direct && reached && mode == WIFI && !manualDirect && settingsOpen) {
+                    if (direct && reached && mode == WIFI && !manualDirect && settingsOpen && joinedCarNetwork() == null) {
                         registerWifi(device, false);
                     } else if (reached && mode == AUTO && running) {
                         fallback(device);
@@ -609,6 +659,7 @@ public final class MainActivity extends Activity {
 
     private void startWifi(WifiSetup setup, String address) {
         if (!running || (!settingsOpen && setup.network == null) || Updater.installing || link != null) return;
+        if (setup.ssid != null) directSetup = setup;
         pending = setup;
         pendingDevice = address;
         deviceName = "VENTUNO Q";
@@ -657,6 +708,9 @@ public final class MainActivity extends Activity {
         carNetwork = null;
         directPermission = directDevice = null;
         directAddress = null;
+        directRetryAt = directRetries = 0;
+        directSetup = null;
+        usingSaved = false;
         manualDirect = permissionAnswered = false;
         if (registering != null) {
             try { registering.close(); } catch (IOException ignored) {}
@@ -690,6 +744,12 @@ public final class MainActivity extends Activity {
             }
             if (pending != null && link.lastAckAt != 0) {
                 if (pending.ssid != null) {
+                    directRetries = 0;
+                    if (!usingSaved) {
+                        WifiSetup verified = pending;
+                        String address = pendingDevice;
+                        new Thread(() -> TrustedCar.save(preferences, address, verified), "fpv-save").start();
+                    }
                     preferences.edit().putString("wifiDevice", pendingDevice).apply();
                 } else if (pending.network != null) {
                     preferences.edit().putString("lastHost", pending.host).apply();
@@ -700,8 +760,8 @@ public final class MainActivity extends Activity {
                 pending = null;
             }
             if (link.isClosed()) {
-                if (directDevice != null) {
-                    fallback(directDevice);
+                if (directSetup != null) {
+                    retryDirect();
                     return;
                 }
                 FpvLink lost = link;
@@ -762,7 +822,7 @@ public final class MainActivity extends Activity {
                 settings.dismiss();
                 return;
             }
-            String transport = directDevice != null ? "전용 Wi-Fi" : wifi ? "Wi-Fi" : "블루투스";
+            String transport = directSetup != null ? "전용 Wi-Fi" : wifi ? "Wi-Fi" : "블루투스";
             setText(status, link == null ? disconnected : connected ? transport + " · " + deviceName :
                     link.lastAckAt == 0 ? transport + " 연결 중" : "STM32 확인 중");
             status.setTextColor(connected ? DRIVE : MUTED);
@@ -854,7 +914,7 @@ public final class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 29) {
             Button direct = button("차량 전용 Wi-Fi 연결", DRIVE, PANEL);
             direct.setOnClickListener(view -> {
-                if (Updater.installing || joining() || directDevice != null) return;
+                if (Updater.installing || joining() || directSetup != null) return;
                 dropLink("차량 찾는 중…");
                 manualDirect = quickConnect = true;
                 connectVehicle();

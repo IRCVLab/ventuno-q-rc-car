@@ -42,6 +42,17 @@ def read(path):
         return None
 
 
+def input_monitor():
+    # U20 is after the input switch. J8 branches off before the current shunt.
+    for path in Path("/sys/bus/i2c/devices/12-0040/hwmon").glob("hwmon*"):
+        try:
+            if (path / "name").read_text().strip() == "ina232":
+                return path
+        except OSError:
+            pass
+    return None
+
+
 def kernel_events():
     # Never copy unfiltered journal text, addresses, process arguments or credentials.
     import subprocess
@@ -77,6 +88,7 @@ def record():
     log = logging.handlers.RotatingFileHandler(DEST / "drive.jsonl", maxBytes=4*1024*1024, backupCount=3)
     boot = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
     inputs = channels()
+    monitor = input_monitor()
     sock = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM | socket.SOCK_NONBLOCK)
     Path(ENDPOINT).unlink(missing_ok=True)
     sock.bind(ENDPOINT)
@@ -95,10 +107,20 @@ def record():
         log.emit(logging.LogRecord("trace", 20, "", 0, line, (), None))
 
     write("recorder_start", time.monotonic_ns(), channels=list(inputs))
-    next_sample = next_flush = active_until = 0
+    if monitor:
+        write("ina_config", time.monotonic_ns(), interval_ms=read(monitor/"update_interval"),
+              shunt_uohm=read(monitor/"shunt_resistor"))
+    next_sample = next_flush = active_until = fast_until = 0
+    next_input = 0 if monitor else float("inf")
     try:
         while not stop.is_set():
             now = time.monotonic()
+            if now >= next_input:
+                stamp = time.monotonic_ns()
+                mv = read(monitor/"in1_input")
+                ma = read(monitor/"curr1_input")
+                write("board_input", stamp, mv=mv, ma=ma, read_us=(time.monotonic_ns()-stamp)//1000)
+                next_input = now + (.005 if now < fast_until else .05 if now < active_until else 2)
             if now >= next_sample:
                 stamp = time.monotonic_ns()
                 readings = {name: read(file) for name, file in inputs.items()}
@@ -107,7 +129,7 @@ def record():
             if now >= next_flush:
                 os.fdatasync(log.stream.fileno())
                 next_flush = now + (.25 if now < active_until else 5)
-            if not sel.select(max(0, min(.3, next_sample - time.monotonic()))):
+            if not sel.select(max(0, min(.3, min(next_sample, next_input) - time.monotonic()))):
                 continue
             try:
                 stamp, kind, values, missed = json.loads(sock.recv(512))
@@ -121,8 +143,15 @@ def record():
                 now = time.monotonic()
                 if now >= active_until:
                     next_sample = now
+                    if monitor:
+                        next_input = now
                     next_flush = now + .15
                 active_until = now + 2
+            if monitor and (kind == "probe" or (kind == "command" and any(values[:2]))):
+                now = time.monotonic()
+                if now >= fast_until:
+                    next_input = now
+                fast_until = now + 1
             write(kind, stamp, args=values, missed=missed)
     finally:
         write("recorder_stop", time.monotonic_ns())

@@ -9,6 +9,13 @@ fi
 for tool in iw hostapd dnsmasq nft; do command -v "$tool" >/dev/null || { echo "Missing $tool"; exit 1; };done
 if [[ -e /sys/class/net/vqfpv0 ]] && ! systemctl is-active --quiet ventuno-direct.service;then echo "vqfpv0 is in use";exit 1;fi
 sudo nft -c -f ventuno-direct.nft
+sudo install -Dm644 91-ventuno-input.rules /etc/udev/rules.d/91-ventuno-input.rules
+sudo udevadm control --reload-rules
+for h in /sys/bus/i2c/devices/12-0040/hwmon/hwmon*; do
+    if [[ -f $h/name && $(cat "$h/name") == ina232 && -e $h/update_interval ]]; then
+        echo 2 | sudo tee "$h/update_interval" >/dev/null
+    fi
+done
 sudo /usr/bin/python3 -IB - "$(id -g)" <<'PY'
 from pathlib import Path
 import os, secrets, sys

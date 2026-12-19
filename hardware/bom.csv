@@ -1,9 +1,9 @@
 ﻿분류,부품명,규격,한 대 수량,조립 STEP ID
-3D 출력,차체,앞바퀴 R27.6 mm 곡면 · 조향 스토퍼 ±42° · 전방 M2 홀 피치 21×13.5 mm · 측면 고리 4곳 · 후륜 지지대 고리 2곳 · 중앙 고정턱 3곳과 서보 수직 출구 일체형,1,Chassis_MG996R_v1_Click430
+3D 출력,차체,앞바퀴 R27.6 mm 곡면 · 조향 스토퍼 ±42° · 전방 M2 홀 피치 21×13.5 mm · 측면 고리 4곳 · 후륜 지지대 고리 2곳 · 중앙 원형 고리 3곳 · 9개 입구 3.0 mm과 서보 수직 출구 일체형,1,Chassis_MG996R_v1_SplitRing
 3D 출력,왼쪽 너클,위·아래 회전축 Ø7.30 mm,1,Knuckle_L_730_v1
 3D 출력,오른쪽 너클,위·아래 회전축 Ø7.30 mm,1,Knuckle_R_730_v1
 3D 출력,타이로드,푸시로드 핀 Ø6.50 mm · 양 끝 스냅 결합,1,Tie_Rod_Click650
-3D 출력,푸시로드,양끝 Ø6.76 mm · 핀 중심 거리 31.593 mm,1,Pushrod_Reversible_676
+3D 출력,푸시로드,좌우 대칭 홈 깊이 2.75 mm · 양끝 Ø6.76 mm · 핀 중심 거리 31.593 mm,1,Pushrod_Mirror_676
 3D 출력,서보 혼,MG996R 25T · 유효 반경 9.40 mm · 실물 맞춤 확인 필요,1,MG996R_25T_v1
 기보유,DXF 3S 배터리,5250 mAh · 공칭 11.1 V · 완충 12.6 V · XT60,1,Battery_DXF_Case
 전장,Arduino VENTUNO Q,J5 DC 입력 · J8에서 모터 전원 연결 시험,1,VENTUNO_Q
@@ -13,7 +13,7 @@
 전장,좌우 후륜 기어모터,JGA25-371 · 12 V · 홀 엔코더,2,Rear_Motor_L / Rear_Motor_R
 전장,전방 카메라,SMG IMX219 8MP · 12538383 · CAMERA0 좌/CAMERA2 우 · 헤드램프 간격 104 mm · 대각 160°,2,SMG_IMX219_160_12538383_REF
 전장,후방 카메라,IMX577 B0488 · CAMERA1,1,Rear_IMX577_B0488_Top_Holes
-배선,전원 하네스,XT60 → J5 DC 케이블 및 J8 → MDD3A VB± 한 세트,1,Harness_Power_Captive
+배선,전원 하네스,XT60 → J5 DC 케이블 및 J8 → MDD3A VB± 한 세트,1,Harness_Power_SplitRing
 배선,전방 카메라 FFC,300 mm · 22핀 0.5 mm ↔ 15핀 1.0 mm · 실물 핀맵/접점 방향 확인,2,CSI_FFC_IMX219_Lamp52
 배선,후방 카메라 FFC,CAMERA1 · 보드 측 22핀 0.5 mm · 모듈 측 규격 확인,1,FFC_CAMERA1_Rear_IMX577_Upper_Exit
 배선,모터 드라이버 신호 커넥터,CH254 1×6 · 5VO 비움 · 실차 조립품,1,실차 배선도 참조

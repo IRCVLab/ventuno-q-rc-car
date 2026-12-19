@@ -1,6 +1,6 @@
-# 실차 복원 1.0.7 · 벤투노 미러링 1.0.0
+# 실차 복원 1.0.8 · 벤투노 미러링 1.0.0
 
-[Windows 앱 받기](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoMirror.exe) · [전체 설치 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-setup-v1.0.7/VentunoQ-Setup-1.0.7.zip) · [휴대폰 앱 1.0.9](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.9/VENTUNO-FPV-10009.apk) · [Windows 소스](../../windows/ventuno-mirror)
+[Windows 앱 받기](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoMirror.exe) · [전체 설치 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-setup-v1.0.8/VentunoQ-Setup-1.0.8.zip) · [휴대폰 앱 1.0.9](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.9/VENTUNO-FPV-10009.apk) · [Windows 소스](../../windows/ventuno-mirror)
 
 ## 새 보드의 Codex에 전달할 요청
 
@@ -73,11 +73,17 @@ systemctl --user daemon-reload
 | 자동 실행 | Arduino 기본 앱, FPV·BlueZ 서비스, Codex, GNOME 화면 공유, 키링 열기, HDMI 감지 |
 | 기기별 데이터 | Wi-Fi 인증서·토큰, RDP 인증 정보, SSH 키는 새로 생성한다. 기존 계정, 키링 내용, Wi-Fi 비밀번호, 휴대폰 페어링 기록은 복사하지 않는다. |
 
+### 전진 직진 보정
+
+1.0.8 실차 프로필은 휴대폰과 키보드에서 조향 명령 0으로 전진할 때 약 20 ms마다 양쪽 후륜의 누적 이동량 차이와 최근 구간의 차이를 읽는다. 앞서는 쪽만 현재 PWM의 최대 12%까지 감속한다. 감속 상한은 255단계 중 12단계다. 회전·후진·정지 시 보정량을 초기화한다. 후진 출력과 회전 안쪽 감속은 기존과 같다. 양쪽 엔코더가 전진할 때 모두 감소하는 이 차량의 장착 방향을 기준으로 한다.
+
+바퀴를 띄우고 전진 명령을 1초씩 준 시험에서 정지까지의 좌우 엔코더 변화량 차이는 12% 명령에서 22 → 1카운트, 20% 명령에서 26 → 0카운트였다. 30% 시험 도중 통신이 끊겨 그 이상의 결과와 지면 직진성은 확인하지 못했다. 바퀴 지름·앞바퀴 중립·노면 미끄러짐은 이 방식으로 보정되지 않는다. 한쪽이 멈추거나 급가속하면 전원을 분리하고 구동 배선과 엔코더를 확인한다.
+
 ### 주행 장애 기록
 
-1.0.7은 좌우 A선(D10, D12) 양쪽 에지에서 B선(D11, D13)을 읽는다. D13(PB13)은 전원 버튼 PK13과 EXTI13을 공유하므로 인터럽트를 등록하지 않는다. 양쪽 모두 전기적 한 주기에 2카운트다. 엔코더는 기록에만 사용한다. 모터의 방향·속도·조향 감속 설정은 그대로다.
+좌우 A선(D10, D12) 양쪽 에지에서 B선(D11, D13)을 읽는다. D13(PB13)은 전원 버튼 PK13과 EXTI13을 공유하므로 인터럽트를 등록하지 않는다. 양쪽 모두 전기적 한 주기에 2카운트다. 엔코더 변화량은 기록과 전진 직진 보정에 사용한다.
 
-새 보드는 전체 설치를 사용한다. 기존 1.0.5·1.0.6의 경우 모터·서보 전원을 분리한 뒤 아래 명령으로 스케치와 기록기를 같이 교체한다. 다른 판본의 스케치는 자동으로 교체하지 않는다.
+새 보드는 전체 설치를 사용한다. 기존 1.0.5·1.0.6·1.0.7의 경우 모터·서보 전원을 분리한 뒤 아래 명령으로 스케치와 기록기를 같이 교체한다. 다른 판본의 스케치는 자동으로 교체하지 않는다.
 
 ```bash
 bash setup/ventuno/upgrade-wheels.sh --motors-disconnected

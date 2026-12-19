@@ -120,10 +120,51 @@ bool writeMotor(size_t pwmIndex, pin_size_t pwmPin, pin_size_t directionPin,
 
 int appliedLeft = 0, appliedRight = 0;
 
+// Both encoders count down in forward travel on this chassis. Track only
+// the current straight segment. Positive error means the left wheel leads.
+bool trackingStraight = false;
+int32_t previousLeft = 0, previousRight = 0;
+uint32_t previousSampleMs = 0;
+int leadTicks = 0;
+
+int forwardTrim(int magnitude) {
+  if (driveDirection != 1 || steer != 0 || magnitude == 0) {
+    trackingStraight = false;
+    return 0;
+  }
+  const uint32_t now = millis();
+  noInterrupts();
+  const int32_t leftNow = leftEncoder.count, rightNow = rightEncoder.count;
+  interrupts();
+  const int64_t dl = int64_t(previousLeft) - leftNow;
+  const int64_t dr = int64_t(previousRight) - rightNow;
+  const uint32_t elapsed = now - previousSampleMs;
+  previousLeft = leftNow;
+  previousRight = rightNow;
+  previousSampleMs = now;
+  if (!trackingStraight || elapsed == 0 || elapsed > 60 ||
+      dl < 0 || dr < 0 || dl > 8 * elapsed || dr > 8 * elapsed ||
+      (dl == 0 && dr == 0) || (dl == 0 && dr > 3) || (dr == 0 && dl > 3)) {
+    trackingStraight = true;
+    leadTicks = 0;
+    return 0;
+  }
+  // Distance error with damping from the last 20 ms. Limit stored error
+  // and never raise either wheel above the driver's requested duty.
+  const int delta = int(dl - dr);
+  leadTicks = constrain(leadTicks + delta, -16, 16);
+  const int cap = min(12, magnitude * 12 / 100);
+  const int demand = (3 * (leadTicks + delta)) / 4;
+  if (leadTicks > 0) return constrain(demand, 0, cap);
+  if (leadTicks < 0) return constrain(demand, -cap, 0);
+  return 0;
+}
+
 void writeDrive(int magnitude) {
   const int reduction = fpvOwnsDrive ? magnitude * abs(steer) * kInsideReductionPercent / 10000 : 0;
-  const int left = steer < 0 ? magnitude - reduction : magnitude;
-  const int right = steer > 0 ? magnitude - reduction : magnitude;
+  const int trim = forwardTrim(magnitude);
+  const int left = magnitude - (steer < 0 ? reduction : 0) - max(0, trim);
+  const int right = magnitude - (steer > 0 ? reduction : 0) - max(0, -trim);
   appliedLeft = driveDirection * left;
   appliedRight = driveDirection * right;
   if (!writeMotor(0, kLeftPwm, kLeftDirection, driveDirection * kLeftDriveSign, left) ||
@@ -163,6 +204,7 @@ String steeringTargets() {
 }
 
 void setSteering(int next) {
+  if (next != 0) trackingStraight = false;
   steer = next;
   const int pulse = steeringPulse(steer);
   if (steeringReady && steering.readMicroseconds() != pulse) {

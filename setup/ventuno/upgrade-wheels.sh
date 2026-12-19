@@ -12,8 +12,13 @@ die(){ echo "$*" >&2; exit 1; }
 if cmp -s "$here/car/sketch/sketch.ino" "$sketch" && cmp -s "$here/fpv/drive_trace.py" "$trace"; then
     exec bash "$here/restore.sh" --verify
 fi
-[[ $(sha256sum "$sketch" | cut -d' ' -f1) == ea8a66d9af32e5e0dce8ea1320f897f9d8e875f58c3f499476eb08456d5a3e84 ]] || die "Unknown car firmware"
-[[ $(sha256sum "$trace" | cut -d' ' -f1) == cac738e91f2ccb5c4d1af79154ad1bb0d772355d8124e09b4ee771fb50bd6b90 ]] || die "Unknown recorder"
+firmware=$(sha256sum "$sketch" | cut -d' ' -f1)
+recorder=$(sha256sum "$trace" | cut -d' ' -f1)
+case "$firmware:$recorder" in
+    ea8a66d9af32e5e0dce8ea1320f897f9d8e875f58c3f499476eb08456d5a3e84:cac738e91f2ccb5c4d1af79154ad1bb0d772355d8124e09b4ee771fb50bd6b90) ;; # 1.0.5/6
+    6f9b56c0a30f4e14ae7252befd38cda1567aad221362f976bbd72e3dc05aa8fe:853a044ad9df18718eaff0dd656d5cee0d992fdc5d30ef15c0bd13c60a142407) ;; # 1.0.7
+    *) die "Unknown car firmware or recorder" ;;
+esac
 [[ -z $(ss -Hnt state established '( sport = :8742 or sport = :8765 )') ]] || die "Disconnect controllers first"
 if journalctl --user -b -u ventuno-fpv --no-pager -o cat | grep -E 'session (opened|closed)' | tail -1 | grep -q opened; then
     die "Disconnect phone first"
@@ -42,10 +47,14 @@ systemctl --user stop ventuno-fpv ventuno-drive-trace
 install -m600 "$here/car/sketch/sketch.ino" "$sketch"
 install -m600 "$here/fpv/drive_trace.py" "$trace"
 arduino-app-cli app restart "$car"
+since=$(date +%s%3N)
+fresh_sample(){
+    tail -100 "$HOME/.local/state/ventuno-fpv/drive.jsonl" | awk -F'"utc_ms":' -v t="$since" '/"event":"wheel_command"/ && ($2+0)>t {seen=1} END {exit !seen}'
+}
 systemctl --user start ventuno-drive-trace ventuno-fpv
 for i in {1..30}; do
-    if tail -100 "$HOME/.local/state/ventuno-fpv/drive.jsonl" | grep -q '"event":"wheel_command"'; then break; fi
+    if fresh_sample; then break; fi
     sleep 1
 done
-tail -100 "$HOME/.local/state/ventuno-fpv/drive.jsonl" | grep -q '"event":"wheel_command"'
+fresh_sample
 bash "$here/restore.sh" --verify

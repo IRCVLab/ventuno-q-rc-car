@@ -10,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 final class WifiSetup {
     final String host;
     final String key;
+    android.net.Network network;
 
     WifiSetup(String host, String key) {
         this.host = host;

@@ -159,6 +159,10 @@ class Session:
                         provisioning = True
                         if self.pairing_key:
                             self.send(b"W", pairing_payload(self.pairing_key))
+                            # Let RFCOMM drain before shutdown. Never parse drive data here.
+                            if self.link.family == getattr(socket, "AF_BLUETOOTH", -1):
+                                self.link.settimeout(0.5)
+                                self.link.recv(1)
                         break
                     commands.clear()
                     if first_packet:
@@ -217,7 +221,7 @@ def wifi_credentials(path):
     return context, token, key
 
 
-def wifi_server(credentials, serve, host):
+def wifi_server(credentials, serve, host, discovery=None):
     context, token, _key = credentials
     listener = socket.create_server((host, WIFI_PORT))
 
@@ -230,7 +234,9 @@ def wifi_server(credentials, serve, host):
                     link.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
                     link = context.wrap_socket(link, server_side=True)
                     presented = receive(link, 20)
-                    if presented is None or not hmac.compare_digest(presented, b"WFP1" + token):
+                    if not (presented and presented[:4] == b"WFP1" and
+                            (hmac.compare_digest(presented[4:], token) or
+                             (discovery and discovery.consume(_address[0], presented[4:])))):
                         link.close()
                         continue
                     if serve(link, None, True) is None:
@@ -241,7 +247,7 @@ def wifi_server(credentials, serve, host):
     threading.Thread(target=accept, name="fpv-wifi", daemon=True).start()
 
 
-def run_service(test_pattern, wifi=None, wifi_host="0.0.0.0", bluetooth=True):
+def run_service(test_pattern, wifi=None, wifi_host="0.0.0.0", bluetooth=True, open_phones=False):
     from gi.repository import GLib
     from arduino.router_bridge import Bridge
 
@@ -290,12 +296,21 @@ def run_service(test_pattern, wifi=None, wifi_host="0.0.0.0", bluetooth=True):
             if active is not None and (device is None or active[1] == device):
                 active[0].close()
 
-    profile = setup_bluetooth(serve, close_active, loop) if bluetooth else None
+    profile = setup_bluetooth(serve, close_active, loop, open_phones) if bluetooth else None
     if wifi is not None:
-        wifi_server(wifi, serve, wifi_host)
+        discovery = None
+        if open_phones:
+            from discovery import Discovery
+            discovery = Discovery(base64.urlsafe_b64decode(wifi[2])[:32])
+            discovery.start()
+        wifi_server(wifi, serve, wifi_host, discovery)
         logging.info("VENTUNO FPV Wi-Fi listener on %s:%d", wifi_host, WIFI_PORT)
     try:
-        loop.run()
+        if bluetooth and open_phones:
+            import phone_pairing
+            phone_pairing.main(loop)
+        else:
+            loop.run()
     finally:
         close_active()
         bridge.disconnect()
@@ -303,7 +318,7 @@ def run_service(test_pattern, wifi=None, wifi_host="0.0.0.0", bluetooth=True):
         del profile
 
 
-def setup_bluetooth(serve, close_active, loop):
+def setup_bluetooth(serve, close_active, loop, open_phones=False):
     import dbus
     import dbus.service
     from dbus.mainloop.glib import DBusGMainLoop
@@ -318,14 +333,21 @@ def setup_bluetooth(serve, close_active, loop):
         @dbus.service.method("org.bluez.Profile1", in_signature="oha{sv}", out_signature="")
         def NewConnection(self, device, fd, _properties):
             link = socket.socket(fileno=fd.take())
-            trusted = False
-            try:
-                props = dbus.Interface(bus.get_object("org.bluez", device), "org.freedesktop.DBus.Properties")
-                info = props.GetAll("org.bluez.Device1")
-                is_phone = (int(info.get("Class", 0)) & 0x1F00) == 0x0200
-                trusted = bool(is_phone and info.get("Paired") and info.get("Trusted"))
-            except dbus.DBusException:
-                logging.warning("Cannot verify Bluetooth trust for Wi-Fi setup")
+            if open_phones:
+                from phone_policy import permitted
+                trusted = permitted(device)
+                if not trusted:
+                    link.close()
+                    raise dbus.exceptions.DBusException("Paired phones only", name="org.bluez.Error.Rejected")
+            else:
+                trusted = False
+                try:
+                    props = dbus.Interface(bus.get_object("org.bluez", device), "org.freedesktop.DBus.Properties")
+                    info = props.GetAll("org.bluez.Device1")
+                    is_phone = (int(info.get("Class", 0)) & 0x1F00) == 0x0200
+                    trusted = bool(is_phone and info.get("Paired") and info.get("Trusted"))
+                except dbus.DBusException:
+                    logging.warning("Cannot verify Bluetooth trust for Wi-Fi setup")
             if serve(link, device, False, trusted) is None:
                 link.close()
                 raise dbus.exceptions.DBusException("FPV in use", name="org.bluez.Error.Rejected")
@@ -341,15 +363,14 @@ def setup_bluetooth(serve, close_active, loop):
         "Role": "server",
         "Channel": dbus.UInt16(22),
         "RequireAuthentication": dbus.Boolean(True),
-        # During initial pairing the operator only trusts their controller phone.
-        "RequireAuthorization": dbus.Boolean(True),
+        "RequireAuthorization": dbus.Boolean(not open_phones),
     }, signature="sv"))
 
     bus.add_signal_receiver(
         lambda _name, _old, new: loop.quit() if not new else None,
         dbus_interface="org.freedesktop.DBus", signal_name="NameOwnerChanged", arg0="org.bluez",
     )
-    logging.info("VENTUNO FPV ready for a trusted paired Android phone")
+    logging.info("VENTUNO FPV Bluetooth profile ready")
     return profile
 
 
@@ -360,6 +381,8 @@ if __name__ == "__main__":
     parser.add_argument("--wifi-host", default="0.0.0.0", help="Wi-Fi listen address (default: all IPv4 interfaces)")
     parser.add_argument("--wifi-key", action="store_true", help="Print the Android pairing key and exit")
     parser.add_argument("--no-bluetooth", action="store_true", help="Start only the Wi-Fi listener")
+    parser.add_argument("--open-phones", action="store_true",
+                        help="Allow phones on the local WLAN and accept phone pairing without a board prompt")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     if (args.wifi_key or args.no_bluetooth) and args.wifi is None:
@@ -368,4 +391,4 @@ if __name__ == "__main__":
     if args.wifi_key:
         print(credentials[2])
     else:
-        run_service(args.test_pattern, credentials, args.wifi_host, not args.no_bluetooth)
+        run_service(args.test_pattern, credentials, args.wifi_host, not args.no_bluetooth, args.open_phones)

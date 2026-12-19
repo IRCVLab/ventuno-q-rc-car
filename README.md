@@ -18,7 +18,11 @@
 
 ## Android FPV
 
-[Android APK](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/VENTUNO-FPV-10004.apk) · [VENTUNO Q 보드 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/ventuno-rc-app-current.zip)
+[Android APK](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/VENTUNO-FPV-10005.apk) · [VENTUNO Q 보드 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/ventuno-rc-app-current.zip)
+
+**바로 연결** · 휴대폰을 차량과 같은 Wi-Fi에 연결하고 앱을 연다. 차량 한 대가 검색되면 자동으로 연결된다. 다시 연결하려면 왼쪽 위 빨간 점을 누른다. 차량이 여러 대면 원하는 차량을 고른다. IP 주소나 연결 키를 입력할 필요가 없다.
+
+**주행 전 확인** · MDD3A 입력은 [제조사 사양상 4~16 V](https://www.cytron.io/c-motor-driver/c-stepper-driver/p-3amp-4v-16v-dc-motor-driver-2-channels)다. J8을 드라이버에 연결한 구성에는 24 V를 인가하지 않는다. 전원을 분리한 상태에서 배선을 확인한다.
 
 가로 화면에 카메라 프레임 전체를 원본 비율로 표시한다. 기본 배치에서 왼쪽 세로 레버는 전진·후진, 오른쪽 가로 레버는 좌우 방향을 조작한다. 레버를 민 만큼 출력과 방향이 바뀌고 손을 떼면 중립으로 돌아간다. 회전 안쪽 후륜은 조향량에 따라 구동 PWM을 최대 32% 줄인다. STM32는 유효 명령을 300 ms 동안 받지 못하면 구동을 멈추고 조향을 중립으로 돌린다.
 
@@ -34,8 +38,8 @@ Android 에뮬레이터에서 주행 화면을 캡처했다. 화면 중앙의 �
 
 | 연결 | 기본 화질 | 화질 상한 | 연결 방법 |
 | --- | --- | --- | --- |
-| 블루투스 | 160×90 · 10 fps 목표 | 320×180 · 5 fps 목표 | Android 설정에서 보드와 페어링한 뒤 앱에서 선택 |
-| Wi-Fi | 640×360 · 15 fps 목표 | 960×540 · 15 fps 목표 | 처음 한 번 블루투스로 등록한 뒤 Wi-Fi로 바로 연결 |
+| 블루투스 | 160×90 · 10 fps 목표 | 320×180 · 5 fps 목표 | 휴대폰에서 ventunoq를 한 번 선택 |
+| Wi-Fi | 640×360 · 15 fps 목표 | 960×540 · 15 fps 목표 | 같은 Wi-Fi에서 앱을 열면 자동 검색 |
 
 **카메라 포트** · CAMERA0 왼쪽 전방 · CAMERA1 후방 · CAMERA2 오른쪽 전방
 
@@ -48,13 +52,13 @@ Android 에뮬레이터에서 주행 화면을 캡처했다. 화면 중앙의 �
 arduino-app-cli app start "$PWD"
 sh board/install.sh
 fpv_dir="${XDG_DATA_HOME:-$HOME/.local/share}/ventuno-fpv"
-"$fpv_dir/venv/bin/python" board/fpv.py --wifi "$fpv_dir/wifi"
+"$fpv_dir/venv/bin/python" board/fpv.py --wifi "$fpv_dir/wifi" --open-phones
 ```
 
-3. 휴대폰과 보드를 같은 네트워크에 연결한다. 처음 한 번 Android 블루투스 설정에서 VENTUNO Q를 페어링하고 보드에서 해당 휴대폰만 신뢰 기기로 승인한다.
-   - **Wi-Fi 첫 연결**은 앱에서 **☰ → 차량 연결 → Wi-Fi → 페어링한 차량**을 누른다. 보드가 블루투스로 주소와 연결 키를 보내면 앱이 Wi-Fi로 전환한다. 등록에는 앱 1.0.4 이상과 간편 등록을 지원하는 보드 앱이 모두 필요하다.
-   - **다음 연결**은 **☰ → 차량 연결 → Wi-Fi · 바로 연결**을 누른다. 주소가 바뀌어 연결되지 않으면 설정 창에서 블루투스로 주소를 다시 확인한다. 보드를 바꿀 때는 **다른 차량 등록**을 누른다.
-   - **블루투스 주행**은 **☰ → 차량 연결 → 블루투스**에서 차량을 고른다. 같은 Wi-Fi에 접속할 필요가 없다.
+3. 위 명령의 `--open-phones`를 사용하면 **같은 Wi-Fi의 다른 사람이나 근처에서 블루투스로 페어링한 사람도 조종할 수 있다.** 한 번에 한 폰만 연결된다. 개인용 네트워크에서 사용하고, 차량을 쓰지 않을 때는 모터 전원을 분리한다.
+   - **Wi-Fi** · 앱 1.0.5와 이 버전의 보드 프로그램이 필요하다. 휴대폰과 보드가 같은 무선망에 있어야 한다. 공유기의 기기 간 통신 차단이 켜져 있으면 검색되지 않을 수 있다. 폰에서 Wi-Fi가 꺼져 있으면 왼쪽 위 점을 누르고 열리는 Wi-Fi 창에서 켠다.
+   - **블루투스** · 처음 한 번 휴대폰 블루투스 설정에서 **ventunoq**를 선택한다. 보드에서 따로 승인할 필요가 없다. 앱에서 **☰ → 연결 방식 → 블루투스만 → 차량 연결**을 누른다. 자동 모드에서도 Wi-Fi 검색 실패 시 차량 연결을 누르면 페어링된 차량을 찾는다.
+   - 설정을 열면 조종 입력이 중립으로 돌아간다. 주행 중 연결이 끊기면 사용자가 다시 연결할 때까지 정지한다. 자동 승인과 Wi-Fi 검색을 끄려면 보드 실행 명령에서 `--open-phones`를 뺀다.
 
 4. 모터 구동선을 분리한 상태로 MDD3A의 M1A·M1B·M2A·M2B 입력이 GND 대비 각각 0 V인지 확인한다. 전원을 끄고 모터선을 연결한 뒤 바퀴를 띄워 구동 방향·조향 중립·정지를 확인한다.
 

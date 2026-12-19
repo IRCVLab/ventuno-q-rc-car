@@ -37,6 +37,7 @@ final class FpvLink {
     private final long startedAt = SystemClock.elapsedRealtime();
     private final BluetoothDevice device;
     private final String host;
+    private android.net.Network network;
     private final byte[] wifiKey;
     private Closeable socket;
     private volatile boolean closed;
@@ -75,6 +76,11 @@ final class FpvLink {
         wifiKey = Base64.decode(key, Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING);
         if (wifiKey.length != 48) throw new IllegalArgumentException("Invalid Wi-Fi key");
         selection = initialSelection;
+    }
+
+    FpvLink(WifiSetup setup, int initialSelection) {
+        this(setup.host, setup.key, initialSelection);
+        network = setup.network;
     }
 
     boolean isWifi() {
@@ -167,6 +173,7 @@ final class FpvLink {
         tls.init(null, new TrustManager[]{trust}, null);
         Socket tcp = new Socket();
         track(tcp);
+        if (network != null) network.bindSocket(tcp);
         tcp.setTcpNoDelay(true);
         tcp.connect(new InetSocketAddress(host, WIFI_PORT), 3500);
         SSLSocket connection = (SSLSocket) tls.getSocketFactory().createSocket(tcp, host, WIFI_PORT, true);

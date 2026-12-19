@@ -1,0 +1,15 @@
+[Unit]
+Description=Select the GNOME RDP display when HDMI is connected or unplugged
+PartOf=gnome-session.target
+After=org.gnome.Shell@wayland.service desktop-unlock.service
+Before=gnome-remote-desktop.service
+[Service]
+Type=notify
+ExecStart=/usr/bin/python3 -IB %h/.local/libexec/ventuno-display-mode.py
+Restart=on-failure
+RestartSec=3
+TimeoutStartSec=12
+NoNewPrivileges=yes
+UMask=0077
+[Install]
+WantedBy=gnome-session.target

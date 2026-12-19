@@ -1,0 +1,19 @@
+[Unit]
+Description=Unlock the local login keyring before desktop applications start
+Requires=gnome-keyring-daemon.service
+After=gnome-keyring-daemon.service dbus.socket
+Before=graphical-session-pre.target
+PartOf=graphical-session.target
+ConditionPathExists=%h/.local/share/desktop-unlock/login.credential
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -IB %h/.local/libexec/desktop-unlock.py
+RemainAfterExit=yes
+TimeoutStartSec=15
+UMask=0077
+NoNewPrivileges=yes
+LimitCORE=0
+
+[Install]
+WantedBy=graphical-session-pre.target

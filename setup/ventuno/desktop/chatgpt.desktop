@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=ChatGPT
+Comment=Open the Codex desktop app when the graphical session starts
+Exec=/usr/bin/chatgpt
+TryExec=/usr/bin/chatgpt
+Icon=chatgpt
+Terminal=false
+StartupNotify=true
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=4

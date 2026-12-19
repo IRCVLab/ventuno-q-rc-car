@@ -1,0 +1,316 @@
+#include <Arduino.h>
+#include <Arduino_HardwareServo.h>
+#include <Arduino_RouterBridge.h>
+#include <zephyr/drivers/pwm.h>
+#include <zephyrPinctrl.h>
+
+// MDD3A uses PWM on input A and direction on input B. Each A/B pair is adjacent.
+constexpr pin_size_t kLeftPwm = D3;
+constexpr pin_size_t kLeftDirection = D4;
+constexpr pin_size_t kRightPwm = D5;
+constexpr pin_size_t kRightDirection = D6;
+constexpr pin_size_t kServo = D9;
+constexpr pin_size_t kLeftA = D10, kLeftB = D11;
+constexpr pin_size_t kRightA = D12, kRightB = D13;
+
+// VENTUNO Q device-tree entries for D3 (TIM3 CH4) and D5 (TIM3 CH2).
+const pwm_dt_spec kMotorPwm[] = {
+  PWM_DT_SPEC_GET_BY_IDX(DT_PATH(zephyr_user), 0),
+  PWM_DT_SPEC_GET_BY_IDX(DT_PATH(zephyr_user), 1),
+};
+constexpr uint32_t kMotorPeriodNs = PWM_HZ(20000);
+
+// Verify polarity and steering center with the chassis lifted.
+constexpr int kLeftDriveSign = 1, kRightDriveSign = -1;
+constexpr int kLeftEncoderSign = 1, kRightEncoderSign = -1;
+constexpr int kSteerCenterUs = 1500, kSteerSign = -1;  // Longer pulses turn this car left.
+constexpr int kCenterMinUs = 1000, kCenterMaxUs = 2000;
+// Nominal 180-degree MG996R at 50 Hz. Trim only shifts zero, not the pulse/degree ratio.
+constexpr int kServoMinUs = 500, kServoMaxUs = 2500;
+constexpr int kServoAngleSpan = 18000;
+// tools/steering_geometry.py --inner -38 0 38, in hundredths of a degree.
+constexpr int kLeftHornAngle = 6020, kRightHornAngle = 7692;
+constexpr int kLeftSteerTravelUs =
+    (kLeftHornAngle * (kServoMaxUs - kServoMinUs) + kServoAngleSpan / 2) / kServoAngleSpan;
+constexpr int kRightSteerTravelUs =
+    (kRightHornAngle * (kServoMaxUs - kServoMinUs) + kServoAngleSpan / 2) / kServoAngleSpan;
+constexpr uint32_t kCalibrationTimeoutMs = 2000;
+constexpr uint32_t kSteeringTestHoldMs = 500;
+constexpr int kDriveDuty = 77;                 // Normal keyboard drive and fixed FPV reverse.
+constexpr int kFastForwardDuty = 255;          // Full FPV forward or keyboard triple tap.
+constexpr int kFpvRange = 100;
+constexpr int kInsideReductionPercent = 32;   // Cap the reduction before real-car tuning.
+constexpr int kRampStep = 10;
+constexpr uint32_t kRampIntervalMs = 20;
+constexpr uint32_t kCommandTimeoutMs = 300;
+constexpr uint32_t kReverseDelayMs = 100;
+
+struct Encoder {
+  pin_size_t a, b;
+  int sign;
+  volatile uint8_t previous;
+  volatile int32_t count;
+};
+
+Encoder leftEncoder{kLeftA, kLeftB, kLeftEncoderSign, 0, 0};
+Encoder rightEncoder{kRightA, kRightB, kRightEncoderSign, 0, 0};
+HardwareServo steering;
+bool steeringReady = false;
+bool calibrating = false;
+bool testingSteering = false;
+int steerCenterUs = kSteerCenterUs;
+int targetDuty = 0, steer = 0, driveDirection = 1, duty = 0;
+bool commandActive = false;
+bool fpvOwnsDrive = false;
+bool motorPwmFault = false;
+uint32_t lastCommandMs = 0, lastRampMs = 0, stoppedMs = 0;
+uint32_t lastCalibrationMs = 0, steeringTestStartedMs = 0;
+
+uint8_t encoderState(const Encoder &encoder) {
+  return (digitalRead(encoder.a) << 1) | digitalRead(encoder.b);
+}
+
+void updateEncoder(Encoder &encoder) {
+  static constexpr int8_t transitions[] = {
+       0,  1, -1,  0,
+      -1,  0,  0,  1,
+       1,  0,  0, -1,
+       0, -1,  1,  0,
+  };
+  const uint8_t state = encoderState(encoder);
+  const int step = transitions[(encoder.previous << 2) | state] * encoder.sign;
+  if ((step > 0 && encoder.count < INT32_MAX) || (step < 0 && encoder.count > INT32_MIN)) {
+    encoder.count += step;
+  }
+  encoder.previous = state;
+}
+
+void onLeftEdge() { updateEncoder(leftEncoder); }
+void onRightEdge() { updateEncoder(rightEncoder); }
+
+void stopMotor(pin_size_t pwmPin, pin_size_t directionPin) {
+  // Reclaim the PWM pin as GPIO so a stop explicitly drives both inputs low.
+  pinMode(pwmPin, OUTPUT);
+  pinMode(directionPin, OUTPUT);
+  digitalWrite(pwmPin, LOW);
+  digitalWrite(directionPin, LOW);
+}
+
+bool initializeMotorPwm() {
+  // Check the driver with both PWM pads still held low as GPIO.
+  for (const pwm_dt_spec &pwm : kMotorPwm) {
+    if (!pwm_is_ready_dt(&pwm) && device_init(pwm.dev) != 0) return false;
+    if (pwm_set_dt(&pwm, kMotorPeriodNs, 0) != 0) return false;
+  }
+  return true;
+}
+
+bool writeMotor(size_t pwmIndex, pin_size_t pwmPin, pin_size_t directionPin,
+                int direction, int magnitude) {
+  if (magnitude == 0) {
+    stopMotor(pwmPin, directionPin);
+    return true;
+  }
+
+  const pwm_dt_spec &pwm = kMotorPwm[pwmIndex];
+  const bool reverse = direction < 0;
+  // Equal input levels brake. In reverse, low time on A produces drive.
+  const uint32_t activeNs = kMotorPeriodNs * magnitude / 255;
+  const uint32_t pulseNs = reverse ? kMotorPeriodNs - activeNs : activeNs;
+  if (pwm_set_dt(&pwm, kMotorPeriodNs, pulseNs) != 0) return false;
+  digitalWrite(directionPin, reverse ? HIGH : LOW);
+  using namespace zephyr::arduino;
+  return init_dev_apply_channel_pinctrl(
+      pwm.dev, state_pin_index_from_spec_index(kMotorPwm, pwmIndex)) == 0;
+}
+
+void writeDrive(int magnitude) {
+  const int reduction = fpvOwnsDrive ? magnitude * abs(steer) * kInsideReductionPercent / 10000 : 0;
+  const int left = steer < 0 ? magnitude - reduction : magnitude;
+  const int right = steer > 0 ? magnitude - reduction : magnitude;
+  if (!writeMotor(0, kLeftPwm, kLeftDirection, driveDirection * kLeftDriveSign, left) ||
+      !writeMotor(1, kRightPwm, kRightDirection, driveDirection * kRightDriveSign, right)) {
+    stopMotor(kLeftPwm, kLeftDirection);
+    stopMotor(kRightPwm, kRightDirection);
+    motorPwmFault = true;
+    duty = 0;
+    targetDuty = 0;
+    commandActive = false;
+  }
+}
+
+void brake(uint32_t now) {
+  if (duty > 0) {
+    duty = 0;
+    stoppedMs = now;
+    writeDrive(0);
+  }
+}
+
+int requestedSteeringPulse(int amount) {
+  const int travel = amount < 0 ? kLeftSteerTravelUs : kRightSteerTravelUs;
+  return steerCenterUs + amount * kSteerSign * travel / kFpvRange;
+}
+
+int steeringPulse(int amount) {
+  return constrain(requestedSteeringPulse(amount), kServoMinUs, kServoMaxUs);
+}
+
+String steeringTargets() {
+  if (!steeringReady) return String("ERR");
+  return String(requestedSteeringPulse(-kFpvRange)) + "," + String(steerCenterUs) + "," +
+         String(requestedSteeringPulse(kFpvRange)) + "," + String(kServoMinUs) + "," +
+         String(kServoMaxUs);
+}
+
+void setSteering(int next) {
+  steer = next;
+  const int pulse = steeringPulse(steer);
+  if (steeringReady && steering.readMicroseconds() != pulse) {
+    steering.writeMicroseconds(pulse);
+  }
+}
+
+void stopDrive(uint32_t now) {
+  commandActive = false;
+  fpvOwnsDrive = false;
+  targetDuty = 0;
+  brake(now);
+  setSteering(0);
+}
+
+bool previewSteering(int pulse) {
+  if (!steeringReady || testingSteering || fpvOwnsDrive ||
+      pulse < kCenterMinUs || pulse > kCenterMaxUs) return false;
+  stopDrive(millis());
+  calibrating = true;
+  lastCalibrationMs = millis();
+  steering.writeMicroseconds(pulse);
+  return true;
+}
+
+bool configureSteeringCenter(int center) {
+  if (!steeringReady || testingSteering || fpvOwnsDrive ||
+      center < kCenterMinUs || center > kCenterMaxUs) return false;
+  stopDrive(millis());
+  steerCenterUs = center;
+  steering.writeMicroseconds(steerCenterUs);
+  calibrating = false;
+  return true;
+}
+
+void finishSteeringTest() {
+  if (!testingSteering) return;
+  setSteering(0);
+  testingSteering = false;
+}
+
+String testSteering(int direction) {
+  if (!steeringReady || direction < -1 || direction > 1) return String("ERR");
+  if (direction == 0) {
+    finishSteeringTest();
+    return String(steerCenterUs) + ",0";
+  }
+  if (calibrating || testingSteering || fpvOwnsDrive) return String("BUSY");
+  stopDrive(millis());
+  setSteering(direction * kFpvRange);
+  testingSteering = true;
+  steeringTestStartedMs = millis();
+  return String(steeringPulse(steer)) + "," + String(kSteeringTestHoldMs);
+}
+
+void applyCommand(int signedDuty, int nextSteer, uint32_t now) {
+  commandActive = true;
+  lastCommandMs = now;
+  targetDuty = signedDuty;
+  if (targetDuty * driveDirection <= 0) brake(now);
+  setSteering(nextSteer);
+}
+
+bool setFpvDrive(int nextThrottle, int nextSteer) {
+  const uint32_t now = millis();
+  if (!steeringReady || calibrating || testingSteering || (motorPwmFault && nextThrottle != 0) ||
+      nextThrottle < -kFpvRange || nextThrottle > kFpvRange ||
+      nextSteer < -kFpvRange || nextSteer > kFpvRange) return false;
+  if (!fpvOwnsDrive && (nextThrottle != 0 || nextSteer != 0)) return false;
+  if (!fpvOwnsDrive) stopDrive(now);
+  fpvOwnsDrive = true;
+  // Older phones send variable negative values. Any reverse request uses the same duty.
+  const int signedDuty = nextThrottle < 0 ? -kDriveDuty
+      : (nextThrottle * kFastForwardDuty + kFpvRange / 2) / kFpvRange;
+  applyCommand(signedDuty, nextSteer, now);
+  return true;
+}
+
+String setDrive(int nextThrottle, int nextSteer) {
+  if (calibrating) return String("CALIBRATING");
+  if (testingSteering) return String("STEERING_TEST");
+  if (motorPwmFault && (nextThrottle != 0 || nextSteer == 0)) return String("MOTOR_PWM");
+  if (fpvOwnsDrive) return String("ERR");
+  const uint32_t now = millis();
+  if (!steeringReady || nextThrottle < -1 || nextThrottle > 2 || nextSteer < -1 || nextSteer > 1) {
+    stopDrive(now);
+    return String("ERR");
+  }
+  const int signedDuty = nextThrottle == 2 ? kFastForwardDuty : nextThrottle * kDriveDuty;
+  applyCommand(signedDuty, nextSteer * kFpvRange, now);
+
+  noInterrupts();
+  const int32_t left = leftEncoder.count, right = rightEncoder.count;
+  interrupts();
+  return String(left) + "," + String(right);
+}
+
+void configureEncoder(Encoder &encoder, void (*handler)()) {
+  pinMode(encoder.a, INPUT_PULLUP);
+  pinMode(encoder.b, INPUT_PULLUP);
+  encoder.previous = encoderState(encoder);
+  attachInterrupt(digitalPinToInterrupt(encoder.a), handler, CHANGE);
+  attachInterrupt(digitalPinToInterrupt(encoder.b), handler, CHANGE);
+}
+
+void setup() {
+  writeDrive(0);
+  motorPwmFault = !initializeMotorPwm();
+  configureEncoder(leftEncoder, onLeftEdge);
+  configureEncoder(rightEncoder, onRightEdge);
+  steering.attach(kServo, kServoMinUs, kServoMaxUs);
+  steeringReady = steering.attached();
+  if (steeringReady) steering.writeMicroseconds(kSteerCenterUs);
+
+  if (Bridge.begin()) {
+    Bridge.provide_safe("rc_set_drive", setDrive);
+    Bridge.provide_safe("rc_fpv_drive", setFpvDrive);
+    Bridge.provide_safe("rc_steering_targets", steeringTargets);
+    Bridge.provide_safe("rc_preview_steering", previewSteering);
+    Bridge.provide_safe("rc_configure_steering_center", configureSteeringCenter);
+    Bridge.provide_safe("rc_test_steering", testSteering);
+  }
+}
+
+void loop() {
+  const uint32_t now = millis();
+  if (testingSteering && now - steeringTestStartedMs >= kSteeringTestHoldMs) {
+    finishSteeringTest();
+  }
+  if (calibrating && now - lastCalibrationMs >= kCalibrationTimeoutMs) {
+    steering.writeMicroseconds(steerCenterUs);
+    calibrating = false;
+  }
+  if (commandActive && now - lastCommandMs >= kCommandTimeoutMs) {
+    stopDrive(now);
+  }
+  if (commandActive && targetDuty != 0 && now - lastRampMs >= kRampIntervalMs) {
+    const int requestedDirection = targetDuty > 0 ? 1 : -1;
+    if (requestedDirection != driveDirection && now - stoppedMs >= kReverseDelayMs) {
+      driveDirection = requestedDirection;
+      writeDrive(0);
+    }
+    if (requestedDirection == driveDirection) {
+      duty = min(duty + kRampStep, abs(targetDuty));
+      writeDrive(duty);
+    }
+    lastRampMs = now;
+  }
+  delay(2);
+}

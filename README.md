@@ -4,7 +4,7 @@
 
 다른 PC와 새 세션은 [main](https://github.com/IRCVLab/ventuno-q-rc-car/tree/main) 및 [최신 릴리스](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest)에서 시작한다.
 
-[Android FPV](#android-fpv) · [설계·출력 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-design-current.zip) · [보드 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/ventuno-rc-app-current.zip) · [실사 회로도](hardware/single-battery-wiring.png) · [차량 제원](hardware/vehicle-spec.md) · [부품표](hardware/bom.csv)
+[벤투노 미러링·실차 복원](setup/ventuno/README.md) · [Android FPV](#android-fpv) · [설계·출력 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-design-current.zip) · [보드 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/ventuno-rc-app-current.zip) · [실사 회로도](hardware/single-battery-wiring.png) · [차량 제원](hardware/vehicle-spec.md) · [부품표](hardware/bom.csv)
 
 | 작업 | 파일과 확인 사항 |
 | --- | --- |
@@ -15,6 +15,16 @@
 | 조립 모델 열기 | ZIP 전체를 풀고 `CATIA/RC_MG996R_v1_OneGuide.CATProduct`를 연다. [조립 STEP](hardware/RC_MG996R_v1_OneGuide.stp) · [3D 보기용 GLB](hardware/RC_MG996R_v1_OneGuide.glb) |
 | 배선 및 동작 확인 | [핀 배치](#차량과-회로)와 [조향각·PWM 보정](hardware/steering/README.md)을 확인한다. 보드 앱과 회로도를 같은 판본으로 사용한다. |
 | 모형 교차로 제작 | [Arduino Uno 일체형 신호등](hardware/traffic-signal-flush/사용법.md)의 설계, 배선, 출력 파일과 코드를 사용한다. [신호등 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/signal-v1.20.0/traffic-signal-flush.zip) |
+
+## 벤투노 미러링 · 실차 전체 복원
+
+[**Windows 미러링 앱**](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoMirror.exe) · [**실차 설치 ZIP**](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoQ-Setup-1.0.0.zip) · [보드와 PC 설치 방법](setup/ventuno/README.md) · [미러링 소스](windows/ventuno-mirror)
+
+새 VENTUNO Q의 Codex에 아래 문장을 전달한다.
+
+> https://github.com/IRCVLab/ventuno-q-rc-car 의 main에서 setup/ventuno/README.md를 읽고 이 차량의 설정을 복원해 줘. 기존 앱과 모터 전원 분리를 확인한 뒤 설치하고 --verify까지 실행해 줘. 주행 명령은 보내지 마.
+
+HDMI 없이 PC 창에서 키보드와 마우스로 보드를 조작할 수 있다. 실차 복원에는 Arduino 기본 앱, 휴대폰 Wi-Fi·블루투스 조종, 화면 공유, 자동 로그인, Codex 자동 시작, 무선 절전 해제가 포함된다. **2026-12-19 실차의 조향 목표는 ±38°**다. 아래 일반 설치와 루트 설계는 42° 기준이므로 실차를 그대로 복원할 때는 위 설치 방법만 사용한다.
 
 ## Android FPV
 

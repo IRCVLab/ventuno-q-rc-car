@@ -1,0 +1,25 @@
+[Unit]
+Description=VENTUNO FPV Wi-Fi and trusted BlueZ controller
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=%h/ventuno-q-rc-car
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=GST_REGISTRY=%t/ventuno-fpv/gst-registry.bin
+RuntimeDirectory=ventuno-fpv
+RuntimeDirectoryMode=0700
+ExecStartPre=/usr/bin/test -S /run/arduino-router.sock
+ExecStartPre=/usr/bin/test -S /run/docker.sock
+ExecStartPre=/usr/bin/test -S /run/dbus/system_bus_socket
+ExecStart=/usr/bin/python3 -uB data/fpv-boot/fpv.py --wifi data/fpv/wifi
+ExecStopPost=-/bin/sh -c 'if /usr/bin/docker inspect --type=container ventuno-fpv-bridge >/dev/null 2>&1; then /usr/bin/docker stop -t 2 ventuno-fpv-bridge; fi'
+Restart=always
+RestartSec=4
+TimeoutStopSec=12
+KillMode=mixed
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=default.target

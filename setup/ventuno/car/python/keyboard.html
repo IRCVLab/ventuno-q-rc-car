@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VENTUNO Q RC 키보드 조종</title>
+<style>
+  body { max-width: 34rem; margin: 3rem auto; padding: 0 1rem; font: 1rem/1.55 system-ui; }
+  button { padding: .5rem; font: inherit; }
+  #steering-warning { color: #a23700; }
+  output { display: block; margin: 1rem 0; font-variant-numeric: tabular-nums; }
+</style>
+<h1>RC카 키보드 조종</h1>
+<p>W/S 또는 ↑/↓ 전후진 · A/D 또는 ←/→ 조향<br>
+  <strong>고속 전진 (최대 100%)</strong> · W 또는 ↑를 0.6초 안에 세 번 누르고 마지막 키 유지<br>
+  Space 또는 Esc 정지</p>
+<button id="stop" type="button">정지</button>
+<button id="calibrate" type="button">조향 보정</button>
+<p id="status" role="status">키보드 조종 대기 중</p>
+<output id="counts">엔코더 왼쪽 0 · 오른쪽 0</output>
+<p id="steering-target" hidden></p>
+<p id="steering-warning" role="status" hidden></p>
+<fieldset id="steering-tests">
+  <legend>서보 테스트</legend>
+  <p>바퀴를 띄운 상태에서 테스트하세요. 조향 목표에서 0.5초 뒤 정면으로 돌아옵니다.</p>
+  <button type="button" data-test-direction="-1">왼쪽 테스트 (J)</button>
+  <button type="button" data-test-direction="1">오른쪽 테스트 (L)</button>
+</fieldset>
+<fieldset id="calibration" hidden>
+  <legend>정면 보정</legend>
+  <p>바퀴가 일자가 되도록 정면을 맞추고 저장하세요.</p>
+  <output id="steering-pulse"></output>
+  <button type="button" data-step="-25">−25 µs</button>
+  <button type="button" data-step="-5">−5 µs</button>
+  <button type="button" data-step="5">+5 µs</button>
+  <button type="button" data-step="25">+25 µs</button>
+  <p>
+    <button id="save-steering" type="button">저장</button>
+    <button id="cancel-steering" type="button">취소</button>
+  </p>
+</fieldset>
+<script>
+  const aliases = new Map([
+    ['KeyW', 'forward'], ['ArrowUp', 'forward'], ['KeyS', 'reverse'], ['ArrowDown', 'reverse'],
+    ['KeyA', 'left'], ['ArrowLeft', 'left'], ['KeyD', 'right'], ['ArrowRight', 'right'],
+  ]);
+  const pressed = new Set();
+  const boostWindowMs = 600;
+  let forwardTaps = [];
+  let boostKey = null;
+  const counts = document.querySelector('#counts');
+  const status = document.querySelector('#status');
+  let token = '__DRIVE_TOKEN__';
+  const calibrationPanel = document.querySelector('#calibration');
+  const calibrationButton = document.querySelector('#calibrate');
+  const steeringPulse = document.querySelector('#steering-pulse');
+  const steeringTarget = document.querySelector('#steering-target');
+  const warning = document.querySelector('#steering-warning');
+  const steeringTests = document.querySelector('#steering-tests');
+  const stepButtons = document.querySelectorAll('[data-step]');
+  let busy = false, commandPending = false;
+  let calibration = null, calibrationBusy = false;
+  let previewRequest = null;
+  let steeringTest = null;
+
+  async function request(path, command, reconnect = true) {
+    const options = {
+      headers: {'Authorization': `Bearer ${token}`},
+      signal: AbortSignal.timeout(path === '/drive' ? 250 : 1000),
+    };
+    if (command !== undefined) {
+      options.method = 'POST';
+      options.headers['Content-Type'] = 'application/json';
+      options.body = JSON.stringify(command);
+    }
+    const response = await fetch(path, options);
+    if (response.status === 401 && reconnect) {
+      const session = await fetch('/session', {signal: AbortSignal.timeout(1000)});
+      if (!session.ok) throw new Error('조종 페이지 연결을 복구하지 못했어요');
+      token = (await session.json()).token;
+      if (path === '/drive' && command.some(Boolean)) {
+        throw new Error('연결 복구됨 · 조종 키를 다시 누르세요');
+      }
+      return request(path, command, false);
+    }
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+    return result;
+  }
+
+  function queueCommand() {
+    commandPending = true;
+    send();
+  }
+
+  function held(action) {
+    return [...pressed].some(code => aliases.get(code) === action);
+  }
+
+  function resetBoost() {
+    forwardTaps.length = 0;
+    boostKey = null;
+  }
+
+  function pressDriveKey(code, time) {
+    const action = aliases.get(code);
+    if (action === 'reverse') resetBoost();
+    if (action === 'forward' && !held('forward') && !held('reverse')) {
+      forwardTaps = forwardTaps.filter(tap => time - tap <= boostWindowMs);
+      forwardTaps.push(time);
+      if (forwardTaps.length === 3) {
+        boostKey = code;
+        forwardTaps.length = 0;
+      }
+    }
+    pressed.add(code);
+    queueCommand();
+  }
+
+  function clearInput() {
+    pressed.clear();
+    resetBoost();
+  }
+
+  function stop() {
+    clearInput();
+    queueCommand();
+  }
+
+  function stopOnBlur() {
+    if (steeringTest) cancelSteeringTest();
+    else if (pressed.size) stop();
+    else resetBoost();
+  }
+
+  async function send() {
+    if (busy || calibration || steeringTest || (!commandPending && !pressed.size)) return;
+    const throttle = boostKey ? 2 : Number(held('forward')) - Number(held('reverse'));
+    const steer = Number(held('right')) - Number(held('left'));
+    busy = true;
+    commandPending = false;
+    try {
+      const result = await request('/drive', [throttle, steer]);
+      counts.textContent = `엔코더 왼쪽 ${result.left} · 오른쪽 ${result.right}`;
+      if (!calibration && !steeringTest && !commandPending) {
+        if (throttle === 2) status.textContent = '고속 전진 · 최대 출력 100%';
+        else status.textContent = throttle || steer ? '조종 연결됨' : '정지';
+      }
+    } catch (error) {
+      clearInput();
+      commandPending = !calibration && !steeringTest && Boolean(throttle || steer);
+      if (!calibration && !steeringTest) status.textContent = `조종 중단 · ${error.message}`;
+    } finally {
+      busy = false;
+      if (commandPending) send();
+    }
+  }
+
+  function showSavedSteering({pulses, limited}) {
+    const [left, center, right] = pulses;
+    steeringTarget.textContent = `안쪽 바퀴 목표 ±38° · 왼쪽 ${left} / 정면 ${center} / 오른쪽 ${right} µs`;
+    steeringTarget.hidden = false;
+    const limitedSides = ['왼쪽', '오른쪽'].filter((_, index) => limited[index]);
+    warning.hidden = !limitedSides.length;
+    warning.textContent = warning.hidden ? '' :
+      `${limitedSides.join('·')} 조향 목표가 서보 펄스 범위를 벗어나서 제한돼요.`;
+  }
+
+  function renderCalibration() {
+    const {pulse, min, max} = calibration;
+    const atLimit = pulse === min || pulse === max;
+    steeringPulse.textContent = `${pulse} µs${atLimit ? ' · 정면 보정 한계' : ''}`;
+    for (const button of stepButtons) {
+      button.disabled = Number(button.dataset.step) < 0 ? pulse <= min : pulse >= max;
+    }
+  }
+
+  async function preview() {
+    if (!calibration || calibrationBusy || previewRequest) return;
+    const pulse = calibration.pulse;
+    previewRequest = request('/steering', {action: 'preview', pulse});
+    try {
+      await previewRequest;
+      status.textContent = '조향 보정 중 · 주행 정지';
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      previewRequest = null;
+      if (calibration && calibration.pulse !== pulse) preview();
+    }
+  }
+
+  async function openCalibration() {
+    if (calibration || calibrationBusy || steeringTest) return;
+    calibrationBusy = true;
+    stop();
+    try {
+      const info = await request('/steering');
+      await request('/steering', {action: 'preview', pulse: info.pulses[1]});
+      calibration = {pulse: info.pulses[1], min: info.min, max: info.max};
+      calibrationPanel.hidden = false;
+      calibrationButton.disabled = true;
+      steeringTests.disabled = true;
+      warning.hidden = true;
+      renderCalibration();
+      status.textContent = '조향 보정 중 · 주행 정지';
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      calibrationBusy = false;
+    }
+  }
+
+  async function finishCalibration(action) {
+    if (!calibration || calibrationBusy) return;
+    calibrationBusy = true;
+    try {
+      if (previewRequest) await previewRequest.catch(() => {});
+      const info = await request('/steering', {action, pulse: calibration.pulse});
+      calibration = null;
+      calibrationPanel.hidden = true;
+      calibrationButton.disabled = false;
+      steeringTests.disabled = false;
+      showSavedSteering(info);
+      status.textContent = action === 'save' ? '조향 보정 저장됨' : '조향 보정 취소됨';
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      calibrationBusy = false;
+    }
+  }
+
+  function adjustPulse(step) {
+    if (!calibration || calibrationBusy) return;
+    const {pulse, min, max} = calibration;
+    calibration.pulse = Math.max(min, Math.min(max, pulse + step));
+    renderCalibration();
+    preview();
+  }
+
+  function stopControls() {
+    if (calibration) finishCalibration('cancel');
+    else if (steeringTest) cancelSteeringTest();
+    else stop();
+  }
+
+  function endSteeringTest(message) {
+    steeringTest = null;
+    steeringTests.disabled = false;
+    calibrationButton.disabled = false;
+    status.textContent = message;
+  }
+
+  async function runSteeringTest(direction) {
+    if (calibration || calibrationBusy || steeringTest) return;
+    clearInput();
+    commandPending = false;
+    steeringTests.disabled = true;
+    calibrationButton.disabled = true;
+    status.textContent = '서보 테스트 시작 중';
+    const test = {request: request('/steering', {action: 'test', direction}), cancelling: false};
+    steeringTest = test;
+    try {
+      const {pulse, duration_ms: duration} = await test.request;
+      if (test.cancelling) return;
+      const side = direction < 0 ? '왼쪽' : '오른쪽';
+      status.textContent = `서보 ${side} 테스트 · ${pulse} µs`;
+      test.timer = setTimeout(() => endSteeringTest(`서보 ${side} 테스트 완료 · 정면 복귀`), duration);
+    } catch (error) {
+      if (!test.cancelling) endSteeringTest(error.message);
+    }
+  }
+
+  async function cancelSteeringTest() {
+    const test = steeringTest;
+    if (test.cancelling) return;
+    test.cancelling = true;
+    clearTimeout(test.timer);
+    try {
+      await test.request.catch(() => {});
+      await request('/steering', {action: 'test', direction: 0});
+      endSteeringTest('서보 테스트 취소됨');
+    } catch (error) {
+      endSteeringTest(error.message);
+    }
+  }
+
+  document.querySelector('#stop').addEventListener('click', stopControls);
+  calibrationButton.addEventListener('click', openCalibration);
+  for (const button of document.querySelectorAll('[data-test-direction]')) {
+    button.addEventListener('click', () => runSteeringTest(Number(button.dataset.testDirection)));
+  }
+  for (const button of stepButtons) {
+    button.addEventListener('click', () => adjustPulse(Number(button.dataset.step)));
+  }
+  document.querySelector('#save-steering').addEventListener('click', () => finishCalibration('save'));
+  document.querySelector('#cancel-steering').addEventListener('click', () => finishCalibration('cancel'));
+  window.addEventListener('keydown', event => {
+    if (event.code === 'Escape' || event.code === 'Space') {
+      event.preventDefault();
+      stopControls();
+      return;
+    }
+    if (event.code === 'KeyJ' || event.code === 'KeyL') {
+      event.preventDefault();
+      if (!event.repeat) runSteeringTest(event.code === 'KeyJ' ? -1 : 1);
+      return;
+    }
+    if (aliases.has(event.code)) {
+      event.preventDefault();
+      if (event.repeat || pressed.has(event.code) || calibration || calibrationBusy || steeringTest) return;
+      pressDriveKey(event.code, event.timeStamp);
+    }
+  });
+  window.addEventListener('keyup', event => {
+    if (event.code === boostKey) boostKey = null;
+    if (pressed.delete(event.code)) queueCommand();
+  });
+  window.addEventListener('blur', stopOnBlur);
+  window.addEventListener('pagehide', stopOnBlur);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopOnBlur();
+  });
+  setInterval(send, 75);
+  setInterval(() => {
+    if (calibration && !document.hidden && document.hasFocus()) preview();
+  }, 500);
+  request('/steering').then(info => {
+    if (!calibration) showSavedSteering(info);
+  }).catch(error => {
+    if (!calibration && !steeringTest) status.textContent = error.message;
+  });
+</script>
+</html>

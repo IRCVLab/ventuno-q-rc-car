@@ -1,0 +1,11 @@
+# Isolate only the new desktop sharing listener. Leave all other ports alone.
+add table inet ventuno_rdp_local
+flush table inet ventuno_rdp_local
+table inet ventuno_rdp_local {
+    chain input {
+        type filter hook input priority -5; policy accept;
+        tcp dport 3389 iifname "lo" accept
+        tcp dport 3389 iifname "wlp3s0" ip saddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } accept
+        tcp dport 3389 drop
+    }
+}

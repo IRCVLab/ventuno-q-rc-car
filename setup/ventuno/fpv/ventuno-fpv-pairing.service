@@ -1,0 +1,15 @@
+[Unit]
+Description=VENTUNO FPV phone-only Bluetooth pairing
+StartLimitIntervalSec=0
+
+[Service]
+WorkingDirectory=%h/ventuno-q-rc-car/data/fpv-boot
+ExecStart=/usr/bin/python3 -uB phone_pairing.py
+Restart=always
+RestartSec=4
+TimeoutStopSec=8
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=default.target

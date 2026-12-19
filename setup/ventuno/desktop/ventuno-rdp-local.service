@@ -1,0 +1,12 @@
+[Unit]
+Description=Limit the VENTUNO Q RDP port to private Wi-Fi and this board
+After=nftables.service ufw.service
+Before=display-manager.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/ventuno-rdp-local.nft
+ExecReload=/usr/sbin/nft -f /etc/ventuno-rdp-local.nft
+ExecStop=/usr/sbin/nft delete table inet ventuno_rdp_local
+[Install]
+WantedBy=multi-user.target

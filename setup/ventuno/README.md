@@ -1,0 +1,72 @@
+# 실차 복원과 벤투노 미러링 1.0.0
+
+[Windows 앱 받기](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoMirror.exe) · [전체 설치 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoQ-Setup-1.0.0.zip) · [휴대폰 앱 1.0.5](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.24/VENTUNO-FPV-10005.apk) · [Windows 소스](../../windows/ventuno-mirror)
+
+## 새 보드의 Codex에 전달할 요청
+
+> https://github.com/IRCVLab/ventuno-q-rc-car 의 main에서 setup/ventuno/README.md를 읽고 이 실차 구성을 복원해 줘. 설치 전 --check를 실행하고, 모터 전원 분리와 기존 앱을 확인해 줘. 연결 정보는 이 보드용으로 새로 만들고 비밀번호는 채팅에 남기지 마. 설치 후 --verify까지 실행해 줘. 주행 명령은 보내지 마.
+
+**설치 전** 차량 전원을 분리하고 두 구동 모터와 조향 서보를 분리한 상태에서 보드만 켠다. 설치가 Arduino 기본 앱과 MCU 펌웨어를 바꾼다. 자동 로그인과 키링 자동 잠금 해제를 사용하는 전용 실습 보드에서만 진행한다. 같은 Wi-Fi에 있는 사람이나 근처에서 페어링한 휴대폰도 차량을 조종할 수 있으므로 전용 무선망에서 사용한다.
+
+### 1. 보드에서 설치
+
+현재 차량은 VENTUNO Q의 Ubuntu 24.04.4 arm64, GNOME Wayland, Arduino App CLI 0.14.1과 Docker, Arduino Router, QCOM 카메라 스택, Codex 데스크톱을 사용한다. 같은 보드 기본 이미지에서 계정 초기 설정과 Wi-Fi 연결, Codex 로그인을 먼저 끝낸다. 기존 프로젝트가 든 폴더를 덮어쓰지 않도록 별도 폴더에서 시작한다. 인터넷이 필요하다.
+
+```bash
+git clone --depth 1 --filter=blob:none --sparse https://github.com/IRCVLab/ventuno-q-rc-car.git "$HOME/ventuno-setup"
+cd "$HOME/ventuno-setup"
+git sparse-checkout set setup/ventuno windows/ventuno-mirror board
+bash setup/ventuno/restore.sh --check
+```
+
+ZIP을 풀어 사용하는 경우 최상위 폴더에서 `bash setup/ventuno/restore.sh --check`부터 실행한다. **기존 실차를 점검할 때는 설치를 건너뛰고 `--verify`만 실행**한다. 새 보드에서 모터가 분리된 것을 확인한 다음 일반 GNOME 사용자로 실행한다.
+
+```bash
+bash setup/ventuno/restore.sh --install --motors-disconnected
+bash setup/ventuno/restore.sh --verify
+```
+
+- 설치 시 sudo 인증이 필요할 수 있다. 처음 한 번 GNOME 창에서 현재 로그인 키링 암호와 새 키링 전용 암호를 입력한다. 이 작업은 키링 암호를 변경한다. 사용자 계정 암호는 그대로 유지된다. 자동 잠금 해제에 필요한 두 파일은 해당 사용자 홈에 함께 저장하므로 계정이나 디스크에 접근할 수 있는 사람도 키링에 접근할 수 있다.
+- 보드 호스트 이름은 그대로 둔다. `hostname`으로 확인한다. 현재 차량은 `ventunoq`, Wi-Fi 장치는 `wlp3s0`이다. 설치기는 현재 Wi-Fi 프로필의 자동 연결을 켜고 무선 절전을 끈다. 배터리 소모량이 늘 수 있다.
+- 다른 Arduino 앱이 실행 중이거나 대상 소스가 다르면 자동 덮어쓰기를 멈춘다. 현재 작업과 보정 파일을 보존한 뒤 차이를 확인한다. 실행 파일은 `~/ArduinoApps/ventuno-q-rc-car`와 `~/ventuno-q-rc-car/data/fpv-boot`에 설치한다. 설치용 체크아웃을 실행 폴더에 복사할 필요가 없다.
+- 다음 부팅에서 자동 로그인과 Codex 자동 시작을 확인한다. 모터를 분리한 상태에서 HDMI 없이 전원을 켜고 같은 `--verify`를 다시 실행한다. 검사는 구동 명령을 보내지 않는다. 카메라 실영상, 실차 바퀴 방향과 조향 중립은 별도 실물 확인이 필요하다.
+
+### 2. Windows PC에서 미러링
+
+이미 `ssh -T ventunoq`로 키 인증이 가능한 PC에서는 [벤투노 미러링](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoMirror.exe)을 실행한다. 창 안을 클릭하면 키보드와 마우스로 조작한다. HDMI가 있으면 모니터를 공유하고, 없으면 접속 시 1920×1080 가상 화면을 만든다. 창 크기를 바꿔도 화면 비율을 유지한다.
+
+처음 연결하는 PC에서는 전체 ZIP을 풀고 Windows 11 x64의 OpenSSH 클라이언트와 기본 원격 데스크톱 구성 요소가 있는지 확인한다. 보드에서 `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`로 지문을 확인한다. ZIP 루트에서 PowerShell로 아래 명령을 실행한다. 호스트 이름이나 계정이 다르면 두 인수를 변경한다.
+
+```powershell
+.\windows\ventuno-mirror\setup-pc.ps1 -Board ventunoq.local -UserName arduino
+```
+
+최초 등록 때만 호스트 지문을 대조하고 보드에서 로그인한다. PC마다 전용 SSH 키를 생성해 공개 키만 보드에 등록한다. 기존 `ventunoq` 별칭을 덮어쓰지 않는다. 바탕화면에 **벤투노 미러링** 바로가기가 생기고 Windows 로그인 시 `VentunoQ-SSH-Reconnect` 예약 작업이 창 없이 실행된다. 연결이 끊기면 미러링 창이 자동 재접속한다.
+
+미러링은 SSH가 확인한 보드의 GNOME RDP 인증 정보를 메모리에서 읽고 루프백 터널로만 사용한다. 저장소에는 인증 값이 없다. RDP 3389는 보드 내부와 사설 Wi-Fi에서만 허용한다. 앱 빌드만 필요한 경우 `windows\ventuno-mirror\build.ps1`을 실행한다. 실행 파일에는 코드 서명이 없다.
+
+### 3. 휴대폰과 키보드
+
+- 같은 Wi-Fi에서 Android FPV 1.0.5를 열면 UDP 8743으로 차량을 찾고 TCP 8742로 연결한다. 블루투스는 보드 이름을 처음 한 번 선택한다. 한 번에 한 휴대폰만 연결된다.
+- 키보드 페이지는 보드에서 `http://localhost:8765`를 연다. 키보드와 휴대폰을 동시에 조작하지 않는다.
+- [이 차량의 Arduino 앱](car)과 [FPV 서비스](fpv)는 2026-12-19 차량에 설치된 파일을 기준으로 한다. Wi-Fi 검색과 휴대폰 판별에는 저장소의 [discovery.py](../../board/discovery.py)와 [phone_policy.py](../../board/phone_policy.py)를 함께 쓴다. [가상 모니터 설정](../../windows/ventuno-mirror/board)은 물리 출력 연결 상태를 감시한다.
+
+| 기준 | 현재 실차 복원 프로필 |
+| --- | --- |
+| 조향 | MG996R, 코드상 안쪽 목표 ±38°, 기본 중립 1500 µs. 루트 설계의 42°와 구분한다. |
+| 후륜 | FPV 전진 최대 255/255, 후진 77/255 고정. 기본 키보드 77/255, 고속 전진 255/255. |
+| 제어 | 20 ms마다 최대 10/255 증가, 회전 안쪽 최대 32% 감속, 명령 만료 300 ms |
+| 카메라 | 실제 로그에서 CAM0 IMX219 확인. QCOM cam-server와 qtiqmmfsrc 사용. 나머지 포트는 장착 상태에 따라 달라진다. |
+| 자동 실행 | Arduino 기본 앱, FPV·BlueZ 서비스, Codex, GNOME 화면 공유, 키링 열기, HDMI 감지 |
+| 기기별 데이터 | Wi-Fi 인증서·토큰, RDP 인증 정보, SSH 키는 새로 생성한다. 기존 계정, 키링 내용, Wi-Fi 비밀번호, 휴대폰 페어링 기록은 복사하지 않는다. |
+
+### 문제가 있을 때
+
+`bash setup/ventuno/restore.sh --verify` 로 실제 파일, 서비스, 무선 절전, 포트와 자동 로그인 설정을 검사한다. 설치 폴더만 검사하려면 `bash setup/ventuno/restore.sh --stage /tmp/ventuno-stage-1`로 사용하지 않은 경로를 지정한다. 교체한 PC나 보드에서 SSH 지문이 다르면 기존 신뢰 정보를 무조건 삭제하지 말고 보드에서 새 지문을 확인한다.
+
+```bash
+arduino-app-cli app ps
+systemctl --user status ventuno-fpv ventuno-fpv-pairing ventuno-display-mode gnome-remote-desktop
+journalctl --user -u ventuno-fpv -n 30 --no-pager
+iwconfig wlp3s0
+```

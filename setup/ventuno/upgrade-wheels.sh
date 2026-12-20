@@ -16,7 +16,11 @@ fi
 firmware=$(sha256sum "$sketch" | cut -d' ' -f1)
 recorder=$(sha256sum "$trace" | cut -d' ' -f1)
 if ! cmp -s "$here/car/python/keyboard.html" "$page"; then
-    [[ $(sha256sum "$page" | cut -d' ' -f1) == 8989b95f878a94751f0a1747c06dc9678a2bc5f782007df9362825f9fb360cbc ]] || die "Unknown keyboard page"
+    case "$(sha256sum "$page" | cut -d' ' -f1)" in
+        8989b95f878a94751f0a1747c06dc9678a2bc5f782007df9362825f9fb360cbc) ;;
+        9ae6908a5d51f46c9e61279ce31fde1e085c1c396f7f0609b03edf6a4e5ff012) ;;
+        *) die "Unknown keyboard page" ;;
+    esac
 fi
 case "$firmware:$recorder" in
     ea8a66d9af32e5e0dce8ea1320f897f9d8e875f58c3f499476eb08456d5a3e84:cac738e91f2ccb5c4d1af79154ad1bb0d772355d8124e09b4ee771fb50bd6b90) ;; # 1.0.5/6
@@ -24,6 +28,7 @@ case "$firmware:$recorder" in
     f2de266b1d4126dd268a148e0d62f7fec8ea760345d6b4cb7e1d5073f507ee0c:853a044ad9df18718eaff0dd656d5cee0d992fdc5d30ef15c0bd13c60a142407) ;; # 1.0.8
     ba4c6f3c05a67fb60beb67f9d2e8a8fe61f839dae9bf5a94fe45c2503f03f422:03a4b7b8992f4a7820bf9bd86a70d367bb6c455eaa82c153b6dbea8f47a9f964) ;; # 1.0.9
     444df01ea312cbb2638c3feaf5eebca2b1c57be709af2380ad8a6559bf0559c7:03a4b7b8992f4a7820bf9bd86a70d367bb6c455eaa82c153b6dbea8f47a9f964) ;; # 1.0.10
+    444df01ea312cbb2638c3feaf5eebca2b1c57be709af2380ad8a6559bf0559c7:c404700f746a47559b848cbadffcd58cbc0788ebcedcbecfe83e197773e3989d) ;; # 1.0.11
     *) die "Unknown car firmware or recorder" ;;
 esac
 [[ -z $(ss -Hnt state established '( sport = :8742 or sport = :8765 )') ]] || die "Disconnect controllers first"

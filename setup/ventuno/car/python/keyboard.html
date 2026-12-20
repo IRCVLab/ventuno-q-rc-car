@@ -11,7 +11,7 @@
 </style>
 <h1>RC카 키보드 조종</h1>
 <p>W/S 또는 ↑/↓ 전후진 · A/D 또는 ←/→ 조향<br>
-  <strong>전진·후진 출력 최대 30%</strong><br>
+  <strong>Shift + W 또는 Shift + ↑ 직진 최대 60%</strong> · 일반 전후진과 회전은 최대 30%<br>
   Space 또는 Esc 정지</p>
 <button id="stop" type="button">정지</button>
 <button id="calibrate" type="button">조향 보정</button>
@@ -93,6 +93,13 @@
     return [...pressed].some(code => aliases.get(code) === action);
   }
 
+  let shiftHeld = false;
+  function updateShift(event) {
+    if (shiftHeld === event.shiftKey) return;
+    shiftHeld = event.shiftKey;
+    if (held('forward')) queueCommand();
+  }
+
   function pressDriveKey(code) {
     pressed.add(code);
     queueCommand();
@@ -100,6 +107,7 @@
 
   function clearInput() {
     pressed.clear();
+    shiftHeld = false;
   }
 
   function stop() {
@@ -114,15 +122,16 @@
 
   async function send() {
     if (busy || calibration || steeringTest || (!commandPending && !pressed.size)) return;
-    const throttle = Number(held('forward')) - Number(held('reverse'));
+    const direction = Number(held('forward')) - Number(held('reverse'));
     const steer = Number(held('right')) - Number(held('left'));
+    const throttle = direction === 1 && shiftHeld && steer === 0 ? 2 : direction;
     busy = true;
     commandPending = false;
     try {
       const result = await request('/drive', [throttle, steer]);
       counts.textContent = `엔코더 왼쪽 ${result.left} · 오른쪽 ${result.right}`;
       if (!calibration && !steeringTest && !commandPending) {
-        status.textContent = throttle || steer ? '조종 연결됨' : '정지';
+        status.textContent = throttle === 2 ? '직진 · 최대 60%' : (throttle || steer ? '조종 연결됨' : '정지');
       }
     } catch (error) {
       clearInput();
@@ -284,14 +293,23 @@
       if (!event.repeat) runSteeringTest(event.code === 'KeyJ' ? -1 : 1);
       return;
     }
+    if (event.code === 'ShiftLeft' || event.code === 'ShiftRight') {
+      updateShift(event);
+      return;
+    }
     if (aliases.has(event.code)) {
       event.preventDefault();
       if (event.repeat || pressed.has(event.code) || calibration || calibrationBusy || steeringTest) return;
+      shiftHeld = event.shiftKey;
       pressDriveKey(event.code);
     }
   });
   window.addEventListener('keyup', event => {
-    if (pressed.delete(event.code)) queueCommand();
+    if (event.code === 'ShiftLeft' || event.code === 'ShiftRight') updateShift(event);
+    if (pressed.delete(event.code)) {
+      shiftHeld = event.shiftKey;
+      queueCommand();
+    }
   });
   window.addEventListener('blur', stopOnBlur);
   window.addEventListener('pagehide', stopOnBlur);

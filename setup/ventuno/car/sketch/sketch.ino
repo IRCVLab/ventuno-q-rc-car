@@ -37,15 +37,15 @@ constexpr int kRightSteerTravelUs =
 constexpr uint32_t kCalibrationTimeoutMs = 2000;
 constexpr uint32_t kSteeringTestHoldMs = 500;
 constexpr int kFullScale = 255;
-constexpr int kDriveLimitPercent = 30;
+constexpr int kForwardDuty = kFullScale * 60 / 100;  // 153, straight forward only.
 // Round down: 77/255 would exceed 30%. Keep the original low-end response.
-constexpr int kDriveDuty = kFullScale * kDriveLimitPercent / 100;
+constexpr int kDriveDuty = kFullScale * 30 / 100;  // Normal key, reverse and large turns.
 constexpr int kFpvRange = 100;
 constexpr int kInsideReductionPercent = 32;   // Cap the reduction before real-car tuning.
 constexpr int kRampStep = 10;  // Keyboard.
 constexpr int kFpvRise = 4, kFpvLaunchRise = 3, kFpvFall = 32;
 constexpr int kFpvSteerStep = 5;  // Per 20 ms servo frame, including return to center.
-constexpr uint32_t kFpvFreshMs = 140;  // Do not keep accelerating on a delayed packet.
+constexpr uint32_t kDriveFreshMs = 140;  // Do not keep accelerating on a delayed packet.
 constexpr uint32_t kRampIntervalMs = 20;
 constexpr uint32_t kCommandTimeoutMs = 300;
 constexpr uint32_t kReverseDelayMs = 100;
@@ -169,12 +169,19 @@ int forwardTrim(int magnitude) {
 }
 
 int fpvRiseStep() {
-  if (millis() - lastCommandMs >= kFpvFreshMs) return 0;
+  if (millis() - lastCommandMs >= kDriveFreshMs) return 0;
   return duty < 40 || steer != fpvSteerTarget ? kFpvLaunchRise : kFpvRise;
 }
 
+int driveCeiling() {
+  // Maintain the lower limit while the servo is still returning from a turn.
+  if (driveDirection < 0 || abs(steer) >= 30 ||
+      (fpvOwnsDrive && abs(fpvSteerTarget) >= 30)) return kDriveDuty;
+  return kForwardDuty;
+}
+
 void writeDrive(int magnitude) {
-  magnitude = constrain(magnitude, 0, kDriveDuty);
+  magnitude = constrain(magnitude, 0, driveCeiling());
   const int reduction = fpvOwnsDrive ? magnitude * abs(steer) * kInsideReductionPercent / 10000 : 0;
   const int trim = forwardTrim(magnitude);
   int left = magnitude - (steer < 0 ? reduction : 0) - max(0, trim);
@@ -293,7 +300,7 @@ String testSteering(int direction) {
 void applyCommand(int signedDuty, int nextSteer, uint32_t now) {
   commandActive = true;
   lastCommandMs = now;
-  targetDuty = constrain(signedDuty, -kDriveDuty, kDriveDuty);
+  targetDuty = constrain(signedDuty, -kDriveDuty, kForwardDuty);
   if (targetDuty * driveDirection <= 0) brake(now);
   returningToCenter = false;
   if (fpvOwnsDrive) fpvSteerTarget = nextSteer;
@@ -311,7 +318,8 @@ bool setFpvDrive(int nextThrottle, int nextSteer) {
   // Older phones send variable negative values. Any reverse request uses the same duty.
   const int signedDuty = nextThrottle < 0 ? -kDriveDuty
       : (nextThrottle * kFullScale + kFpvRange / 2) / kFpvRange;
-  applyCommand(signedDuty, nextSteer, now);
+  // The Linux guard also sends 30 when pre-limiting a hard turn.
+  applyCommand(nextThrottle == 30 ? kDriveDuty : signedDuty, nextSteer, now);
   return true;
 }
 
@@ -325,8 +333,8 @@ String setDrive(int nextThrottle, int nextSteer) {
     stopDrive(now);
     return String("ERR");
   }
-  // Older keyboard pages can still request triple-tap mode (2).
-  const int signedDuty = min(nextThrottle, 1) * kDriveDuty;
+  // Shift + forward uses the existing high-speed command. Never boost reverse.
+  const int signedDuty = nextThrottle == 2 ? kForwardDuty : nextThrottle * kDriveDuty;
   applyCommand(signedDuty, nextSteer * kFpvRange, now);
 
   noInterrupts();
@@ -401,12 +409,14 @@ void loop() {
     if (requestedDirection == driveDirection) {
       if (fpvOwnsDrive) {
         // Neutral, reversal and timeout already brake immediately. Only smooth
-        // non-zero reductions. Both controllers share the same ceiling.
+        // non-zero reductions. Reverse and turn limits take priority.
         const int goal = abs(targetDuty);
         duty = constrain(goal, duty - kFpvFall, duty + fpvRiseStep());
       } else {
-        duty = min(duty + kRampStep, abs(targetDuty));
+        const int rise = now - lastCommandMs < kDriveFreshMs ? kRampStep : 0;
+        duty = min(duty + rise, abs(targetDuty));
       }
+      duty = min(duty, driveCeiling());
       writeDrive(duty);
     }
     lastRampMs = now;

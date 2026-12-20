@@ -19,7 +19,9 @@
 
 ## 벤투노 미러링 · 실차 전체 복원
 
-[**Windows 미러링 앱**](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoMirror.exe) · [**실차 설치 ZIP**](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-setup-v1.0.8/VentunoQ-Setup-1.0.8.zip) · [보드와 PC 설치 방법](setup/ventuno/README.md) · [미러링 소스](windows/ventuno-mirror)
+[**Windows 미러링 1.1.0 다운로드**](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.1.0/VentunoMirror.exe) · [**실차 설치 ZIP**](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-setup-v1.0.8/VentunoQ-Setup-1.0.8.zip) · [보드와 PC 설치 방법](setup/ventuno/README.md) · [미러링 소스](windows/ventuno-mirror)
+
+**다른 PC에서 기존 차량 화면 열기** — Windows 11 x64 PC를 보드와 같은 공유기에 연결하고 위의 `VentunoMirror.exe`를 실행한다. **연결**을 누르고 보드의 SSH 지문을 대조한 뒤 처음 한 번만 보드 계정 비밀번호를 입력한다. 다음부터는 앱을 열면 바로 연결된다. 화면 안을 클릭하면 키보드와 마우스로 조작할 수 있다. [연결 설정과 문제 해결](setup/ventuno/README.md#2-windows-pc에서-미러링)
 
 새 VENTUNO Q의 Codex에 아래 문장을 전달한다.
 

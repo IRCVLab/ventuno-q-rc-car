@@ -13,8 +13,8 @@ using System.Runtime.InteropServices;
 [assembly: System.Reflection.AssemblyTitle("벤투노 미러링")]
 [assembly: System.Reflection.AssemblyProduct("벤투노 미러링")]
 [assembly: System.Reflection.AssemblyDescription("VENTUNO Q 원격 화면 · Windows x64")]
-[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.0.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.1.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.1.0.0")]
 
 sealed class ScreenControl : AxHost {
     public ScreenControl() : base("1DF7C823-B2D4-4B54-975A-F2AC5D7CF8B8") {}
@@ -36,12 +36,18 @@ sealed class MirrorWindow : Form {
     double aspect=16.0/9;
     string stage;
 
-    static Process Ssh(string args) {
-        return Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory,@"OpenSSH\ssh.exe"),
-            "-T -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=6 -o ServerAliveInterval=4 -o ServerAliveCountMax=2 " + args) {
-            UseShellExecute=false, CreateNoWindow=true, RedirectStandardInput=true,
-            RedirectStandardOutput=true,RedirectStandardError=true,StandardOutputEncoding=Encoding.UTF8
-        });
+    MirrorLink link;
+    readonly Button settings=new Button{ Text="연결 설정",Dock=DockStyle.Bottom,Height=42,Visible=false,
+        Font=new Font("Malgun Gothic",10),BackColor=SystemColors.Control };
+    void Configure() {
+        if(busy || live || closing) return;
+        timer.Stop(); Release(); settings.Visible=false; busy=true;
+        try {
+            MirrorLink choice=MirrorLink.Configure(this,link);
+            if(choice!=null)link=choice;
+        } finally {busy=false;}
+        if(link==null){Close();return;}
+        timer.Start();Open();
     }
     static string Field(string data, string field) {
         Match match=Regex.Match(data,@"(?m)^\s*"+field+@":[ \t]*([^\r\n]+)");
@@ -56,9 +62,18 @@ sealed class MirrorWindow : Form {
         ClientSize=new Size(w,(int)Math.Round(w/aspect));
         MinimumSize=new Size(365,230);
         Icon=Icon.ExtractAssociatedIcon(Path.Combine(Environment.SystemDirectory,"mstsc.exe"));
-        Controls.Add(hint);
+        Controls.Add(hint);Controls.Add(settings);
+        settings.Click+=delegate {Configure();};
         Resize+=delegate { Fit(); };
-        Shown+=delegate {timer.Start(); Open();};
+        Shown+=delegate {
+            if(!MirrorLink.Available) {
+                MessageBox.Show(this,"Windows 선택적 기능에서 OpenSSH 클라이언트를 설치하세요.",NameText);
+                Close();return;
+            }
+            link=MirrorLink.Load();
+            if(link==null || (ModifierKeys & Keys.Control)!=0) Configure();
+            else {timer.Start();Open();}
+        };
         timer.Tick+=delegate {Tick();};
         FormClosing+=delegate {closing=true;timer.Stop();Release();};
     }
@@ -84,7 +99,7 @@ sealed class MirrorWindow : Form {
     }
     void Later(string s) {
         if(closing)return;
-        Release();hint.Visible=true;
+        Release();hint.Visible=true;settings.Visible=true;
         retry=Math.Min(15,3+failures++*2);
         Status(s+"  ·  자동 재연결 대기 중");
     }
@@ -93,12 +108,12 @@ sealed class MirrorWindow : Form {
         busy=true;
         seconds=0;
         try {
+            settings.Visible=false;
             Status("벤투노에 연결 중…");stage="SSH";
             var tmp=new TcpListener(IPAddress.Loopback,0);
             tmp.Start(); int port=((IPEndPoint)tmp.LocalEndpoint).Port; tmp.Stop();
             // A failed bind aborts SSH before the remote command runs. Keep stdin open for the window lifetime.
-            Process p=tunnel=Ssh("-o ExitOnForwardFailure=yes -L 127.0.0.1:"+port+
-                ":127.0.0.1:3389 ventunoq \"LC_ALL=C grdctl status --show-credentials 2>/dev/null && echo END_VQ && cat >/dev/null\"");
+            Process p=tunnel=Process.Start(link.Tunnel(port));
             p.BeginErrorReadLine();
             Task<string> read=Task.Run(delegate {
                 string line; var buffer=new StringBuilder();
@@ -160,7 +175,13 @@ sealed class MirrorWindow : Form {
             }
         } catch(Exception e) {Later("연결 "+e.GetType().Name);}
     }
-    [STAThread] static void Main() {
+    [STAThread] static void Main(string[] args) {
+        SetProcessDPIAware();Application.EnableVisualStyles();
+        string target=Environment.GetEnvironmentVariable("VENTUNO_PROMPT");
+        if(!String.IsNullOrEmpty(target) && args.Length>0) {
+            Environment.ExitCode=MirrorLink.Prompt(String.Join(" ",args).Trim(),target);
+            return;
+        }
         bool first;
         using(var m=new System.Threading.Mutex(true,@"Local\IRCVLab.VentunoMirror",out first)) {
             if(!first) {
@@ -172,7 +193,6 @@ sealed class MirrorWindow : Form {
                     }
                 return;
             }
-            SetProcessDPIAware();Application.EnableVisualStyles();
             Application.Run(new MirrorWindow());
         }
     }

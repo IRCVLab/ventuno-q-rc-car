@@ -1,6 +1,6 @@
-# 실차 복원 1.0.8 · 벤투노 미러링 1.0.0
+# 실차 복원 1.0.8 · 벤투노 미러링 1.1.0
 
-[Windows 앱 받기](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoMirror.exe) · [전체 설치 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-setup-v1.0.8/VentunoQ-Setup-1.0.8.zip) · [휴대폰 앱 1.0.9](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.9/VENTUNO-FPV-10009.apk) · [Windows 소스](../../windows/ventuno-mirror)
+[Windows 앱 받기](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.1.0/VentunoMirror.exe) · [전체 설치 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-setup-v1.0.8/VentunoQ-Setup-1.0.8.zip) · [휴대폰 앱 1.0.9](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.9/VENTUNO-FPV-10009.apk) · [Windows 소스](../../windows/ventuno-mirror)
 
 ## 새 보드의 Codex에 전달할 요청
 
@@ -33,9 +33,20 @@ bash setup/ventuno/restore.sh --verify
 
 ### 2. Windows PC에서 미러링
 
-이미 `ssh -T ventunoq`로 키 인증이 가능한 PC에서는 [벤투노 미러링](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.0.0/VentunoMirror.exe)을 실행한다. 창 안을 클릭하면 키보드와 마우스로 조작한다. HDMI가 있으면 모니터를 공유하고, 없으면 접속 시 1920×1080 가상 화면을 만든다. 창 크기를 바꿔도 화면 비율을 유지한다.
+이미 설정된 차량은 **[VentunoMirror.exe 하나만 다운로드](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.1.0/VentunoMirror.exe)** 한다. Windows 11 x64의 OpenSSH 클라이언트와 기본 원격 데스크톱 구성 요소를 사용한다. 보드 재설치, 기존 PC의 개인 키 복사, 별도 개발 도구 설치는 필요 없다.
 
-처음 연결하는 PC에서는 전체 ZIP을 풀고 Windows 11 x64의 OpenSSH 클라이언트와 기본 원격 데스크톱 구성 요소가 있는지 확인한다. 보드에서 `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`로 지문을 확인한다. ZIP 루트에서 PowerShell로 아래 명령을 실행한다. 호스트 이름이나 계정이 다르면 두 인수를 변경한다.
+1. 새 PC를 보드가 접속한 공유기에 연결한다. 차량 전용 `VENTUNO-Q-…` Wi-Fi는 휴대폰 조종용이어서 PC 미러링을 지원하지 않는다.
+2. 앱을 열고 **연결**을 누른다. 기본 주소는 `ventunoq.local`, 계정은 `arduino`다. 이름으로 찾지 못하면 보드의 공유기 IPv4 주소를 넣는다.
+3. 첫 접속 때 표시된 지문이 보드의 `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` 결과와 같은지 확인한다. 일치할 때만 승인하고 **보드 계정 비밀번호**를 입력한다.
+4. 창 안을 클릭해 키보드와 마우스로 조작한다. HDMI가 연결되어 있으면 모니터 화면을 공유하고, 없으면 1920×1080 가상 화면을 사용한다. 창 크기를 바꿔도 화면 비율을 유지한다.
+
+PC마다 전용 SSH 키를 만들고 보드에 공개 키를 등록한다. 비밀번호는 저장하지 않는다. 같은 Windows 계정에서 다음부터 앱을 열면 자동으로 연결된다. 연결이 끊어지면 자동으로 재시도한다. 기존 `ventunoq` SSH 별칭도 지원한다. 보드나 계정을 바꾸려면 연결 실패 시 **연결 설정**을 누르거나 앱을 완전히 닫고 Ctrl을 누른 채 연다.
+
+PC를 반납하거나 분실했으면 보드의 `~/.ssh/authorized_keys`에서 해당 PC의 공개 키 행만 삭제한다. PC에서 공개 키를 확인할 위치는 `%LOCALAPPDATA%\IRCVLab\VentunoMirror\Pairing\pc-계정@주소\id_ed25519.pub`이다. 개인 키 파일은 공유하지 않는다.
+
+#### 선택 사항 · PC 주행 기록과 바탕화면 바로가기
+
+주행 기록까지 필요한 경우 전체 설치 ZIP을 풀고 ZIP 루트에서 아래 명령을 실행한다. 이 설치기는 별도의 SSH 키와 `ventunoq` 별칭을 사용한다. 호스트 이름이나 계정이 다르면 두 인수를 변경한다.
 
 ```powershell
 .\windows\ventuno-mirror\setup-pc.ps1 -Board ventunoq.local -UserName arduino

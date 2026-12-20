@@ -1,5 +1,7 @@
 """Local FPV diagnostics. The control process only posts small nonblocking datagrams."""
 import json
+from collections import deque
+from statistics import median
 import re
 import subprocess
 import sys
@@ -104,6 +106,7 @@ def evidence(rows):
             if r["event"] == name:
                 return [round((end-r["mono_ns"])/1e6, 1), r.get("args", [])]
     power = [r for r in window if r["event"] == "board_input" and isinstance(r.get("mv"), int)]
+    drive_voltage = next((r for r in reversed(power) if "drive_ns" in r), {})
     times = [r["mono_ns"] for r in power] + [end]
     warnings = list(dict.fromkeys(r["event"] for r in window if
                     r["event"].endswith(("_warning", "_fault", "_failed", "_lost")) or
@@ -115,6 +118,8 @@ def evidence(rows):
                 wheel_count=last("wheel_count"), wheel_command=last("wheel_command"),
                 min_mv=min((r["mv"] for r in power), default=None),
                 last_mv=power[-1]["mv"] if power else None,
+                drive_ns=drive_voltage.get("drive_ns"), base_mv=drive_voltage.get("base_mv"),
+                drive_min_mv=drive_voltage.get("drive_min_mv"), drop_mv=drive_voltage.get("drop_mv"),
                 max_board_ma=max((r["ma"] for r in power if isinstance(r.get("ma"), int)), default=None),
                 samples=len(power), last_sample_age_ms=round((end-times[-2])/1e6, 2) if power else None,
                 max_sample_gap_ms=round(max((b-a for a,b in zip(times,times[1:])), default=0)/1e6,2) if power else None,
@@ -427,6 +432,34 @@ def fast_sample(kind, values):
             (kind == "wheel_command" and any(values[:3])))
 
 
+class DriveVoltage:
+    """Group nearby traction / steering activity. All values are INA232 board input."""
+    def __init__(self):
+        self.idle = deque(maxlen=256)
+        self.start = self.last = self.base = self.low = None
+
+    def motion(self, stamp):
+        if self.start is None:
+            # Leave a margin for the wheel polling delay on keyboard starts.
+            samples = [v for ts, v in self.idle if 220_000_000 <= stamp-ts <= 1_220_000_000]
+            self.base = round(median(samples)) if len(samples) >= 2 else None
+            self.start = stamp
+            self.idle.clear()
+        self.last = max(stamp, self.last or stamp)
+
+    def sample(self, stamp, mv):
+        if self.start is not None and stamp - self.last > 500_000_000:
+            self.start = self.last = self.base = self.low = None
+        if self.start is None:
+            if mv is not None:
+                self.idle.append((stamp, mv))
+            return {}
+        if mv is not None:
+            self.low = mv if self.low is None else min(self.low, mv)
+        drop = None if self.base is None or self.low is None else max(0, self.base-self.low)
+        return dict(drive_ns=self.start, base_mv=self.base, drive_min_mv=self.low, drop_mv=drop)
+
+
 def record():
     import logging.handlers
     import selectors
@@ -485,16 +518,25 @@ def record():
         write("ina_config", time.monotonic_ns(), interval_ms=read(monitor/"update_interval"),
               shunt_uohm=read(monitor/"shunt_resistor"))
     next_sample = next_flush = active_until = fast_until = 0
-    next_input = 0 if monitor else float("inf")
+    voltage = DriveVoltage()
+    next_input = 0
     try:
         while not stop.is_set():
             now = time.monotonic()
+            if now >= next_input and monitor is None:
+                monitor = input_monitor()
+                if monitor is None:
+                    write("input_unavailable", time.monotonic_ns())
+                    next_input = now + 2
             if now >= next_input:
                 stamp = time.monotonic_ns()
                 mv = read(monitor/"in1_input")
                 ma = read(monitor/"curr1_input")
-                write("board_input", stamp, mv=mv, ma=ma, read_us=(time.monotonic_ns()-stamp)//1000)
-                next_input = now + (.005 if now < fast_until else .05 if now < active_until else 2)
+                write("board_input", stamp, mv=mv, ma=ma, read_us=(time.monotonic_ns()-stamp)//1000,
+                      **voltage.sample(stamp, mv))
+                if mv is None:
+                    monitor = None
+                next_input = now + (.005 if now < fast_until else .05 if now < active_until else .2)
             if now >= next_sample:
                 stamp = time.monotonic_ns()
                 readings = {name: read(file) for name, file in inputs.items()}
@@ -518,6 +560,8 @@ def record():
                 except (OSError, ValueError, TypeError):
                     continue
                 driving = fast_sample(kind, values)
+                if driving and (kind != "probe" or any(values[:2])):
+                    voltage.motion(stamp)
                 if driving or kind in ("session", "command", "video_open"):
                     now = time.monotonic()
                     if now >= active_until:

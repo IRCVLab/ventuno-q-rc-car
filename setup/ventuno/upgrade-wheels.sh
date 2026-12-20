@@ -23,6 +23,7 @@ case "$firmware:$recorder" in
     6f9b56c0a30f4e14ae7252befd38cda1567aad221362f976bbd72e3dc05aa8fe:853a044ad9df18718eaff0dd656d5cee0d992fdc5d30ef15c0bd13c60a142407) ;; # 1.0.7
     f2de266b1d4126dd268a148e0d62f7fec8ea760345d6b4cb7e1d5073f507ee0c:853a044ad9df18718eaff0dd656d5cee0d992fdc5d30ef15c0bd13c60a142407) ;; # 1.0.8
     ba4c6f3c05a67fb60beb67f9d2e8a8fe61f839dae9bf5a94fe45c2503f03f422:03a4b7b8992f4a7820bf9bd86a70d367bb6c455eaa82c153b6dbea8f47a9f964) ;; # 1.0.9
+    444df01ea312cbb2638c3feaf5eebca2b1c57be709af2380ad8a6559bf0559c7:03a4b7b8992f4a7820bf9bd86a70d367bb6c455eaa82c153b6dbea8f47a9f964) ;; # 1.0.10
     *) die "Unknown car firmware or recorder" ;;
 esac
 [[ -z $(ss -Hnt state established '( sport = :8742 or sport = :8765 )') ]] || die "Disconnect controllers first"

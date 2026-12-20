@@ -1,6 +1,6 @@
-# 실차 복원 1.0.10 · 벤투노 미러링 1.1.0
+# 실차 복원 1.0.11 · 벤투노 미러링 1.1.0
 
-[Windows 앱 받기](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.1.0/VentunoMirror.exe) · [전체 설치 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-setup-v1.0.10/VentunoQ-Setup-1.0.10.zip) · [휴대폰 앱 1.0.9](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.9/VENTUNO-FPV-10009.apk) · [Windows 소스](../../windows/ventuno-mirror)
+[Windows 앱 받기](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.1.0/VentunoMirror.exe) · [전체 설치 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-setup-v1.0.11/VentunoQ-Setup-1.0.11.zip) · [휴대폰 앱 1.0.9](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.9/VENTUNO-FPV-10009.apk) · [Windows 소스](../../windows/ventuno-mirror)
 
 ## 새 보드의 Codex에 전달할 요청
 
@@ -86,7 +86,7 @@ systemctl --user daemon-reload
 
 ### 휴대폰 가속과 조향
 
-[설치 1.0.10](https://github.com/IRCVLab/ventuno-q-rc-car/releases/tag/ventuno-setup-v1.0.10)의 [STM32 스케치](car/sketch/sketch.ino)는 기존 Android 앱과 함께 쓴다. 스케치에서 약 20 ms마다 다음 제한을 적용한다. 후륜 PWM의 상한은 255 × 0.30을 내림한 76단계(29.8%)다. 앱에서 전진 10%는 26단계, 30~100%는 모두 76단계가 목표다. 예전 키보드의 고속 요청도 같은 상한을 적용한다. 조향 범위와 가속 기울기는 그대로다. 이 상한으로 전류나 실제 속도를 보장할 수는 없다.
+[설치 1.0.11](https://github.com/IRCVLab/ventuno-q-rc-car/releases/tag/ventuno-setup-v1.0.11)의 [STM32 스케치](car/sketch/sketch.ino)는 기존 Android 앱과 함께 쓴다. 스케치에서 약 20 ms마다 다음 제한을 적용한다. 후륜 PWM의 상한은 255 × 0.30을 내림한 76단계(29.8%)다. 앱에서 전진 10%는 26단계, 30~100%는 모두 76단계가 목표다. 예전 키보드의 고속 요청도 같은 상한을 적용한다. 조향 범위와 가속 기울기는 그대로다. 이 상한으로 전류나 실제 속도를 보장할 수는 없다.
 
 | 입력 | STM32 처리 |
 | --- | --- |
@@ -109,9 +109,14 @@ systemctl --user daemon-reload
 
 ### 주행 장애 기록
 
+입력 전압은 유휴 시 약 200 ms, 연결 중에는 약 50 ms, 가속 또는 조향 중에는 5 ms 간격을 목표로 읽는다. 부하와 센서 읽기 시간에 따라 실제 간격은 달라진다. 입력 센서를 찾지 못하면 2초마다 다시 찾는다. 기록은 재부팅 후에도 자동으로 시작한다.
+
+- 주행 중 각 `board_input`에 구간 시작 시각 `drive_ns`, 기준값 `base_mv`, 누적 최저값 `drive_min_mv`, 최대 하락폭 `drop_mv`를 저장한다. 단위는 mV다. 기준값은 첫 조작을 감지하기 1.22초 전부터 0.22초 전까지 정지 표본의 중앙값이다. 유효 표본이 2개 미만이면 기준과 하락폭은 비워 둔다.
+- 마지막 구동·조향 신호 이후 0.5초까지 같은 구간으로 기록한다. 그 사이에 방향을 바꾸면 하나의 구간으로 묶는다. 아주 짧은 전압 강하와 전원이 끊기기 직전의 표본은 놓칠 수 있다. 끊김 분석 시 `--summary`의 마지막 구간 값과 전체 원시 시각을 함께 확인한다.
+
 좌우 A선(D10, D12) 양쪽 에지에서 B선(D11, D13)을 읽는다. D13(PB13)은 전원 버튼 PK13과 EXTI13을 공유하므로 인터럽트를 등록하지 않는다. 양쪽 모두 전기적 한 주기에 2카운트다. 엔코더 변화량은 기록과 전진 직진 보정에 사용한다.
 
-새 보드는 전체 설치를 사용한다. 기존 1.0.5·1.0.6·1.0.7·1.0.8·1.0.9의 경우 모터·서보 전원을 분리한 뒤 아래 명령으로 스케치·키보드 화면·기록기를 함께 교체한다. 다른 판본의 스케치는 자동으로 교체하지 않는다.
+새 보드는 전체 설치를 사용한다. 기존 1.0.5·1.0.6·1.0.7·1.0.8·1.0.9·1.0.10의 경우 모터·서보 전원을 분리한 뒤 아래 명령으로 스케치·키보드 화면·기록기를 함께 교체한다. 다른 판본의 스케치는 자동으로 교체하지 않는다.
 
 ```bash
 bash setup/ventuno/upgrade-wheels.sh --motors-disconnected

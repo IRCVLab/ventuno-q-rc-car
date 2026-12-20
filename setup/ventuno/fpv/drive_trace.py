@@ -111,7 +111,7 @@ def evidence(rows):
                                    "health_restart", "bridge_start", "recorder_stop")))
     return dict(previous_boot=tail["boot"], last_seq=tail["seq"], last_event=tail["event"],
                 last_ns=end, command=last("command"), forwarded=last("rpc_start"),
-                response=last("rpc_result"), frame=last("frame"),
+                response=last("rpc_result"), probe=last("probe"), frame=last("frame"),
                 wheel_count=last("wheel_count"), wheel_command=last("wheel_command"),
                 min_mv=min((r["mv"] for r in power), default=None),
                 last_mv=power[-1]["mv"] if power else None,
@@ -419,6 +419,14 @@ def wheels(stop):
         stop.wait(5)
 
 
+def fast_sample(kind, values):
+    # The keyboard bypasses the FPV server. Ignore the MCU uptime field,
+    # which is nonzero even when the vehicle is completely idle.
+    return (kind == "probe" or
+            (kind == "command" and any(values[:2])) or
+            (kind == "wheel_command" and any(values[:3])))
+
+
 def record():
     import logging.handlers
     import selectors
@@ -494,7 +502,7 @@ def record():
                 next_sample = now + (.050 if now < fast_until else .020 if now < active_until else 2)
             if now >= next_flush:
                 os.fdatasync(log.stream.fileno())
-                next_flush = now + (.080 if now < fast_until else .25 if now < active_until else 5)
+                next_flush = now + (.040 if now < fast_until else .25 if now < active_until else 5)
             if not sel.select(max(0, min(.3, min(next_sample, next_input) - time.monotonic()))):
                 continue
             # Drain pending events before the next potentially slow I2C read.
@@ -509,7 +517,8 @@ def record():
                     break
                 except (OSError, ValueError, TypeError):
                     continue
-                if kind in ("session", "command", "video_open", "probe"):
+                driving = fast_sample(kind, values)
+                if driving or kind in ("session", "command", "video_open"):
                     now = time.monotonic()
                     if now >= active_until:
                         next_sample = now
@@ -517,7 +526,7 @@ def record():
                             next_input = now
                         next_flush = now + .15
                     active_until = now + 2
-                if monitor and (kind == "probe" or (kind == "command" and any(values[:2]))):
+                if monitor and driving:
                     now = time.monotonic()
                     if now >= fast_until:
                         next_input = now

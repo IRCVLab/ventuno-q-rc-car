@@ -40,7 +40,10 @@ constexpr int kDriveDuty = 77;                 // Normal keyboard drive and fixe
 constexpr int kFastForwardDuty = 255;          // Full FPV forward or keyboard triple tap.
 constexpr int kFpvRange = 100;
 constexpr int kInsideReductionPercent = 32;   // Cap the reduction before real-car tuning.
-constexpr int kRampStep = 10;
+constexpr int kRampStep = 10;  // Keyboard.
+constexpr int kFpvRise = 4, kFpvLaunchRise = 3, kFpvFall = 32;
+constexpr int kFpvSteerStep = 5;  // Per 20 ms servo frame, including return to center.
+constexpr uint32_t kFpvFreshMs = 140;  // Do not keep accelerating on a delayed packet.
 constexpr uint32_t kRampIntervalMs = 20;
 constexpr uint32_t kCommandTimeoutMs = 300;
 constexpr uint32_t kReverseDelayMs = 100;
@@ -62,6 +65,9 @@ int steerCenterUs = kSteerCenterUs;
 int targetDuty = 0, steer = 0, driveDirection = 1, duty = 0;
 bool commandActive = false;
 bool fpvOwnsDrive = false;
+int fpvSteerTarget = 0;
+bool returningToCenter = false;
+uint32_t lastSteerMs = 0;
 bool motorPwmFault = false;
 uint32_t lastCommandMs = 0, lastRampMs = 0, stoppedMs = 0;
 uint32_t lastCalibrationMs = 0, steeringTestStartedMs = 0;
@@ -160,11 +166,22 @@ int forwardTrim(int magnitude) {
   return 0;
 }
 
+int fpvRiseStep() {
+  if (millis() - lastCommandMs >= kFpvFreshMs) return 0;
+  return duty < 40 || steer != fpvSteerTarget ? kFpvLaunchRise : kFpvRise;
+}
+
 void writeDrive(int magnitude) {
   const int reduction = fpvOwnsDrive ? magnitude * abs(steer) * kInsideReductionPercent / 10000 : 0;
   const int trim = forwardTrim(magnitude);
-  const int left = magnitude - (steer < 0 ? reduction : 0) - max(0, trim);
-  const int right = magnitude - (steer > 0 ? reduction : 0) - max(0, -trim);
+  int left = magnitude - (steer < 0 ? reduction : 0) - max(0, trim);
+  int right = magnitude - (steer > 0 ? reduction : 0) - max(0, -trim);
+  // Releasing encoder trim or inside-wheel reduction must not bypass the ramp.
+  if (fpvOwnsDrive && magnitude > 0) {
+    const int rise = fpvRiseStep();
+    left = min(left, abs(appliedLeft) + rise);
+    right = min(right, abs(appliedRight) + rise);
+  }
   appliedLeft = driveDirection * left;
   appliedRight = driveDirection * right;
   if (!writeMotor(0, kLeftPwm, kLeftDirection, driveDirection * kLeftDriveSign, left) ||
@@ -173,6 +190,9 @@ void writeDrive(int magnitude) {
     stopMotor(kRightPwm, kRightDirection);
     appliedLeft = appliedRight = 0;
     motorPwmFault = true;
+    fpvOwnsDrive = false;
+    fpvSteerTarget = 0;
+    returningToCenter = steer != 0;
     duty = 0;
     targetDuty = 0;
     commandActive = false;
@@ -214,16 +234,20 @@ void setSteering(int next) {
 
 void stopDrive(uint32_t now) {
   commandActive = false;
+  returningToCenter = (fpvOwnsDrive || returningToCenter) && steer != 0;
+  fpvSteerTarget = 0;
   fpvOwnsDrive = false;
   targetDuty = 0;
   brake(now);
-  setSteering(0);
+  if (!returningToCenter) setSteering(0);
 }
 
 bool previewSteering(int pulse) {
   if (!steeringReady || testingSteering || fpvOwnsDrive ||
       pulse < kCenterMinUs || pulse > kCenterMaxUs) return false;
   stopDrive(millis());
+  returningToCenter = false;
+  steer = 0;
   calibrating = true;
   lastCalibrationMs = millis();
   steering.writeMicroseconds(pulse);
@@ -234,6 +258,8 @@ bool configureSteeringCenter(int center) {
   if (!steeringReady || testingSteering || fpvOwnsDrive ||
       center < kCenterMinUs || center > kCenterMaxUs) return false;
   stopDrive(millis());
+  returningToCenter = false;
+  steer = 0;
   steerCenterUs = center;
   steering.writeMicroseconds(steerCenterUs);
   calibrating = false;
@@ -254,6 +280,7 @@ String testSteering(int direction) {
   }
   if (calibrating || testingSteering || fpvOwnsDrive) return String("BUSY");
   stopDrive(millis());
+  returningToCenter = false;
   setSteering(direction * kFpvRange);
   testingSteering = true;
   steeringTestStartedMs = millis();
@@ -265,7 +292,9 @@ void applyCommand(int signedDuty, int nextSteer, uint32_t now) {
   lastCommandMs = now;
   targetDuty = signedDuty;
   if (targetDuty * driveDirection <= 0) brake(now);
-  setSteering(nextSteer);
+  returningToCenter = false;
+  if (fpvOwnsDrive) fpvSteerTarget = nextSteer;
+  else setSteering(nextSteer);
 }
 
 bool setFpvDrive(int nextThrottle, int nextSteer) {
@@ -350,6 +379,15 @@ void loop() {
   if (commandActive && now - lastCommandMs >= kCommandTimeoutMs) {
     stopDrive(now);
   }
+  if ((fpvOwnsDrive || returningToCenter) && !calibrating && !testingSteering &&
+      now - lastSteerMs >= kRampIntervalMs) {
+    if (steer != fpvSteerTarget) {
+      const int delta = fpvSteerTarget - steer;
+      setSteering(steer + constrain(delta, -kFpvSteerStep, kFpvSteerStep));
+      lastSteerMs = now;
+    }
+    if (steer == 0) returningToCenter = false;
+  }
   if (commandActive && targetDuty != 0 && now - lastRampMs >= kRampIntervalMs) {
     const int requestedDirection = targetDuty > 0 ? 1 : -1;
     if (requestedDirection != driveDirection && now - stoppedMs >= kReverseDelayMs) {
@@ -357,7 +395,15 @@ void loop() {
       writeDrive(0);
     }
     if (requestedDirection == driveDirection) {
-      duty = min(duty + kRampStep, abs(targetDuty));
+      if (fpvOwnsDrive) {
+        // Neutral, reversal and timeout already brake immediately. Only smooth
+        // non-zero reductions. Keep the phone guard's 30% cap during a turn.
+        const int goal = abs(targetDuty);
+        duty = constrain(goal, duty - kFpvFall, duty + fpvRiseStep());
+        if (abs(steer) >= 30) duty = min(duty, kDriveDuty);
+      } else {
+        duty = min(duty + kRampStep, abs(targetDuty));
+      }
       writeDrive(duty);
     }
     lastRampMs = now;

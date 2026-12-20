@@ -134,10 +134,17 @@ class DriveHandler(BaseHTTPRequestHandler):
             with CONTROL_LOCK:
                 self.adjust_steering(command)
             return
-        # Throttle 2 requests fast forward. Steering remains left, center or right.
-        if (not isinstance(command, list) or len(command) != 2
-                or type(command[0]) is not int or command[0] not in (-1, 0, 1, 2)
-                or type(command[1]) is not int or command[1] not in (-1, 0, 1)):
+        # Forward [1, steer, percent] uses 101..200 on the bridge so 1% and 2%
+        # cannot be mistaken for the legacy normal and fast drive codes.
+        if (isinstance(command, list) and len(command) == 3
+                and type(command[0]) is int and command[0] == 1
+                and type(command[2]) is int and 1 <= command[2] <= 100):
+            command = [100 + command[2], command[1]]
+        elif (not isinstance(command, list) or len(command) != 2
+                or type(command[0]) is not int or command[0] not in (-1, 0, 1, 2)):
+            self.reply(400, {"error": "Invalid command"})
+            return
+        if type(command[1]) is not int or command[1] not in (-1, 0, 1):
             self.reply(400, {"error": "Invalid command"})
             return
         try:

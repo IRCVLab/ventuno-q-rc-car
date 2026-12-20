@@ -4,15 +4,39 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VENTUNO Q RC 키보드 조종</title>
 <style>
-  body { max-width: 34rem; margin: 3rem auto; padding: 0 1rem; font: 1rem/1.55 system-ui; }
-  button { padding: .5rem; font: inherit; }
+  body { max-width: 34rem; margin: 1.5rem auto; padding: 0 1rem; font: 1rem/1.55 system-ui; color: #142d38; }
+  h1 { font-size: 1.5rem; margin: 0; }
+  fieldset { border: 1px solid #cddade; border-radius: .75rem; margin: 1rem 0; padding: 1rem; min-width: 0; }
+  #power-panel { background: #f3f8f8; }
+  #power-panel label { display: flex; align-items: center; justify-content: space-between; font-weight: 650; }
+  #power-value { font: 700 1.5rem/1.2 system-ui; font-variant-numeric: tabular-nums; color: #00695c; }
+  #power { width: 100%; margin: .5rem 0; accent-color: #00796b; height: 2rem; cursor: pointer; }
+  .presets { display: flex; gap: .5rem; }
+  .presets button { flex: 1; padding-inline: .2rem; }
+  #power-panel small { display: block; margin-top: .7rem; color: #455d64; }
+  #stop { background: #ab2b28; color: white; border-color: #ab2b28; padding-inline: 2rem; }
+  button { padding: .5rem; font: inherit; cursor: pointer; border: 1px solid #bdced2; color: inherit; background: white; border-radius: .5rem; }
+  button[aria-pressed="true"] { color: white; background: #00695c; border-color: #00695c; }
+  button:disabled, #power:disabled { cursor: default; opacity: .65; }
   #steering-warning { color: #a23700; }
   output { display: block; margin: 1rem 0; font-variant-numeric: tabular-nums; }
 </style>
 <h1>RC카 키보드 조종</h1>
 <p>W/S 또는 ↑/↓ 전후진 · A/D 또는 ←/→ 조향<br>
-  <strong>Shift + W 또는 Shift + ↑ 직진 최대 60%</strong> · 일반 전후진과 회전은 최대 30%<br>
   Space 또는 Esc 정지</p>
+<fieldset id="power-panel" aria-label="전진 출력 설정">
+  <label for="power">전진 출력 <span id="power-value">30%</span></label>
+  <input type="range" id="power" min="0" max="100" step="1" value="30" aria-describedby="power-hint">
+  <div class="presets">
+    <button type="button" data-power="0">0%</button>
+    <button type="button" data-power="30">30%</button>
+    <button type="button" data-power="60">60%</button>
+    <button type="button" data-power="80">80%</button>
+    <button type="button" data-power="100">100%</button>
+  </div>
+  <small id="power-hint">정지 중 0~100% 조절 · 후진과 급조향은 최대 30%<br>
+    <span id="power-save">이 브라우저에 자동 저장</span></small>
+</fieldset>
 <button id="stop" type="button">정지</button>
 <button id="calibrate" type="button">조향 보정</button>
 <p id="status" role="status">키보드 조종 대기 중</p>
@@ -93,11 +117,45 @@
     return [...pressed].some(code => aliases.get(code) === action);
   }
 
-  let shiftHeld = false;
-  function updateShift(event) {
-    if (shiftHeld === event.shiftKey) return;
-    shiftHeld = event.shiftKey;
-    if (held('forward')) queueCommand();
+  const powerPanel = document.querySelector('#power-panel');
+  const power = document.querySelector('#power');
+  const powerValue = document.querySelector('#power-value');
+  const powerSave = document.querySelector('#power-save');
+  const presets = document.querySelectorAll('[data-power]');
+  const powerKey = 'ventuno.keyboard.forwardPercent';
+  let forwardPercent = 30;
+
+  function syncPowerLock() {
+    powerPanel.disabled = Boolean(pressed.size || busy || commandPending || calibration || calibrationBusy || steeringTest);
+  }
+
+  function setPower(value, save = true) {
+    if (!powerPanel.disabled && Number.isInteger(value) && value >= 0 && value <= 100) {
+      forwardPercent = value;
+    }
+    power.value = String(forwardPercent);
+    powerValue.textContent = forwardPercent + '%';
+    power.setAttribute('aria-valuetext', powerValue.textContent);
+    for (const button of presets) {
+      button.setAttribute('aria-pressed', String(button.dataset.power === power.value));
+    }
+    if (save && !powerPanel.disabled) {
+      try { localStorage.setItem(powerKey, power.value); }
+      catch { powerSave.textContent = '저장 불가 · 현재 탭에서만 적용'; }
+    }
+  }
+
+  let savedPower = null;
+  try { savedPower = localStorage.getItem(powerKey); }
+  catch { powerSave.textContent = '저장 불가 · 현재 탭에서만 적용'; }
+  setPower(savedPower === null || savedPower.trim() === '' ? 30 : Number(savedPower), false);
+  power.addEventListener('input', () => setPower(power.valueAsNumber));
+  power.addEventListener('pointerup', () => power.blur());
+  power.addEventListener('keydown', event => {
+    if (event.code === 'Enter') power.blur();
+  });
+  for (const button of presets) {
+    button.addEventListener('click', () => setPower(Number(button.dataset.power)));
   }
 
   function pressDriveKey(code) {
@@ -107,7 +165,6 @@
 
   function clearInput() {
     pressed.clear();
-    shiftHeld = false;
   }
 
   function stop() {
@@ -124,14 +181,17 @@
     if (busy || calibration || steeringTest || (!commandPending && !pressed.size)) return;
     const direction = Number(held('forward')) - Number(held('reverse'));
     const steer = Number(held('right')) - Number(held('left'));
-    const throttle = direction === 1 && shiftHeld && steer === 0 ? 2 : direction;
+    const throttle = direction === 1 ? Math.min(forwardPercent, steer ? 30 : 100) : direction;
     busy = true;
     commandPending = false;
+    syncPowerLock();
     try {
-      const result = await request('/drive', [throttle, steer]);
+      const command = throttle > 0 ? [1, steer, throttle] : [throttle, steer];
+      const result = await request('/drive', command);
       counts.textContent = `엔코더 왼쪽 ${result.left} · 오른쪽 ${result.right}`;
       if (!calibration && !steeringTest && !commandPending) {
-        status.textContent = throttle === 2 ? '직진 · 최대 60%' : (throttle || steer ? '조종 연결됨' : '정지');
+        status.textContent = throttle > 0 ? '전진 · 최대 ' + throttle + '%'
+            : throttle < 0 ? '후진 · 최대 30%' : steer ? '조향 중' : '정지';
       }
     } catch (error) {
       clearInput();
@@ -139,6 +199,7 @@
       if (!calibration && !steeringTest) status.textContent = `조종 중단 · ${error.message}`;
     } finally {
       busy = false;
+      syncPowerLock();
       if (commandPending) send();
     }
   }
@@ -195,6 +256,7 @@
       status.textContent = error.message;
     } finally {
       calibrationBusy = false;
+      syncPowerLock();
     }
   }
 
@@ -214,6 +276,7 @@
       status.textContent = error.message;
     } finally {
       calibrationBusy = false;
+      syncPowerLock();
     }
   }
 
@@ -233,6 +296,7 @@
 
   function endSteeringTest(message) {
     steeringTest = null;
+    syncPowerLock();
     steeringTests.disabled = false;
     calibrationButton.disabled = false;
     status.textContent = message;
@@ -247,6 +311,7 @@
     status.textContent = '서보 테스트 시작 중';
     const test = {request: request('/steering', {action: 'test', direction}), cancelling: false};
     steeringTest = test;
+    syncPowerLock();
     try {
       const {pulse, duration_ms: duration} = await test.request;
       if (test.cancelling) return;
@@ -293,21 +358,16 @@
       if (!event.repeat) runSteeringTest(event.code === 'KeyJ' ? -1 : 1);
       return;
     }
-    if (event.code === 'ShiftLeft' || event.code === 'ShiftRight') {
-      updateShift(event);
-      return;
-    }
+    // Arrow keys adjust a focused slider. Enter or a pointer release finishes editing.
+    if (event.target === power && event.code.startsWith('Arrow')) return;
     if (aliases.has(event.code)) {
       event.preventDefault();
       if (event.repeat || pressed.has(event.code) || calibration || calibrationBusy || steeringTest) return;
-      shiftHeld = event.shiftKey;
       pressDriveKey(event.code);
     }
   });
   window.addEventListener('keyup', event => {
-    if (event.code === 'ShiftLeft' || event.code === 'ShiftRight') updateShift(event);
     if (pressed.delete(event.code)) {
-      shiftHeld = event.shiftKey;
       queueCommand();
     }
   });

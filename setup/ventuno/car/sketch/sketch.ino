@@ -37,7 +37,8 @@ constexpr int kRightSteerTravelUs =
 constexpr uint32_t kCalibrationTimeoutMs = 2000;
 constexpr uint32_t kSteeringTestHoldMs = 500;
 constexpr int kFullScale = 255;
-constexpr int kForwardDuty = kFullScale * 60 / 100;  // 153, straight forward only.
+constexpr int kFpvForwardDuty = kFullScale * 60 / 100;  // Phone and legacy fast key.
+constexpr int kKeyboardPercentBase = 100;  // 101..200 encode 1..100%. Zero is stop.
 // Round down: 77/255 would exceed 30%. Keep the original low-end response.
 constexpr int kDriveDuty = kFullScale * 30 / 100;  // Normal key, reverse and large turns.
 constexpr int kFpvRange = 100;
@@ -177,7 +178,7 @@ int driveCeiling() {
   // Maintain the lower limit while the servo is still returning from a turn.
   if (driveDirection < 0 || abs(steer) >= 30 ||
       (fpvOwnsDrive && abs(fpvSteerTarget) >= 30)) return kDriveDuty;
-  return kForwardDuty;
+  return fpvOwnsDrive ? kFpvForwardDuty : kFullScale;
 }
 
 void writeDrive(int magnitude) {
@@ -300,7 +301,7 @@ String testSteering(int direction) {
 void applyCommand(int signedDuty, int nextSteer, uint32_t now) {
   commandActive = true;
   lastCommandMs = now;
-  targetDuty = constrain(signedDuty, -kDriveDuty, kForwardDuty);
+  targetDuty = constrain(signedDuty, -kDriveDuty, fpvOwnsDrive ? kFpvForwardDuty : kFullScale);
   if (targetDuty * driveDirection <= 0) brake(now);
   returningToCenter = false;
   if (fpvOwnsDrive) fpvSteerTarget = nextSteer;
@@ -329,12 +330,15 @@ String setDrive(int nextThrottle, int nextSteer) {
   if (motorPwmFault && (nextThrottle != 0 || nextSteer == 0)) return String("MOTOR_PWM");
   if (fpvOwnsDrive) return String("ERR");
   const uint32_t now = millis();
-  if (!steeringReady || nextThrottle < -1 || nextThrottle > 2 || nextSteer < -1 || nextSteer > 1) {
+  // Old pages use -1/0/1/2 for reverse, stop, normal and fast forward.
+  const bool forwardPercent = nextThrottle > kKeyboardPercentBase && nextThrottle <= kKeyboardPercentBase + 100;
+  const bool legacy = nextThrottle >= -1 && nextThrottle <= 2;
+  if (!steeringReady || (!legacy && !forwardPercent) || nextSteer < -1 || nextSteer > 1) {
     stopDrive(now);
     return String("ERR");
   }
-  // Shift + forward uses the existing high-speed command. Never boost reverse.
-  const int signedDuty = nextThrottle == 2 ? kForwardDuty : nextThrottle * kDriveDuty;
+  const int signedDuty = forwardPercent ? (nextThrottle - kKeyboardPercentBase) * kFullScale / 100
+      : (nextThrottle == 2 ? kFpvForwardDuty : nextThrottle * kDriveDuty);
   applyCommand(signedDuty, nextSteer * kFpvRange, now);
 
   noInterrupts();

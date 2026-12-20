@@ -8,17 +8,23 @@ dir="$HOME/ventuno-q-rc-car/data/fpv-boot"
 sketch="$car/sketch/sketch.ino"
 trace="$dir/drive_trace.py"
 page="$car/python/keyboard.html"
+server="$car/python/main.py"
 die(){ echo "$*" >&2; exit 1; }
 [[ $# == 1 && $1 == --motors-disconnected && $EUID != 0 ]] || die "Disconnect drive and servo power first. Run as desktop user with --motors-disconnected."
-if cmp -s "$here/car/python/keyboard.html" "$page" && cmp -s "$here/car/sketch/sketch.ino" "$sketch" && cmp -s "$here/fpv/drive_trace.py" "$trace"; then
+if cmp -s "$here/car/python/main.py" "$server" && cmp -s "$here/car/python/keyboard.html" "$page" &&
+   cmp -s "$here/car/sketch/sketch.ino" "$sketch" && cmp -s "$here/fpv/drive_trace.py" "$trace"; then
     exec bash "$here/restore.sh" --verify
 fi
 firmware=$(sha256sum "$sketch" | cut -d' ' -f1)
 recorder=$(sha256sum "$trace" | cut -d' ' -f1)
+if ! cmp -s "$here/car/python/main.py" "$server"; then
+    [[ $(sha256sum "$server" | cut -d' ' -f1) == 3a78de8853a98bf70521d7a6d06b186ec74e890c527c1821c4c7aceae6fe4f9f ]] || die "Unknown keyboard server"
+fi
 if ! cmp -s "$here/car/python/keyboard.html" "$page"; then
     case "$(sha256sum "$page" | cut -d' ' -f1)" in
         8989b95f878a94751f0a1747c06dc9678a2bc5f782007df9362825f9fb360cbc) ;;
         9ae6908a5d51f46c9e61279ce31fde1e085c1c396f7f0609b03edf6a4e5ff012) ;;
+        1aa606a3108eb405213d204803aa7042b8ac502814d8713ca7bf1de92db6f14e) ;;
         *) die "Unknown keyboard page" ;;
     esac
 fi
@@ -29,6 +35,7 @@ case "$firmware:$recorder" in
     ba4c6f3c05a67fb60beb67f9d2e8a8fe61f839dae9bf5a94fe45c2503f03f422:03a4b7b8992f4a7820bf9bd86a70d367bb6c455eaa82c153b6dbea8f47a9f964) ;; # 1.0.9
     444df01ea312cbb2638c3feaf5eebca2b1c57be709af2380ad8a6559bf0559c7:03a4b7b8992f4a7820bf9bd86a70d367bb6c455eaa82c153b6dbea8f47a9f964) ;; # 1.0.10
     444df01ea312cbb2638c3feaf5eebca2b1c57be709af2380ad8a6559bf0559c7:c404700f746a47559b848cbadffcd58cbc0788ebcedcbecfe83e197773e3989d) ;; # 1.0.11
+    4571aae1f777ab9c9991cac3318f59b3ded0488a7d9e82e4ccb7682efee425e7:c404700f746a47559b848cbadffcd58cbc0788ebcedcbecfe83e197773e3989d) ;; # 1.0.12
     *) die "Unknown car firmware or recorder" ;;
 esac
 [[ -z $(ss -Hnt state established '( sport = :8742 or sport = :8765 )') ]] || die "Disconnect controllers first"
@@ -36,13 +43,14 @@ if journalctl --user -b -u ventuno-fpv --no-pager -o cat | grep -E 'session (ope
     die "Disconnect phone first"
 fi
 backup=$(mktemp -d "$dir/previous-wheels.XXXXXXXX")
-cp -p "$sketch" "$trace" "$page" "$backup/"
+cp -p "$sketch" "$trace" "$page" "$server" "$backup/"
 echo "Backup $backup"
 watch=ventuno-wheel-watch.service
 rollback(){
     trap - ERR
     set +e
     systemctl --user stop ventuno-fpv ventuno-drive-trace
+    cp -p "$backup/main.py" "$server"
     cp -p "$backup/keyboard.html" "$page"
     cp -p "$backup/sketch.ino" "$sketch"
     cp -p "$backup/drive_trace.py" "$trace"
@@ -57,6 +65,7 @@ if systemctl --user is-enabled --quiet "$watch" 2>/dev/null; then
 fi
 trap rollback ERR
 systemctl --user stop ventuno-fpv ventuno-drive-trace
+install -m600 "$here/car/python/main.py" "$server"
 install -m600 "$here/car/python/keyboard.html" "$page"
 install -m600 "$here/car/sketch/sketch.ino" "$sketch"
 install -m600 "$here/fpv/drive_trace.py" "$trace"

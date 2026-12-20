@@ -8,12 +8,13 @@
 
 | 작업 | 파일과 확인 사항 |
 | --- | --- |
-| [드라이버 기둥과 서보 받침 전후 3D](hardware/cover/RC-Light.png) | 본체와 조향 한 판은 P1S 218.26 g, P2S 218.17 g이다. [단자가 달린 DC 전원선](hardware/cover/RC-Harness-compare.png)은 배터리 앞과 J5 옆 두 고리에 위에서 한 가닥씩 눌러 끼운다. 조립 3D에서 드라이버, 서보 고정부, DC 전원선을 누르면 확대된다. [회전 가능한 조립 3D](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-MANTA-Flow.html) |
+| [스냅과 전선 고리 변경 전후 3D](hardware/cover/RC-Snap.png) | **섀시·커버·앞범퍼 두 개·뒤범퍼를 한 세트로 교체한다.** 커버, 범퍼, 모터 드라이버는 모두 스냅으로 고정한다. [조립과 해제](hardware/README.md#manta-커버와-배선-정리) |
+| [드라이버 기둥과 서보 받침 전후 3D](hardware/cover/RC-Light.png) | 본체와 조향 한 판은 P1S 217.65 g, P2S 217.56 g이다. [단자가 달린 DC 전원선](hardware/cover/RC-Harness-compare.png)은 배터리 앞과 J5 옆 두 고리에 위에서 한 가닥씩 눌러 끼운다. 조립 3D에서 드라이버, 서보 고정부, DC 전원선을 누르면 확대된다. [회전 가능한 조립 3D](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-MANTA-Flow.html) |
 | [곡면 섀시 변경 전후](hardware/cover/RC-Wheel-Relief.png) | 양쪽 앞바퀴 뒤를 R27.6 mm로 깎았다. [최대 조향 명령표](hardware/steering/steering-commands.csv) · [실차 보정](hardware/steering/README.md#pwm-보정) |
-| [배터리 앞 고리 1개 · 곡면 입구 4.0 mm → 목 1.5 mm](hardware/cover/RC-Harness-compare.png) · [푸시로드 대칭 홈](hardware/cover/RC-Pushrod-Mirror.png) | [기종별 출력 파일](hardware/README.md#출력-파일)에서 **본체와 조향 5개 한 판**을 선택한다. 커버와 범퍼는 별도다. |
-| [케이스 스냅과 단자 창 · 푸시로드 대칭 홈 · 인서트 Ø4.30](hardware/steering/camera-mount-sections.png) | **서포트 포함 P1S 278.16 g · P2S 277.96 g** · [조립과 출력 파일](hardware/README.md#manta-커버와-배선-정리) · [앞뒤 범퍼 전후 3D](hardware/cover/RC_MANTA_Front.png) · [선별 3D 경로](https://noritools.com/embedded-ai-ta/harness) · [단자와 길이](hardware/RC-wiring.csv) |
+| [DC 고리 2개 · 입구 4.77 mm → 목 2.10 mm](hardware/cover/RC-Harness-compare.png) · [푸시로드 대칭 홈](hardware/cover/RC-Pushrod-Mirror.png) | [기종별 출력 파일](hardware/README.md#출력-파일)에서 **본체와 조향 5개 한 판**을 선택한다. 커버와 범퍼는 별도다. |
+| [카메라 너트 받침 14곳과 전방 경량화](hardware/steering/camera-mount-sections.png) | **서포트 포함 P1S 284.12 g · P2S 283.93 g** · [조립과 출력 파일](hardware/README.md#manta-커버와-배선-정리) · [앞뒤 범퍼 전후 3D](hardware/cover/RC_MANTA_Front.png) · [선별 3D 경로](https://noritools.com/embedded-ai-ta/harness) · [단자와 길이](hardware/RC-wiring.csv) |
 | 기존 차체에 조향만 교체 | 조향 5개 판에 양쪽 너클이 포함된다. 너클만 교체할 때는 [좌우 한 쌍](hardware/README.md#출력-파일)을 쓴다. |
-| 조립 모델 열기 | ZIP 전체를 풀고 `CATIA/RC_MG996R_v1_PressDC.CATProduct`를 연다. [조립 STEP](hardware/RC_MG996R_v1_PressDC.stp) · [3D 보기용 GLB](hardware/RC_MG996R_v1_PressDC.glb) |
+| 조립 모델 열기 | ZIP 전체를 풀고 `CATIA/RC_MG996R_v1_Guard.CATProduct`를 연다. [조립 STEP](hardware/RC_MG996R_v1_Guard.stp) · [3D 보기용 GLB](hardware/RC_MG996R_v1_Guard.glb) |
 | 배선 및 동작 확인 | [핀 배치](#차량과-회로)와 [조향각·PWM 보정](hardware/steering/README.md)을 확인한다. 보드 앱과 회로도를 같은 판본으로 사용한다. |
 | 모형 교차로 제작 | [Arduino Uno 일체형 신호등](hardware/traffic-signal-finger/사용법.md)의 설계, 배선, 출력 파일과 코드를 사용한다. [신호등 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/signal-v1.24.0/traffic-signal-finger.zip) |
 

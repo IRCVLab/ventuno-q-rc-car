@@ -7,17 +7,22 @@ car="$HOME/ArduinoApps/ventuno-q-rc-car"
 dir="$HOME/ventuno-q-rc-car/data/fpv-boot"
 sketch="$car/sketch/sketch.ino"
 trace="$dir/drive_trace.py"
+page="$car/python/keyboard.html"
 die(){ echo "$*" >&2; exit 1; }
 [[ $# == 1 && $1 == --motors-disconnected && $EUID != 0 ]] || die "Disconnect drive and servo power first. Run as desktop user with --motors-disconnected."
-if cmp -s "$here/car/sketch/sketch.ino" "$sketch" && cmp -s "$here/fpv/drive_trace.py" "$trace"; then
+if cmp -s "$here/car/python/keyboard.html" "$page" && cmp -s "$here/car/sketch/sketch.ino" "$sketch" && cmp -s "$here/fpv/drive_trace.py" "$trace"; then
     exec bash "$here/restore.sh" --verify
 fi
 firmware=$(sha256sum "$sketch" | cut -d' ' -f1)
 recorder=$(sha256sum "$trace" | cut -d' ' -f1)
+if ! cmp -s "$here/car/python/keyboard.html" "$page"; then
+    [[ $(sha256sum "$page" | cut -d' ' -f1) == 8989b95f878a94751f0a1747c06dc9678a2bc5f782007df9362825f9fb360cbc ]] || die "Unknown keyboard page"
+fi
 case "$firmware:$recorder" in
     ea8a66d9af32e5e0dce8ea1320f897f9d8e875f58c3f499476eb08456d5a3e84:cac738e91f2ccb5c4d1af79154ad1bb0d772355d8124e09b4ee771fb50bd6b90) ;; # 1.0.5/6
     6f9b56c0a30f4e14ae7252befd38cda1567aad221362f976bbd72e3dc05aa8fe:853a044ad9df18718eaff0dd656d5cee0d992fdc5d30ef15c0bd13c60a142407) ;; # 1.0.7
     f2de266b1d4126dd268a148e0d62f7fec8ea760345d6b4cb7e1d5073f507ee0c:853a044ad9df18718eaff0dd656d5cee0d992fdc5d30ef15c0bd13c60a142407) ;; # 1.0.8
+    ba4c6f3c05a67fb60beb67f9d2e8a8fe61f839dae9bf5a94fe45c2503f03f422:03a4b7b8992f4a7820bf9bd86a70d367bb6c455eaa82c153b6dbea8f47a9f964) ;; # 1.0.9
     *) die "Unknown car firmware or recorder" ;;
 esac
 [[ -z $(ss -Hnt state established '( sport = :8742 or sport = :8765 )') ]] || die "Disconnect controllers first"
@@ -25,13 +30,14 @@ if journalctl --user -b -u ventuno-fpv --no-pager -o cat | grep -E 'session (ope
     die "Disconnect phone first"
 fi
 backup=$(mktemp -d "$dir/previous-wheels.XXXXXXXX")
-cp -p "$sketch" "$trace" "$backup/"
+cp -p "$sketch" "$trace" "$page" "$backup/"
 echo "Backup $backup"
 watch=ventuno-wheel-watch.service
 rollback(){
     trap - ERR
     set +e
     systemctl --user stop ventuno-fpv ventuno-drive-trace
+    cp -p "$backup/keyboard.html" "$page"
     cp -p "$backup/sketch.ino" "$sketch"
     cp -p "$backup/drive_trace.py" "$trace"
     arduino-app-cli app restart "$car" && systemctl --user start ventuno-drive-trace ventuno-fpv
@@ -45,6 +51,7 @@ if systemctl --user is-enabled --quiet "$watch" 2>/dev/null; then
 fi
 trap rollback ERR
 systemctl --user stop ventuno-fpv ventuno-drive-trace
+install -m600 "$here/car/python/keyboard.html" "$page"
 install -m600 "$here/car/sketch/sketch.ino" "$sketch"
 install -m600 "$here/fpv/drive_trace.py" "$trace"
 arduino-app-cli app restart "$car"

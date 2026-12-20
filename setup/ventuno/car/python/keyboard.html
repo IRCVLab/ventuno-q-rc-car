@@ -11,7 +11,7 @@
 </style>
 <h1>RC카 키보드 조종</h1>
 <p>W/S 또는 ↑/↓ 전후진 · A/D 또는 ←/→ 조향<br>
-  <strong>고속 전진 (최대 100%)</strong> · W 또는 ↑를 0.6초 안에 세 번 누르고 마지막 키 유지<br>
+  <strong>전진·후진 출력 최대 30%</strong><br>
   Space 또는 Esc 정지</p>
 <button id="stop" type="button">정지</button>
 <button id="calibrate" type="button">조향 보정</button>
@@ -44,9 +44,6 @@
     ['KeyA', 'left'], ['ArrowLeft', 'left'], ['KeyD', 'right'], ['ArrowRight', 'right'],
   ]);
   const pressed = new Set();
-  const boostWindowMs = 600;
-  let forwardTaps = [];
-  let boostKey = null;
   const counts = document.querySelector('#counts');
   const status = document.querySelector('#status');
   let token = '__DRIVE_TOKEN__';
@@ -96,29 +93,13 @@
     return [...pressed].some(code => aliases.get(code) === action);
   }
 
-  function resetBoost() {
-    forwardTaps.length = 0;
-    boostKey = null;
-  }
-
-  function pressDriveKey(code, time) {
-    const action = aliases.get(code);
-    if (action === 'reverse') resetBoost();
-    if (action === 'forward' && !held('forward') && !held('reverse')) {
-      forwardTaps = forwardTaps.filter(tap => time - tap <= boostWindowMs);
-      forwardTaps.push(time);
-      if (forwardTaps.length === 3) {
-        boostKey = code;
-        forwardTaps.length = 0;
-      }
-    }
+  function pressDriveKey(code) {
     pressed.add(code);
     queueCommand();
   }
 
   function clearInput() {
     pressed.clear();
-    resetBoost();
   }
 
   function stop() {
@@ -129,12 +110,11 @@
   function stopOnBlur() {
     if (steeringTest) cancelSteeringTest();
     else if (pressed.size) stop();
-    else resetBoost();
   }
 
   async function send() {
     if (busy || calibration || steeringTest || (!commandPending && !pressed.size)) return;
-    const throttle = boostKey ? 2 : Number(held('forward')) - Number(held('reverse'));
+    const throttle = Number(held('forward')) - Number(held('reverse'));
     const steer = Number(held('right')) - Number(held('left'));
     busy = true;
     commandPending = false;
@@ -142,8 +122,7 @@
       const result = await request('/drive', [throttle, steer]);
       counts.textContent = `엔코더 왼쪽 ${result.left} · 오른쪽 ${result.right}`;
       if (!calibration && !steeringTest && !commandPending) {
-        if (throttle === 2) status.textContent = '고속 전진 · 최대 출력 100%';
-        else status.textContent = throttle || steer ? '조종 연결됨' : '정지';
+        status.textContent = throttle || steer ? '조종 연결됨' : '정지';
       }
     } catch (error) {
       clearInput();
@@ -308,11 +287,10 @@
     if (aliases.has(event.code)) {
       event.preventDefault();
       if (event.repeat || pressed.has(event.code) || calibration || calibrationBusy || steeringTest) return;
-      pressDriveKey(event.code, event.timeStamp);
+      pressDriveKey(event.code);
     }
   });
   window.addEventListener('keyup', event => {
-    if (event.code === boostKey) boostKey = null;
     if (pressed.delete(event.code)) queueCommand();
   });
   window.addEventListener('blur', stopOnBlur);

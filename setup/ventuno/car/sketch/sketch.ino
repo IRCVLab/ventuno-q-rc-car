@@ -36,8 +36,10 @@ constexpr int kRightSteerTravelUs =
     (kRightHornAngle * (kServoMaxUs - kServoMinUs) + kServoAngleSpan / 2) / kServoAngleSpan;
 constexpr uint32_t kCalibrationTimeoutMs = 2000;
 constexpr uint32_t kSteeringTestHoldMs = 500;
-constexpr int kDriveDuty = 77;                 // Normal keyboard drive and fixed FPV reverse.
-constexpr int kFastForwardDuty = 255;          // Full FPV forward or keyboard triple tap.
+constexpr int kFullScale = 255;
+constexpr int kDriveLimitPercent = 30;
+// Round down: 77/255 would exceed 30%. Keep the original low-end response.
+constexpr int kDriveDuty = kFullScale * kDriveLimitPercent / 100;
 constexpr int kFpvRange = 100;
 constexpr int kInsideReductionPercent = 32;   // Cap the reduction before real-car tuning.
 constexpr int kRampStep = 10;  // Keyboard.
@@ -115,7 +117,7 @@ bool writeMotor(size_t pwmIndex, pin_size_t pwmPin, pin_size_t directionPin,
   const pwm_dt_spec &pwm = kMotorPwm[pwmIndex];
   const bool reverse = direction < 0;
   // Equal input levels brake. In reverse, low time on A produces drive.
-  const uint32_t activeNs = kMotorPeriodNs * magnitude / 255;
+  const uint32_t activeNs = kMotorPeriodNs * magnitude / kFullScale;
   const uint32_t pulseNs = reverse ? kMotorPeriodNs - activeNs : activeNs;
   if (pwm_set_dt(&pwm, kMotorPeriodNs, pulseNs) != 0) return false;
   digitalWrite(directionPin, reverse ? HIGH : LOW);
@@ -172,6 +174,7 @@ int fpvRiseStep() {
 }
 
 void writeDrive(int magnitude) {
+  magnitude = constrain(magnitude, 0, kDriveDuty);
   const int reduction = fpvOwnsDrive ? magnitude * abs(steer) * kInsideReductionPercent / 10000 : 0;
   const int trim = forwardTrim(magnitude);
   int left = magnitude - (steer < 0 ? reduction : 0) - max(0, trim);
@@ -290,7 +293,7 @@ String testSteering(int direction) {
 void applyCommand(int signedDuty, int nextSteer, uint32_t now) {
   commandActive = true;
   lastCommandMs = now;
-  targetDuty = signedDuty;
+  targetDuty = constrain(signedDuty, -kDriveDuty, kDriveDuty);
   if (targetDuty * driveDirection <= 0) brake(now);
   returningToCenter = false;
   if (fpvOwnsDrive) fpvSteerTarget = nextSteer;
@@ -307,7 +310,7 @@ bool setFpvDrive(int nextThrottle, int nextSteer) {
   fpvOwnsDrive = true;
   // Older phones send variable negative values. Any reverse request uses the same duty.
   const int signedDuty = nextThrottle < 0 ? -kDriveDuty
-      : (nextThrottle * kFastForwardDuty + kFpvRange / 2) / kFpvRange;
+      : (nextThrottle * kFullScale + kFpvRange / 2) / kFpvRange;
   applyCommand(signedDuty, nextSteer, now);
   return true;
 }
@@ -322,7 +325,8 @@ String setDrive(int nextThrottle, int nextSteer) {
     stopDrive(now);
     return String("ERR");
   }
-  const int signedDuty = nextThrottle == 2 ? kFastForwardDuty : nextThrottle * kDriveDuty;
+  // Older keyboard pages can still request triple-tap mode (2).
+  const int signedDuty = min(nextThrottle, 1) * kDriveDuty;
   applyCommand(signedDuty, nextSteer * kFpvRange, now);
 
   noInterrupts();
@@ -397,10 +401,9 @@ void loop() {
     if (requestedDirection == driveDirection) {
       if (fpvOwnsDrive) {
         // Neutral, reversal and timeout already brake immediately. Only smooth
-        // non-zero reductions. Keep the phone guard's 30% cap during a turn.
+        // non-zero reductions. Both controllers share the same ceiling.
         const int goal = abs(targetDuty);
         duty = constrain(goal, duty - kFpvFall, duty + fpvRiseStep());
-        if (abs(steer) >= 30) duty = min(duty, kDriveDuty);
       } else {
         duty = min(duty + kRampStep, abs(targetDuty));
       }

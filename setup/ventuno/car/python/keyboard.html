@@ -206,7 +206,7 @@
 
   function showSavedSteering({pulses, limited}) {
     const [left, center, right] = pulses;
-    steeringTarget.textContent = `안쪽 바퀴 목표 ±38° · 왼쪽 ${left} / 정면 ${center} / 오른쪽 ${right} µs`;
+    steeringTarget.textContent = `안쪽 ±50° · 바깥쪽 29.60° · 회전 안쪽 후륜 약 41% · 50° 전용 · 왼쪽 ${left} / 정면 ${center} / 오른쪽 ${right} µs`;
     steeringTarget.hidden = false;
     const limitedSides = ['왼쪽', '오른쪽'].filter((_, index) => limited[index]);
     warning.hidden = !limitedSides.length;

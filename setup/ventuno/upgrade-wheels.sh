@@ -6,29 +6,33 @@ here=$(cd "$(dirname "$0")" && pwd)
 car="$HOME/ArduinoApps/ventuno-q-rc-car"
 dir="$HOME/ventuno-q-rc-car/data/fpv-boot"
 sketch="$car/sketch/sketch.ino"
+table="$car/sketch/SteeringTable.h"
 trace="$dir/drive_trace.py"
 page="$car/python/keyboard.html"
 server="$car/python/main.py"
 die(){ echo "$*" >&2; exit 1; }
 [[ $# == 1 && $1 == --motors-disconnected && $EUID != 0 ]] || die "Disconnect drive and servo power first. Run as desktop user with --motors-disconnected."
-if cmp -s "$here/car/python/main.py" "$server" && cmp -s "$here/car/python/keyboard.html" "$page" &&
+if cmp -s "$here/car/sketch/SteeringTable.h" "$table" && cmp -s "$here/car/python/main.py" "$server" && cmp -s "$here/car/python/keyboard.html" "$page" &&
    cmp -s "$here/car/sketch/sketch.ino" "$sketch" && cmp -s "$here/fpv/drive_trace.py" "$trace"; then
     exec bash "$here/restore.sh" --verify
 fi
 firmware=$(sha256sum "$sketch" | cut -d' ' -f1)
 recorder=$(sha256sum "$trace" | cut -d' ' -f1)
 if ! cmp -s "$here/car/python/main.py" "$server"; then
-    [[ $(sha256sum "$server" | cut -d' ' -f1) == 3a78de8853a98bf70521d7a6d06b186ec74e890c527c1821c4c7aceae6fe4f9f ]] || die "Unknown keyboard server"
+    [[ $(sha256sum "$server" | cut -d' ' -f1) == 3a78de8853a98bf70521d7a6d06b186ec74e890c527c1821c4c7aceae6fe4f9f || $(sha256sum "$server" | cut -d' ' -f1) == 354096a63a9b02558df57d1efae168216da70e5e35b672132f57e50663c0e1c8 ]] || die "Unknown keyboard server"
 fi
 if ! cmp -s "$here/car/python/keyboard.html" "$page"; then
     case "$(sha256sum "$page" | cut -d' ' -f1)" in
         8989b95f878a94751f0a1747c06dc9678a2bc5f782007df9362825f9fb360cbc) ;;
         9ae6908a5d51f46c9e61279ce31fde1e085c1c396f7f0609b03edf6a4e5ff012) ;;
         1aa606a3108eb405213d204803aa7042b8ac502814d8713ca7bf1de92db6f14e) ;;
+        f64062c313a7b188a3998e8fd2a262360666258f8f8fd0bd53d03cfe35e21e9f) ;;
         *) die "Unknown keyboard page" ;;
     esac
 fi
+[[ ! -e "$table" ]] || die "Unexpected steering table"
 case "$firmware:$recorder" in
+    d5f90ebf6352215fabc67a50efab74fda1b062ba0da0a8e2bfdc1e56b49c5d48:c404700f746a47559b848cbadffcd58cbc0788ebcedcbecfe83e197773e3989d) ;; # 1.0.13
     ea8a66d9af32e5e0dce8ea1320f897f9d8e875f58c3f499476eb08456d5a3e84:cac738e91f2ccb5c4d1af79154ad1bb0d772355d8124e09b4ee771fb50bd6b90) ;; # 1.0.5/6
     6f9b56c0a30f4e14ae7252befd38cda1567aad221362f976bbd72e3dc05aa8fe:853a044ad9df18718eaff0dd656d5cee0d992fdc5d30ef15c0bd13c60a142407) ;; # 1.0.7
     f2de266b1d4126dd268a148e0d62f7fec8ea760345d6b4cb7e1d5073f507ee0c:853a044ad9df18718eaff0dd656d5cee0d992fdc5d30ef15c0bd13c60a142407) ;; # 1.0.8
@@ -50,6 +54,7 @@ rollback(){
     trap - ERR
     set +e
     systemctl --user stop ventuno-fpv ventuno-drive-trace
+    rm -f -- "$table"
     cp -p "$backup/main.py" "$server"
     cp -p "$backup/keyboard.html" "$page"
     cp -p "$backup/sketch.ino" "$sketch"
@@ -67,6 +72,7 @@ trap rollback ERR
 systemctl --user stop ventuno-fpv ventuno-drive-trace
 install -m600 "$here/car/python/main.py" "$server"
 install -m600 "$here/car/python/keyboard.html" "$page"
+install -m600 "$here/car/sketch/SteeringTable.h" "$table"
 install -m600 "$here/car/sketch/sketch.ino" "$sketch"
 install -m600 "$here/fpv/drive_trace.py" "$trace"
 arduino-app-cli app restart "$car"

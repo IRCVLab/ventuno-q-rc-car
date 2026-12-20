@@ -12,7 +12,7 @@ from arduino.app_utils import Bridge
 PORT = 8765
 PAGE = Path(__file__).with_name("keyboard.html").read_bytes()
 TOKEN = secrets.token_urlsafe(12)
-PROFILE = Path.home() / ".config" / "ventuno-q-rc" / "steering-v1.json"
+PROFILE = Path.home() / ".config" / "ventuno-q-rc" / "steering-turn50.json"
 
 
 def valid_profile(values):
@@ -26,7 +26,7 @@ def steering_profile(values):
     if result == "ERR":
         return None
     left, center, right, limit = map(int, result.split(","))
-    if not valid_profile([left, center, right]) or limit != 42:
+    if not valid_profile([left, center, right]) or limit != 50:
         raise ValueError("Unexpected steering firmware")
     return {"left": left, "center": center, "right": right, "limit": limit}
 

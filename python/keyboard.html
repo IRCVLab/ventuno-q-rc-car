@@ -29,7 +29,7 @@
   <button id="save" type="button" disabled>정지 상태에서 적용·저장</button>
   <button id="reset" type="button" disabled>현재 보드값으로 되돌리기</button>
   <p id="profile" role="status">조종을 시작하면 보드 설정을 읽습니다.</p>
-  <p>A/D는 각 방향 최대 조향입니다. 안쪽 바퀴 목표 42° · 바깥쪽 27.78° (CAD).</p>
+  <p>A/D는 각 방향 최대 조향입니다. 안쪽 50° · 바깥쪽 29.60° (CAD). W/S와 함께 누르면 회전 안쪽 뒷바퀴 출력이 바깥쪽의 약 41%가 됩니다. 50°용 섀시·혼·타이로드 장착 후 사용하세요.</p>
   <p>첫 시험은 바퀴를 띄우고 하세요. 스토퍼를 누르거나 서보가 떨면 즉시 키를 놓고 폭을 줄이세요. 조향 중 Q로 20 µs 축소, E로 설정 끝점까지 복귀합니다. 저장 전에는 키보드에만 적용됩니다.</p>
 </fieldset>
 <output id="steer-pulse" aria-live="off">D9 명령 대기</output>
@@ -96,7 +96,7 @@
       profile.textContent = '각 값은 500~2500 사이 정수이며 중립은 좌우 값 사이여야 합니다.';
       return;
     }
-    if ((l > r || c !== center || l < 1000 || r > 2000) &&
+    if ((l < r || c !== center || l > 2127 || r < 848) &&
         !confirm('실물 서보의 방향과 허용 범위를 확인했나요? 적용하면 즉시 새 중립으로 이동합니다.')) return;
     configure([l, c, r]);
   });

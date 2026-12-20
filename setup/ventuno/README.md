@@ -1,6 +1,6 @@
-# 실차 복원 1.0.13 · 벤투노 미러링 1.1.0
+# 실차 복원 1.0.14 · 벤투노 미러링 1.1.0
 
-[Windows 앱 받기](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.1.0/VentunoMirror.exe) · [전체 설치 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-setup-v1.0.13/VentunoQ-Setup-1.0.13.zip) · [휴대폰 앱 1.0.9](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.9/VENTUNO-FPV-10009.apk) · [Windows 소스](../../windows/ventuno-mirror)
+[Windows 앱 받기](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.1.0/VentunoMirror.exe) · [전체 설치 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/VentunoQ-Setup-1.0.14.zip) · [휴대폰 앱 1.0.9](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.9/VENTUNO-FPV-10009.apk) · [Windows 소스](../../windows/ventuno-mirror)
 
 ## 새 보드의 Codex에 전달할 요청
 
@@ -79,16 +79,16 @@ systemctl --user daemon-reload
 
 | 기준 | 현재 실차 복원 프로필 |
 | --- | --- |
-| 조향 | MG996R, 코드상 안쪽 목표 ±38°, 기본 중립 1500 µs. 루트 설계의 42°와 구분한다. |
+| 조향 | 50° 섀시·혼·타이로드 전용. 안쪽 50° · 바깥쪽 29.60° · 좌 2127 / 중립 1500 / 우 848 µs. 실제 끝점 보정 필요. |
 | 후륜 | 휴대폰 전진은 최대 153/255. 키보드 W·↑는 설정에 따라 0~255/255. 후진·급조향은 최대 76/255. |
-| 제어 | 20 ms마다 앱 최대 4/255, 키보드 최대 10/255 증가, 회전 안쪽 최대 32% 감속, 명령 만료 300 ms |
+| 제어 | 20 ms마다 앱 최대 4/255, 키보드 최대 10/255 증가, 최대 조향 시 안쪽 후륜 PWM 비율 40.5%, 명령 만료 300 ms |
 | 카메라 | 실제 로그에서 CAM0 IMX219 확인. QCOM cam-server와 qtiqmmfsrc 사용. 나머지 포트는 장착 상태에 따라 달라진다. |
 | 자동 실행 | Arduino 기본 앱, FPV·BlueZ 서비스, Codex, GNOME 화면 공유, 키링 열기, HDMI 감지 |
 | 기기별 데이터 | Wi-Fi 인증서·토큰, RDP 인증 정보, SSH 키는 새로 생성한다. 기존 계정, 키링 내용, Wi-Fi 비밀번호, 휴대폰 페어링 기록은 복사하지 않는다. |
 
 ### 휴대폰 가속과 조향
 
-[설치 1.0.13](https://github.com/IRCVLab/ventuno-q-rc-car/releases/tag/ventuno-setup-v1.0.13)의 [STM32 스케치](car/sketch/sketch.ino)는 기존 Android 앱과 함께 쓴다. 스케치에서 약 20 ms마다 다음 제한을 적용한다. 휴대폰의 **최대 구동 출력**은 기본 60%이고 더 낮은 설정은 유지된다. 보드에서 휴대폰 전진 요청을 최대 153/255로 제한한다. 키보드 전진 목표는 설정한 백분율에 255를 곱하고 100으로 나눈 뒤 소수점을 버린 값이다. 30%는 76/255, 60%는 153/255, 100%는 255/255다. Shift는 출력을 바꾸지 않는다. 후진과 큰 조향은 76/255(29.8%) 이내로 제한한다. 조향 범위와 가속 기울기는 그대로다. 이 상한으로 전류나 실제 속도를 보장할 수는 없다.
+[설치 1.0.14](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest)의 [STM32 스케치](car/sketch/sketch.ino)는 기존 Android 앱과 함께 쓴다. 스케치에서 약 20 ms마다 다음 제한을 적용한다. 휴대폰의 **최대 구동 출력**은 기본 60%이고 더 낮은 설정은 유지된다. 보드에서 휴대폰 전진 요청을 최대 153/255로 제한한다. 키보드 전진 목표는 설정한 백분율에 255를 곱하고 100으로 나눈 뒤 소수점을 버린 값이다. 30%는 76/255, 60%는 153/255, 100%는 255/255다. Shift는 출력을 바꾸지 않는다. 후진과 큰 조향은 76/255(29.8%) 이내로 제한한다. 안쪽 목표각은 50°이고 가속 기울기는 유지한다. 이 상한으로 전류나 실제 속도를 보장할 수는 없다.
 
 | 입력 | STM32 처리 |
 | --- | --- |
@@ -118,7 +118,7 @@ systemctl --user daemon-reload
 
 좌우 A선(D10, D12) 양쪽 에지에서 B선(D11, D13)을 읽는다. D13(PB13)은 전원 버튼 PK13과 EXTI13을 공유하므로 인터럽트를 등록하지 않는다. 양쪽 모두 전기적 한 주기에 2카운트다. 엔코더 변화량은 기록과 전진 직진 보정에 사용한다.
 
-새 보드는 전체 설치를 사용한다. 기존 1.0.5·1.0.6·1.0.7·1.0.8·1.0.9·1.0.10·1.0.11·1.0.12의 경우 모터·서보 전원을 분리한 뒤 아래 명령으로 스케치·키보드 화면과 서버·기록기를 함께 교체한다. 다른 판본의 스케치는 자동으로 교체하지 않는다.
+새 보드는 전체 설치를 사용한다. 기존 1.0.5·1.0.6·1.0.7·1.0.8·1.0.9·1.0.10·1.0.11·1.0.12·1.0.13의 경우 모터·서보 전원을 분리한 뒤 아래 명령으로 스케치·키보드 화면과 서버·기록기를 함께 교체한다. 다른 판본의 스케치는 자동으로 교체하지 않는다.
 
 ```bash
 bash setup/ventuno/upgrade-wheels.sh --motors-disconnected

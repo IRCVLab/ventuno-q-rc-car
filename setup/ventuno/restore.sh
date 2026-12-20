@@ -17,7 +17,7 @@ stage(){
     [[ ! -e "$dest" ]] || die "Staging destination already exists"
     mkdir -p "$dest"/{car/{sketch,python},fpv-boot,units,libexec}
     install -m600 "$here/car/app.yaml" "$dest/car/"
-    install -m600 "$here/car/sketch"/sketch.{ino,yaml} "$dest/car/sketch/"
+    install -m600 "$here/car/sketch"/{sketch.ino,sketch.yaml,SteeringTable.h} "$dest/car/sketch/"
     install -m600 "$here/car/python"/{main.py,keyboard.html} "$dest/car/python/"
     install -m600 "$here/fpv"/{fpv,phone_pairing,rc_bridge,drive_trace}.py "$root/board"/{discovery,phone_policy}.py "$dest/fpv-boot/"
     install -m600 "$here/fpv/"*.service "$mirror/ventuno-display-mode.service" "$here/desktop/desktop-unlock.service" "$dest/units/"

@@ -15,8 +15,8 @@ TOKEN = secrets.token_urlsafe(12)
 PAGE = Path(__file__).with_name("keyboard.html").read_bytes().replace(
     b"__DRIVE_TOKEN__", TOKEN.encode()
 )
-STEERING_FILE = Path(__file__).resolve().parents[1] / "data" / "steering-calibration-mg996r.json"
-CENTER_MIN, CENTER_MAX = 1000, 2000
+STEERING_FILE = Path(__file__).resolve().parents[1] / "data" / "steering-calibration-turn50.json"
+CENTER_MIN, CENTER_MAX = 1152, 1873
 DEFAULT_STEERING_CENTER = 1500
 CONTROL_LOCK = Lock()
 

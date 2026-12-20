@@ -1,26 +1,26 @@
 # VENTUNO Q RC카 v1
 
-**최대 안쪽 앞바퀴 42.00° · 바깥쪽 27.78° · 전방 SMG IMX219 160° 두 대 · 3S 배터리 한 팩**
+**최대 안쪽 앞바퀴 50.00° · 바깥쪽 29.60° · 전방 SMG IMX219 160° 두 대 · 3S 배터리 한 팩**
 
 다른 PC와 새 세션은 [main](https://github.com/IRCVLab/ventuno-q-rc-car/tree/main) 및 [최신 릴리스](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest)에서 시작한다.
 
-[벤투노 미러링·실차 복원](setup/ventuno/README.md) · [Android FPV](#android-fpv) · [설계·출력 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-design-current.zip) · [기본 42° 보드 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-setup-v1.0.13/ventuno-rc-app-current.zip) · [실사 회로도](hardware/single-battery-wiring.png) · [차량 제원](hardware/vehicle-spec.md) · [부품표](hardware/bom.csv)
+[벤투노 미러링·실차 복원](setup/ventuno/README.md) · [Android FPV](#android-fpv) · [설계·출력 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-design-current.zip) · [기본 50° 보드 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/ventuno-rc-app-current.zip) · [실사 회로도](hardware/single-battery-wiring.png) · [차량 제원](hardware/vehicle-spec.md) · [부품표](hardware/bom.csv)
 
 | 작업 | 파일과 확인 사항 |
 | --- | --- |
-| [스냅과 전선 고리 변경 전후 3D](hardware/cover/RC-Snap.png) | **섀시·커버·앞범퍼 두 개·뒤범퍼를 한 세트로 교체한다.** 커버, 범퍼, 모터 드라이버는 모두 스냅으로 고정한다. [조립과 해제](hardware/README.md#manta-커버와-배선-정리) |
-| [드라이버 기둥과 서보 받침 전후 3D](hardware/cover/RC-Light.png) | 본체와 조향 한 판은 P1S 217.65 g, P2S 217.56 g이다. [단자가 달린 DC 전원선](hardware/cover/RC-Harness-compare.png)은 배터리 앞과 J5 옆 두 고리에 위에서 한 가닥씩 눌러 끼운다. 조립 3D에서 드라이버, 서보 고정부, DC 전원선을 누르면 확대된다. [회전 가능한 조립 3D](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-MANTA-Flow.html) |
-| [곡면 섀시 변경 전후](hardware/cover/RC-Wheel-Relief.png) | 양쪽 앞바퀴 뒤를 R27.6 mm로 깎았다. [최대 조향 명령표](hardware/steering/steering-commands.csv) · [실차 보정](hardware/steering/README.md#pwm-보정) |
-| [DC 고리 2개 · 입구 4.77 mm → 목 2.10 mm](hardware/cover/RC-Harness-compare.png) · [푸시로드 대칭 홈](hardware/cover/RC-Pushrod-Mirror.png) | [기종별 출력 파일](hardware/README.md#출력-파일)에서 **본체와 조향 5개 한 판**을 선택한다. 커버와 범퍼는 별도다. |
-| [카메라 너트 받침 14곳과 전방 경량화](hardware/steering/camera-mount-sections.png) | **서포트 포함 P1S 284.12 g · P2S 283.93 g** · [조립과 출력 파일](hardware/README.md#manta-커버와-배선-정리) · [앞뒤 범퍼 전후 3D](hardware/cover/RC_MANTA_Front.png) · [선별 3D 경로](https://noritools.com/embedded-ai-ta/harness) · [단자와 길이](hardware/RC-wiring.csv) |
-| 기존 차체에 조향만 교체 | 조향 5개 판에 양쪽 너클이 포함된다. 너클만 교체할 때는 [좌우 한 쌍](hardware/README.md#출력-파일)을 쓴다. |
-| 조립 모델 열기 | ZIP 전체를 풀고 `CATIA/RC_MG996R_v1_Guard.CATProduct`를 연다. [조립 STEP](hardware/RC_MG996R_v1_Guard.stp) · [3D 보기용 GLB](hardware/RC_MG996R_v1_Guard.glb) |
+| [일체형 외장 네 방향](hardware/cover/RC-Bison.png) | **새 섀시와 커버를 세트로 사용한다.** 앞뒤 범퍼가 커버 한 개에 포함된다. 앞 그릴 중앙을 누르고 앞을 든 뒤 앞으로 밀면 분리된다. |
+| [조립과 출력](hardware/README.md) | 커버는 PLA로 뒤쪽이 바닥을 향하도록 출력한다. 서포트 포함 P1S 158.79 g · 7시간 47분, P2S 158.71 g · 7시간 32분이다. |
+| [조향·회전 경로](hardware/steering/README.md) | 안쪽 50.00° · 바깥쪽 29.60° · 앞타이어 외곽 회전직경 약 690 mm. [코너 하중과 궤적](https://noritools.com/embedded-ai-ta/corner-load) |
+| [외장과 조향 변경 전후](hardware/cover/RC-Bison-Compare.png) | [커버 분리 3D 파일](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-BISON.html) · [배선 경로 3D](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-Harness.html) · [배선 길이](hardware/RC-wiring.csv) |
+| [50° 섀시 및 조향 한 판](hardware/README.md#출력-파일) | P1S 219.76 g · 9시간 55분 · P2S 219.67 g · 9시간 48분 |
+| 조향 교체 | 50° 스토퍼가 있는 섀시, 12 mm 혼, 새 타이로드와 같은 버전의 펌웨어를 사용한다. 구형 링크에 새 PWM을 적용하지 않는다. |
+| 조립 모델 열기 | 설계 ZIP 전체를 풀고 CATIA/RC_MG996R_v1_Bison50.CATProduct를 연다. [전체 STEP](hardware/RC_MG996R_v1_Bison50.stp) · [3D 사이트](https://noritools.com/embedded-ai-ta) |
 | 배선 및 동작 확인 | [핀 배치](#차량과-회로)와 [조향각·PWM 보정](hardware/steering/README.md)을 확인한다. 보드 앱과 회로도를 같은 판본으로 사용한다. |
 | 모형 교차로 제작 | [Arduino Uno 일체형 신호등](hardware/traffic-signal-brace38/사용법.md)의 설계, 배선, 출력 파일과 코드를 사용한다. [신호등 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/signal-v1.31.0/traffic-signal-brace38.zip) |
 
 ## 벤투노 미러링 · 실차 전체 복원
 
-[**Windows 미러링 1.1.0 다운로드**](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.1.0/VentunoMirror.exe) · [**실차 설치 ZIP**](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-setup-v1.0.13/VentunoQ-Setup-1.0.13.zip) · [보드와 PC 설치 방법](setup/ventuno/README.md) · [미러링 소스](windows/ventuno-mirror)
+[**Windows 미러링 1.1.0 다운로드**](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.1.0/VentunoMirror.exe) · [**실차 설치 ZIP**](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/VentunoQ-Setup-1.0.14.zip) · [보드와 PC 설치 방법](setup/ventuno/README.md) · [미러링 소스](windows/ventuno-mirror)
 
 **다른 PC에서 기존 차량 화면 열기** — Windows 11 x64 PC를 보드와 같은 공유기에 연결하고 위의 `VentunoMirror.exe`를 실행한다. **연결**을 누르고 보드의 SSH 지문을 대조한 뒤 처음 한 번만 보드 계정 비밀번호를 입력한다. 다음부터는 앱을 열면 바로 연결된다. 화면 안을 클릭하면 키보드와 마우스로 조작할 수 있다. [연결 설정과 문제 해결](setup/ventuno/README.md#2-windows-pc에서-미러링)
 
@@ -28,29 +28,29 @@
 
 > https://github.com/IRCVLab/ventuno-q-rc-car 의 main에서 setup/ventuno/README.md를 읽고 이 차량의 설정을 복원해 줘. 기존 앱과 모터 전원 분리를 확인한 뒤 설치하고 --verify까지 실행해 줘. 주행 명령은 보내지 마.
 
-HDMI 없이 PC 창에서 키보드와 마우스로 보드를 조작할 수 있다. 실차 복원에는 Arduino 기본 앱, 휴대폰 Wi-Fi·블루투스 조종, 화면 공유, 자동 로그인, Codex 자동 시작, 무선 절전 해제가 포함된다. **2026-12-19 실차의 조향 목표는 ±38°**다. 아래 일반 설치와 루트 설계는 42° 기준이므로 실차를 그대로 복원할 때는 위 설치 방법만 사용한다.
+HDMI 없이 PC 창에서 키보드와 마우스로 보드를 조작할 수 있다. 실차 복원에는 Arduino 기본 앱, 휴대폰 Wi-Fi·블루투스 조종, 화면 공유, 자동 로그인, Codex 자동 시작, 무선 절전 해제가 포함된다. 두 보드 앱 모두 50° 기구 전용이다.
 
-[실차 설치 1.0.13](https://github.com/IRCVLab/ventuno-q-rc-car/releases/tag/ventuno-setup-v1.0.13)의 [키보드 페이지](setup/ventuno/car/python/keyboard.html)에서 정지 중 **전진 출력 0~100%**를 1%씩 조절한다. 기본값은 30%다. 설정은 브라우저에 저장되고 W 또는 ↑를 누르면 적용된다. [38° 차량의 STM32 펌웨어](setup/ventuno/car/sketch/sketch.ino)는 키보드 직진 최대 255/255, 휴대폰 직진 최대 60%(153/255), 후진과 큰 조향 최대 30%(76/255)를 적용한다. 제한 대상은 모터 PWM이며 조향 범위는 그대로다. 중립·방향 전환·통신 시간 초과 시 구동은 즉시 끊는다. **바퀴를 띄우고 직진을 시험하던 중 저출력에서도 보드 연결이 끊겼다.** [제어 범위와 시험 조건](setup/ventuno/README.md#휴대폰-가속과-조향)
+[실차 설치 1.0.14](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest)의 [키보드 페이지](setup/ventuno/car/python/keyboard.html)에서 정지 중 **전진 출력 0~100%**를 1%씩 조절한다. 기본값은 30%다. 설정은 브라우저에 저장되고 W 또는 ↑를 누르면 적용된다. [50° 차량의 STM32 펌웨어](setup/ventuno/car/sketch/sketch.ino)는 키보드 직진 최대 255/255, 휴대폰 직진 최대 60%(153/255), 후진과 큰 조향 최대 30%(76/255)를 적용한다. 제한은 모터 PWM에 적용한다. 중립·방향 전환·통신 시간 초과 시 구동은 즉시 끊는다. **바퀴를 띄우고 직진을 시험하던 중 저출력에서도 보드 연결이 끊겼다.** [제어 범위와 시험 조건](setup/ventuno/README.md#휴대폰-가속과-조향)
 
 [**실차 주행 기록지 · 2026-12-20**](RC카_실차_주행_기록지.md) · 배포 후 키보드 전진 100%가 세 차례 관측됐고 주행 중 재부팅은 없었다. 멀티미터로 찾은 D5 단자 접촉 불량과 복구 전후 엔코더, 조향 시 전압, [측정 로그 ZIP](measurements/2026-12-20/drive-logs.zip)을 함께 기록했다.
 
-38° 차량은 전진 직진 중 엔코더에서 앞서는 뒷바퀴의 출력을 자동으로 줄인다. [보정 범위와 시험 결과](setup/ventuno/README.md#전진-직진-보정)
+50° 설치판은 전진 직진 중 엔코더에서 앞서는 뒷바퀴의 출력을 자동으로 줄인다. [보정 범위와 시험 결과](setup/ventuno/README.md#전진-직진-보정)
 
-실차 설치 1.0.13은 보드 입력 전압을 정지 중에도 약 0.2초마다 읽는다. 구동·조향 중에는 출발 전 기준 전압, 구간 최저 전압과 최대 하락폭을 매 표본에 함께 저장한다. 좌우 후륜 엔코더 누적값·변화량과 출력 명령, 휴대폰 입력, STM32 응답, 카메라 상태, 보드 입력 전압·전류와 시스템 상태를 기록한다. 보드 재부팅 시 직전 기록을 보관하고 PC가 재연결되면 빠진 구간을 복구한다. [기록 위치와 해석](setup/ventuno/README.md#주행-장애-기록)
+실차 설치 1.0.14은 보드 입력 전압을 정지 중에도 약 0.2초마다 읽는다. 구동·조향 중에는 출발 전 기준 전압, 구간 최저 전압과 최대 하락폭을 매 표본에 함께 저장한다. 좌우 후륜 엔코더 누적값·변화량과 출력 명령, 휴대폰 입력, STM32 응답, 카메라 상태, 보드 입력 전압·전류와 시스템 상태를 기록한다. 보드 재부팅 시 직전 기록을 보관하고 PC가 재연결되면 빠진 구간을 복구한다. [기록 위치와 해석](setup/ventuno/README.md#주행-장애-기록)
 
 ## Android FPV
 
-[Android APK](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.9/VENTUNO-FPV-10009.apk) · [기본 42° 보드 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-setup-v1.0.13/ventuno-rc-app-current.zip)
+[Android APK](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.9/VENTUNO-FPV-10009.apk) · [기본 50° 보드 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/ventuno-rc-app-current.zip)
 
 **차량 연결** · Android 10 이상에서는 앱을 열고 화면 가운데 **차량 연결**을 한 번 누른다. 앱이 저장된 차량의 **VENTUNO-Q-XXXXXX** Wi-Fi로 연결을 요청한다. 다른 공유기에 연결돼 있거나 모바일 데이터를 쓰고 있어도 된다. 연결이 끝나면 버튼은 사라지고 원본 비율로 영상이 나온다.
 
-**첫 등록** · [실차 복원 1.0.13](setup/ventuno/README.md) 구성을 사용한다. 처음에는 블루투스에서 **ventunoq**와 페어링하고 Android의 주변 기기 및 Wi-Fi 연결 요청을 허용한다. Wi-Fi가 꺼져 있으면 앱이 여는 시스템 패널에서 켠다. 차량 IP와 비밀번호는 입력하지 않는다. 등록 후에는 저장된 차량을 직접 요청하므로 평소 블루투스가 꺼져 있어도 된다. 보드의 공개망은 인터넷을 제공하지 않는다.
+**첫 등록** · [실차 복원 1.0.14](setup/ventuno/README.md) 구성을 사용한다. 처음에는 블루투스에서 **ventunoq**와 페어링하고 Android의 주변 기기 및 Wi-Fi 연결 요청을 허용한다. Wi-Fi가 꺼져 있으면 앱이 여는 시스템 패널에서 켠다. 차량 IP와 비밀번호는 입력하지 않는다. 등록 후에는 저장된 차량을 직접 요청하므로 평소 블루투스가 꺼져 있어도 된다. 보드의 공개망은 인터넷을 제공하지 않는다.
 
 다른 경로로 이미 조종 중일 때는 **☰ → 차량 전용 Wi-Fi 연결**로 전환한다. 전용망 연결을 직접 요청한 경우에는 블루투스 조종으로 넘어가지 않는다. 앱을 벗어나거나 연결을 해제하면 조종을 중단한다. 다시 연결할 때는 레버를 중립에서 시작한다.
 
 **주행 전 확인** · MDD3A 입력은 [제조사 사양상 4~16 V](https://www.cytron.io/c-motor-driver/c-stepper-driver/p-3amp-4v-16v-dc-motor-driver-2-channels)다. J8을 드라이버에 연결한 구성에는 24 V를 인가하지 않는다. 전원을 분리한 상태에서 배선을 확인한다.
 
-가로 화면에 카메라 프레임 전체를 원본 비율로 표시한다. 기본 배치에서 왼쪽 세로 레버는 전진·후진, 오른쪽 가로 레버는 좌우 방향을 조작한다. 레버를 민 만큼 출력과 방향이 바뀌고 손을 떼면 중립으로 돌아간다. 회전 안쪽 후륜은 조향량에 따라 구동 PWM을 최대 32% 줄인다. STM32는 유효 명령을 300 ms 동안 받지 못하면 구동을 멈추고 조향을 중립으로 돌린다.
+가로 화면에 카메라 프레임 전체를 원본 비율로 표시한다. 기본 배치에서 왼쪽 세로 레버는 전진·후진, 오른쪽 가로 레버는 좌우 방향을 조작한다. 레버를 민 만큼 출력과 방향이 바뀌고 손을 떼면 중립으로 돌아간다. 회전 안쪽 후륜은 조향량에 따라 감속해 최대 조향에서 바깥쪽 PWM의 약 40.5%를 쓴다. STM32는 유효 명령을 300 ms 동안 받지 못하면 구동을 멈추고 조향을 중립으로 돌린다.
 
 ![Android FPV 주행 화면](android/screenshots/drive.png)
 
@@ -94,13 +94,13 @@ fpv_dir="${XDG_DATA_HOME:-$HOME/.local/share}/ventuno-fpv"
 
 **설정 → 업데이트 설치 허용**에서 Android 설치 권한을 켠다. 자동 업데이트를 켜 두면 앱을 실행할 때 조종 연결이 없는 상태에서 GitHub의 새 서명 APK를 확인한다. **업데이트 확인**으로 바로 확인할 수도 있다.
 
-[최대각·회전 궤적·PWM 보정](hardware/steering/README.md) · [서보 혼 각도 → 좌우 앞바퀴각 LUT](hardware/steering/wheel-angles.csv) · [변경 전후 3D 비교](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-3D-compare.html)
+[최대각·회전 궤적·PWM 보정](hardware/steering/README.md) · [서보 혼 각도 → 좌우 앞바퀴각 LUT](hardware/steering/wheel-angles.csv) · [변경 전후 3D 비교](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-Bison-Compare.png)
 
 ## 키보드 주행
 
-**38° 실차**는 보드에서 `http://localhost:8765/`를 열고 **전진 출력**을 조절한다. [실차 키보드 사용법](setup/ventuno/README.md#3-휴대폰과-키보드)을 참고한다.
+**50° 실차용 설치판**는 보드에서 `http://localhost:8765/`를 열고 **전진 출력**을 조절한다. [실차 키보드 사용법](setup/ventuno/README.md#3-휴대폰과-키보드)을 참고한다.
 
-App Lab에서 [기본 42° 보드 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-setup-v1.0.13/ventuno-rc-app-current.zip)을 가져오면 키보드 주행도 사용할 수 있다. Git으로 실행할 때는 아래 명령을 사용한다.
+App Lab에서 [기본 50° 보드 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/ventuno-rc-app-current.zip)을 가져오면 키보드 주행도 사용할 수 있다. Git으로 실행할 때는 아래 명령을 사용한다.
 
 ```sh
 git clone --depth 1 --filter=blob:none --sparse https://github.com/IRCVLab/ventuno-q-rc-car.git
@@ -116,14 +116,14 @@ arduino-app-cli app start "$PWD"
 | 입력 | 동작 |
 | --- | --- |
 | `W` / `S` 또는 `↑` / `↓` | 누르고 있는 동안 전진 / 후진 |
-| `A` / `D` 또는 `←` / `→` | 누른 즉시 좌 / 우 최대 조향 (안쪽 42° 목표) |
+| `A` / `D` 또는 `←` / `→` | 누른 즉시 좌 / 우 최대 조향 (안쪽 50° 목표) |
 | 조향 키 + `E` / `Q` | 보드에 설정한 끝점 안에서 조향 폭 20 µs 늘림 / 줄임. W/S는 계속 사용 가능 |
 | `Space` | 구동 정지, 조향 중립 |
 | `Esc` | 정지 및 조종 해제 |
 
-A/D와 FPV 스틱 양 끝은 같은 42° 목표를 쓴다. D9 기본 명령은 좌 1000, 중립 1500, 우 2000 µs다. 실제 바퀴각은 [좌·중립·우 보정](hardware/steering/README.md#pwm-보정)이 필요하다. 첫 시험은 차체를 띄워 진행한다. 정지 상태에서 세 값을 적용·저장하면 보드 앱이 시작할 때 다시 불러온다. 스토퍼를 계속 누르지 않도록 조정한다.
+A/D와 좌우 방향키는 안쪽 바퀴의 CAD 목표 ±50°를 요청한다. W/S와 함께 누르면 회전 안쪽 후륜 PWM은 바깥쪽의 약 40.5%로 내려간다. 기본 펄스는 좌 2127 · 중립 1500 · 우 848 µs다. 조립 후 바퀴를 띄우고 중립과 방향, 스토퍼 직전의 끝점을 보정한다.
 
-기본 42° 보드 앱의 테스트 듀티는 약 30%이며 출발 때 서서히 올린다. 탭이 포커스를 잃으면 조종을 해제한다. STM32는 유효 명령이 300ms 동안 없으면 구동을 멈추고 조향을 중립으로 돌린다. 조종 코드는 앱을 시작할 때마다 새로 발급된다.
+기본 50° 보드 앱의 테스트 듀티는 약 30%이며 출발 때 서서히 올린다. 탭이 포커스를 잃으면 조종을 해제한다. STM32는 유효 명령이 300ms 동안 없으면 구동을 멈추고 조향을 중립으로 돌린다. 조종 코드는 앱을 시작할 때마다 새로 발급된다.
 
 [STM32 스케치](sketch/sketch.ino)에서 모터 방향은 `kLeftDriveSign`과 `kRightDriveSign`, 엔코더 부호는 `kLeftEncoderSign`과 `kRightEncoderSign`으로 조정한다. [Python 서버](python/main.py)가 [조종 화면](python/keyboard.html)과 STM32를 연결해 양쪽 엔코더 누적값을 표시한다. 두 후륜 모두 A선 양쪽 에지에서 B선 상태로 방향을 읽는다(전기적 한 주기에 2카운트). 전원 버튼과 인터럽트 번호가 겹치는 D13은 입력으로만 쓴다.
 

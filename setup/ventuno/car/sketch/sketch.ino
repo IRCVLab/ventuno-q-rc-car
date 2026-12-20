@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include <Arduino_HardwareServo.h>
+#include "SteeringTable.h"
 #include <Arduino_RouterBridge.h>
 #include <zephyr/drivers/pwm.h>
 #include <zephyrPinctrl.h>
@@ -23,17 +24,10 @@ constexpr uint32_t kMotorPeriodNs = PWM_HZ(20000);
 // Verify polarity and steering center with the chassis lifted.
 constexpr int kLeftDriveSign = 1, kRightDriveSign = -1;
 constexpr int kLeftEncoderSign = 1, kRightEncoderSign = -1;
-constexpr int kSteerCenterUs = 1500, kSteerSign = -1;  // Longer pulses turn this car left.
-constexpr int kCenterMinUs = 1000, kCenterMaxUs = 2000;
-// Nominal 180-degree MG996R at 50 Hz. Trim only shifts zero, not the pulse/degree ratio.
-constexpr int kServoMinUs = 500, kServoMaxUs = 2500;
-constexpr int kServoAngleSpan = 18000;
-// tools/steering_geometry.py --inner -38 0 38, in hundredths of a degree.
-constexpr int kLeftHornAngle = 6020, kRightHornAngle = 7692;
-constexpr int kLeftSteerTravelUs =
-    (kLeftHornAngle * (kServoMaxUs - kServoMinUs) + kServoAngleSpan / 2) / kServoAngleSpan;
-constexpr int kRightSteerTravelUs =
-    (kRightHornAngle * (kServoMaxUs - kServoMinUs) + kServoAngleSpan / 2) / kServoAngleSpan;
+constexpr int kSteerCenterUs = kDefaultCenterUs;
+constexpr int kServoMinUs = kSteerMinUs, kServoMaxUs = kSteerMaxUs;
+constexpr int kCenterMinUs = kServoMinUs + (kDefaultCenterUs - kDefaultRightUs);
+constexpr int kCenterMaxUs = kServoMaxUs - (kDefaultLeftUs - kDefaultCenterUs);
 constexpr uint32_t kCalibrationTimeoutMs = 2000;
 constexpr uint32_t kSteeringTestHoldMs = 500;
 constexpr int kFullScale = 255;
@@ -42,7 +36,6 @@ constexpr int kKeyboardPercentBase = 100;  // 101..200 encode 1..100%. Zero is s
 // Round down: 77/255 would exceed 30%. Keep the original low-end response.
 constexpr int kDriveDuty = kFullScale * 30 / 100;  // Normal key, reverse and large turns.
 constexpr int kFpvRange = 100;
-constexpr int kInsideReductionPercent = 32;   // Cap the reduction before real-car tuning.
 constexpr int kRampStep = 10;  // Keyboard.
 constexpr int kFpvRise = 4, kFpvLaunchRise = 3, kFpvFall = 32;
 constexpr int kFpvSteerStep = 5;  // Per 20 ms servo frame, including return to center.
@@ -183,13 +176,15 @@ int driveCeiling() {
 
 void writeDrive(int magnitude) {
   magnitude = constrain(magnitude, 0, driveCeiling());
-  const int reduction = fpvOwnsDrive ? magnitude * abs(steer) * kInsideReductionPercent / 10000 : 0;
+  // Apply the same open-loop differential in either direction, keyboard or FPV.
+  const int inside = (magnitude * kRearRatio[abs(steer)] + kSteerScale / 2) / kSteerScale;
+  const int reduction = magnitude - inside;
   const int trim = forwardTrim(magnitude);
   int left = magnitude - (steer < 0 ? reduction : 0) - max(0, trim);
   int right = magnitude - (steer > 0 ? reduction : 0) - max(0, -trim);
   // Releasing encoder trim or inside-wheel reduction must not bypass the ramp.
-  if (fpvOwnsDrive && magnitude > 0) {
-    const int rise = fpvRiseStep();
+  if (magnitude > 0) {
+    const int rise = fpvOwnsDrive ? fpvRiseStep() : kRampStep;
     left = min(left, abs(appliedLeft) + rise);
     right = min(right, abs(appliedRight) + rise);
   }
@@ -219,8 +214,12 @@ void brake(uint32_t now) {
 }
 
 int requestedSteeringPulse(int amount) {
-  const int travel = amount < 0 ? kLeftSteerTravelUs : kRightSteerTravelUs;
-  return steerCenterUs + amount * kSteerSign * travel / kFpvRange;
+  static_assert(kFpvRange == 100, "Regenerate steering lookup for a different range");
+  const int index = constrain(abs(amount), 0, kFpvRange);
+  const int fraction = amount < 0 ? kLeftTravel[index] : kRightTravel[index];
+  const int delta = (amount < 0 ? kDefaultLeftUs : kDefaultRightUs) - kDefaultCenterUs;
+  const int travel = (abs(delta) * fraction + kSteerScale / 2) / kSteerScale;
+  return steerCenterUs + (delta < 0 ? -travel : travel);
 }
 
 int steeringPulse(int amount) {

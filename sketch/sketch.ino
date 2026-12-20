@@ -17,9 +17,8 @@ constexpr int kLeftDriveSign = 1, kRightDriveSign = -1;
 constexpr int kLeftEncoderSign = 1, kRightEncoderSign = -1;
 // A/D, the legacy two-argument RPC and the FPV stick share these endpoints.
 int steerLeftUs = kDefaultLeftUs, steerCenterUs = kDefaultCenterUs, steerRightUs = kDefaultRightUs;
-constexpr int kDriveDuty = 77;                 // 30% of 255
+constexpr int kDriveDuty = 255 * 30 / 100;  // Stay within 30% on both apps.
 constexpr int kFpvRange = 100;
-constexpr int kInsideReductionPercent = 32;   // Cap the reduction before real-car tuning.
 constexpr int kRampStep = 10;
 constexpr uint32_t kRampIntervalMs = 20;
 constexpr uint32_t kCommandTimeoutMs = 300;
@@ -76,7 +75,9 @@ void writeMotor(pin_size_t pwmPin, pin_size_t directionPin, int direction, int m
 int appliedLeft = 0, appliedRight = 0;
 
 void writeDrive(int magnitude) {
-  const int reduction = fpvOwnsDrive ? magnitude * abs(steer) * kInsideReductionPercent / 10000 : 0;
+  // Apply the same open-loop differential in either direction, keyboard or FPV.
+  const int inside = (magnitude * kRearRatio[abs(steer)] + kSteerScale / 2) / kSteerScale;
+  const int reduction = magnitude - inside;
   const int left = steer < 0 ? magnitude - reduction : magnitude;
   const int right = steer > 0 ? magnitude - reduction : magnitude;
   appliedLeft = driveDirection * left;
@@ -168,7 +169,17 @@ String setKeyboardDrive(int nextThrottle, int nextSteer, int pulseUs) {
     stopDrive(now);
     return String("ERR");
   }
-  applyCommand(nextThrottle * kFpvRange, nextSteer * kFpvRange, pulseUs, now);
+  // Q/E can temporarily trim a keyboard endpoint. Match the differential to
+  // the closest actual pulse, also for reversed or asymmetric calibration.
+  int actual = 0;
+  if (nextSteer && pulseUs != steerCenterUs) {
+    int best = abs(steerCenterUs - pulseUs);
+    for (int i = 1; i <= kFpvRange; ++i) {
+      const int error = abs(proportionalSteeringPulse(nextSteer * i) - pulseUs);
+      if (error <= best) { best = error; actual = nextSteer * i; }
+    }
+  }
+  applyCommand(nextThrottle * kFpvRange, actual, pulseUs, now);
 
   noInterrupts();
   const int32_t left = leftEncoder.count, right = rightEncoder.count;

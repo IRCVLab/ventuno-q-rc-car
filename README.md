@@ -8,11 +8,11 @@
 
 | 작업 | 파일과 확인 사항 |
 | --- | --- |
-| [일체형 외장 네 방향](hardware/cover/RC-Bison.png) | **새 섀시와 커버를 세트로 사용한다.** 앞뒤 범퍼가 커버 한 개에 포함된다. 앞 그릴 중앙을 누르고 앞을 든 뒤 앞으로 밀면 분리된다. |
-| [조립과 출력](hardware/README.md) | 커버는 PLA로 뒤쪽이 바닥을 향하도록 출력한다. 서포트 포함 P1S 158.79 g · 7시간 47분, P2S 158.71 g · 7시간 32분이다. |
+| [일체형 외장 네 방향](hardware/cover/RC-Bison.png) | **새 섀시와 커버를 세트로 사용한다.** 앞뒤 범퍼가 커버 한 개에 포함된다. [커버 고정 위치](hardware/cover/RC-Bison-Locks.png)에서 앞 버튼과 뒤 고리 두 곳을 확인할 수 있다. |
+| [조립과 출력](hardware/README.md) | 커버는 PLA로 뒤쪽이 바닥을 향하도록 출력한다. 서포트 포함 P1S 150.27 g · 7시간 34분, P2S 150.18 g · 7시간 12분이다. |
 | [조향·회전 경로](hardware/steering/README.md) | 안쪽 50.00° · 바깥쪽 29.60° · 앞타이어 외곽 회전직경 약 690 mm. [코너 하중과 궤적](https://noritools.com/embedded-ai-ta/corner-load) |
-| [외장과 조향 변경 전후](hardware/cover/RC-Bison-Compare.png) | [커버 분리 3D 파일](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-BISON.html) · [배선 경로 3D](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-Harness.html) · [배선 길이](hardware/RC-wiring.csv) |
-| [50° 섀시 및 조향 한 판](hardware/README.md#출력-파일) | P1S 219.76 g · 9시간 55분 · P2S 219.67 g · 9시간 48분 |
+| [외장과 고정부 변경 전후](hardware/cover/RC-Bison-Compare.png) | [커버 분리 3D 파일](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-BISON.html) · [배선 경로 3D](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-Harness.html) · [배선 길이](hardware/RC-wiring.csv) |
+| [50° 섀시 및 조향 한 판](hardware/README.md#출력-파일) | P1S 224.21 g · 10시간 10분 · P2S 224.12 g · 10시간 4분 |
 | 조향 교체 | 50° 스토퍼가 있는 섀시, 12 mm 혼, 새 타이로드와 같은 버전의 펌웨어를 사용한다. 구형 링크에 새 PWM을 적용하지 않는다. |
 | 조립 모델 열기 | 설계 ZIP 전체를 풀고 CATIA/RC_MG996R_v1_Bison50.CATProduct를 연다. [전체 STEP](hardware/RC_MG996R_v1_Bison50.stp) · [3D 사이트](https://noritools.com/embedded-ai-ta) |
 | 배선 및 동작 확인 | [핀 배치](#차량과-회로)와 [조향각·PWM 보정](hardware/steering/README.md)을 확인한다. 보드 앱과 회로도를 같은 판본으로 사용한다. |

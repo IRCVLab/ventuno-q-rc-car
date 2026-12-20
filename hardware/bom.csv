@@ -14,7 +14,7 @@
 전장,전방 카메라,SMG IMX219 8MP · 12538383 · CAMERA0 좌/CAMERA2 우 · 헤드램프 간격 104 mm · 대각 160°,2,SMG_IMX219_160_12538383_REF
 전장,후방 카메라,IMX577 B0488 · CAMERA1,1,Rear_IMX577_B0488_Top_Holes
 배선,전원 하네스,XT60 → J5 DC 케이블 및 J8 → MDD3A VB± 한 세트,1,Harness_Power_SplitRing
-배선,전방 카메라 FFC,300 mm · 22핀 0.5 mm ↔ 15핀 1.0 mm · 실물 핀맵/접점 방향 확인,2,CSI_FFC_IMX219_Lamp52
+배선,전방 카메라 FFC,300 mm · 22핀 0.5 mm ↔ 15핀 1.0 mm · 실물 핀맵/접점 방향 확인,2,CSI_FFC_IMX219_Lamp52_Low
 배선,후방 카메라 FFC,CAMERA1 · 보드 측 22핀 0.5 mm · 모듈 측 규격 확인,1,FFC_CAMERA1_Rear_IMX577_Upper_Exit
 배선,모터 드라이버 신호 커넥터,CH254 1×6 · 5VO 비움 · 실차 조립품,1,실차 배선도 참조
 배선,모터 제어 하네스,실차 사진 기준 M1A/D3·M2A/D5 흰색 · M1B/D4·M2B/D6 빨강 · 신호 GND 노랑,1,Harness_MDD3A_Guided
@@ -40,4 +40,4 @@
 체결,후방 카메라 너트,M2 육각 너트 · 옆벽 4.38 mm · 입구 5.38 mm · 아래 받침,2,M2_Rear_Camera_Captive_Hex_Nut
 체결,보드 받침 인서트,파일럿 Ø4.30 mm · M3 열압입 · 외경 4.6 mm · 길이 3 mm,4,M3_Heat_Set_D4p6_L3
 체결,보드 고정 나사,M3×8 낮은머리 DIN 7984,4,M3x8_Low_Head_DIN7984
-선택 외장,BISON 앞뒤 범퍼 일체형 커버,노면에서 지붕까지 170 mm · 앞 버튼 1곳과 고정 고리 2개 · PLA Ø0.4 · 0.20 mm 레이어,1,RC_Bison_Pickup
+선택 외장,BISON 앞뒤 범퍼 일체형 커버,노면에서 지붕까지 163 mm · 앞 버튼 1곳과 고정 고리 2개 · PLA Ø0.4 · 0.20 mm 레이어,1,RC_Bison_Pickup

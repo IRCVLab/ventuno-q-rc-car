@@ -1,4 +1,8 @@
-# VENTUNO Q RC카 v1
+# VENTUNO Q RC카
+
+<!-- rc-parts -->
+**[CAD 조립 확인](hardware/README.md#부품별-버전)** · 섀시 v1 · 왼쪽 너클 v1 · 오른쪽 너클 v1 · 타이로드 v1 · 푸시로드 v1 · 서보 혼 v1 · 커버 v2
+<!-- /rc-parts -->
 
 **최대 안쪽 앞바퀴 50.00° · 바깥쪽 29.60° · 전방 SMG IMX219 160° 두 대 · 3S 배터리 한 팩**
 
@@ -8,10 +12,10 @@
 
 | 작업 | 파일과 확인 사항 |
 | --- | --- |
-| [일체형 외장 네 방향](hardware/cover/RC-Bison.png) | **새 섀시와 커버를 세트로 사용한다.** 앞뒤 범퍼가 커버 한 개에 포함된다. [커버 고정 위치](hardware/cover/RC-Bison-Locks.png)에서 앞 버튼과 뒤 고리 두 곳을 확인할 수 있다. |
-| [조립과 출력](hardware/README.md) | 커버는 PLA로 뒤쪽이 바닥을 향하도록 출력한다. 서포트 포함 P1S 150.27 g · 7시간 34분, P2S 150.18 g · 7시간 12분이다. |
+| [일체형 외장 네 방향](hardware/cover/RC-Bison.png) | **위 조합의 섀시는 그대로 쓰고 커버만 교체할 수 있다.** 앞뒤 범퍼가 커버 한 개에 포함된다. [커버 고정 위치](hardware/cover/RC-Bison-Locks.png)에서 앞 버튼과 뒤 고리 두 곳을 확인할 수 있다. |
+| [픽업 커버 상세](hardware/cover/RC-Pickup.png) | 앞뒤 범퍼 일체형 커버에 평지붕, 뒷창 보강벽과 좌우 적재함 레일을 적용했다. [P2S 파란 PLA](hardware/print/3MF/P2S/RC_Bison_Cover_P2S_v2.3mf) · [P1S PLA](hardware/print/3MF/P1S/RC_Bison_Cover_P1S_v2.3mf) · [조립과 출력](hardware/README.md). 커버는 슬라이스 전 편집용 3MF로 제공한다. |
 | [조향·회전 경로](hardware/steering/README.md) | 안쪽 50.00° · 바깥쪽 29.60° · 앞타이어 외곽 회전직경 약 690 mm. [코너 하중과 궤적](https://noritools.com/embedded-ai-ta/corner-load) |
-| [외장과 고정부 변경 전후](hardware/cover/RC-Bison-Compare.png) | [커버 분리 3D 파일](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-BISON.html) · [배선 경로 3D](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-Harness.html) · [배선 길이](hardware/RC-wiring.csv) |
+| [평지붕과 적재함 변경 전후](hardware/cover/RC-Bison-Compare.png) | [커버 분리 3D 파일](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-BISON.html) · [배선 경로 3D](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-Harness.html) · [배선 길이](hardware/RC-wiring.csv) |
 | [50° 섀시 및 조향 한 판](hardware/README.md#출력-파일) | P1S 224.21 g · 10시간 10분 · P2S 224.12 g · 10시간 4분 |
 | 조향 교체 | 50° 스토퍼가 있는 섀시, 12 mm 혼, 새 타이로드와 같은 버전의 펌웨어를 사용한다. 구형 링크에 새 PWM을 적용하지 않는다. |
 | 조립 모델 열기 | 설계 ZIP 전체를 풀고 CATIA/RC_MG996R_v1_Bison50.CATProduct를 연다. [전체 STEP](hardware/RC_MG996R_v1_Bison50.stp) · [3D 사이트](https://noritools.com/embedded-ai-ta) |

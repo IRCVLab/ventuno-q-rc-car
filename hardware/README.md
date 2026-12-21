@@ -1,5 +1,11 @@
 # RC카 최신 설계와 출력 파일
 
+**공개판 rc-v1.0.33 · BISON 33D**
+
+섀시 v3와 커버 v4를 함께 쓴다. 직전 공개판 rc-v1.0.32의 섀시 v2와 커버 v3에서 두 부품이 바뀌었다. 33A~33C는 미배포 검토본이다. 같은 이름의 검토 파일은 사용하지 않는다. [부품별 STEP 해시](part-versions.json)로 공개판을 확인할 수 있다.
+
+검토본 33C에서 33D로 넘어갈 때는 [단면도 X = 14](steering/steering-stop-sections.png)에 보이는 앞쪽 과누름 정지턱 두 곳의 아래쪽 45° 경사면만 조정했다. 좌우 경사면을 수직 방향으로 0.65 mm 높여 안쪽 모서리에 남던 0.45 mm 돌기를 없앴다. 좌우에서 각각 21.80 mm³를 깎았고, 재료를 더한 곳은 없다. 뒤 고리 받침과 버튼의 정지 위치는 그대로다.
+
 <!-- rc-parts -->
 ## 부품별 버전
 
@@ -7,13 +13,13 @@
 
 | 부품 | 버전 | 다운로드 |
 | --- | --- | --- |
-| 섀시 | **v2** | [STEP](print/STEP/Chassis_MG996R_Turn50_v2.stp) · [STL](print/STL/Chassis_MG996R_Turn50_v2.stl) |
+| 섀시 | **v3** | [STEP](print/STEP/Chassis_MG996R_Turn50_v3.stp) · [STL](print/STL/Chassis_MG996R_Turn50_v3.stl) |
 | 왼쪽 너클 | **v1** | [STEP](print/STEP/Knuckle_L_730_v1.stp) · [STL](print/STL/Knuckle_L_730_v1.stl) |
 | 오른쪽 너클 | **v1** | [STEP](print/STEP/Knuckle_R_730_v1.stp) · [STL](print/STL/Knuckle_R_730_v1.stl) |
 | 타이로드 | **v1** | [STEP](print/STEP/Tie_Rod_Turn50_v1.stp) · [STL](print/STL/Tie_Rod_Turn50_v1.stl) |
 | 푸시로드 | **v2** | [STEP](print/STEP/Pushrod_Mirror_662_v2.stp) · [STL](print/STL/Pushrod_Mirror_662_v2.stl) |
 | 서보 혼 | **v1** | [STEP](print/STEP/MG996R_25T_Turn50_v1.stp) · [STL](print/STL/MG996R_25T_Turn50_v1.stl) |
-| 커버 | **v3** | [STEP](print/STEP/RC_Bison_Pickup_v3.stp) · [STL](print/STL/RC_Bison_Pickup_v3.stl) |
+| 커버 | **v4** | [STEP](print/STEP/RC_Bison_Pickup_v4.stp) · [STL](print/STL/RC_Bison_Pickup_v4.stl) |
 | 왼쪽 옆창 | **v1** | [STEP](print/STEP/RC_Bison_Glass_L_v1.stp) · [STL](print/STL/RC_Bison_Glass_L_v1.stl) |
 | 오른쪽 옆창 | **v1** | [STEP](print/STEP/RC_Bison_Glass_R_v1.stp) · [STL](print/STL/RC_Bison_Glass_R_v1.stl) |
 
@@ -46,14 +52,14 @@ ZIP을 전부 푼 뒤 [외장 포함 조립품](catia/RC_MG996R_v1_Bison50.CATPr
 
 | 플레이트 | P1S | P2S |
 | --- | --- | --- |
-| **본체와 조향 5개 한 판** | [편집용 3MF](print/3MF/P1S/RC_IMX219_Complete_P1S_chassisv2-leftv1-rightv1-tiev1-pushv2-hornv1.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Complete_P1S_chassisv2-leftv1-rightv1-tiev1-pushv2-hornv1.gcode.3mf) · 233.27 g · 8시간 50분 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Complete_P2S_chassisv2-leftv1-rightv1-tiev1-pushv2-hornv1.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Complete_P2S_chassisv2-leftv1-rightv1-tiev1-pushv2-hornv1.gcode.3mf) · 233.18 g · 8시간 57분 |
-| 본체 1개 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Chassis_P1S_v2.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Chassis_P1S_v2.gcode.3mf) · 212.77 g · 7시간 57분 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Chassis_P2S_v2.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Chassis_P2S_v2.gcode.3mf) · 212.67 g · 8시간 4분 |
+| **본체와 조향 5개 한 판** | [편집용 3MF](print/3MF/P1S/RC_IMX219_Complete_P1S_chassisv3-leftv1-rightv1-tiev1-pushv2-hornv1.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Complete_P1S_chassisv3-leftv1-rightv1-tiev1-pushv2-hornv1.gcode.3mf) · 238.81 g · 9시간 7분 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Complete_P2S_chassisv3-leftv1-rightv1-tiev1-pushv2-hornv1.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Complete_P2S_chassisv3-leftv1-rightv1-tiev1-pushv2-hornv1.gcode.3mf) · 238.71 g · 9시간 15분 |
+| 본체 1개 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Chassis_P1S_v3.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Chassis_P1S_v3.gcode.3mf) · 218.30 g · 8시간 15분 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Chassis_P2S_v3.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Chassis_P2S_v3.gcode.3mf) · 218.21 g · 8시간 22분 |
 | 조향 5개 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Steering_P1S_leftv1-rightv1-tiev1-pushv2-hornv1.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Steering_P1S_leftv1-rightv1-tiev1-pushv2-hornv1.gcode.3mf) · 20.60 g · 0시간 59분 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Steering_P2S_leftv1-rightv1-tiev1-pushv2-hornv1.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Steering_P2S_leftv1-rightv1-tiev1-pushv2-hornv1.gcode.3mf) · 20.50 g · 1시간 1분 |
 | 좌우 너클 교체용 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Knuckles_P1S_v1.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Knuckles_P1S_v1.gcode.3mf) · 8.16 g · 0시간 32분 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Knuckles_P2S_v1.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Knuckles_P2S_v1.gcode.3mf) · 8.07 g · 0시간 34분 |
 
 P1S와 P2S 모두 Generic PLA, Ø0.4 mm 노즐, 0.20 mm Standard, Textured PEI 55°C 및 자동 서포트를 사용했다. 부품별 벽 수만 보강했다. 장비와 소재가 다르면 편집용 3MF에서 다시 슬라이스한다.
 
-[차체 STEP](print/STEP/Chassis_MG996R_Turn50_v2.stp) · [차체 STL](print/STL/Chassis_MG996R_Turn50_v2.stl) · [나머지 STEP](print/STEP/) · [나머지 STL](print/STL/)
+[차체 STEP](print/STEP/Chassis_MG996R_Turn50_v3.stp) · [차체 STL](print/STL/Chassis_MG996R_Turn50_v3.stl) · [나머지 STEP](print/STEP/) · [나머지 STL](print/STL/)
 
 ## 변경 부위와 조립
 
@@ -65,24 +71,24 @@ P1S와 P2S 모두 Generic PLA, Ø0.4 mm 노즐, 0.20 mm Standard, Textured PEI 5
 
 ## BISON 커버와 배선 정리
 
-[커버 고정 위치 확대](cover/RC-Bison-Locks.png) · [변경 전후](cover/RC-Bison-Compare.png) · [커버 STEP](print/STEP/RC_Bison_Pickup_v3.stp) · [커버 STL](print/STL/RC_Bison_Pickup_v3.stl)
+[커버 고정 위치 확대](cover/RC-Bison-Locks.png) · [변경 전후](cover/RC-Bison-Compare.png) · [커버 STEP](print/STEP/RC_Bison_Pickup_v4.stp) · [커버 STL](print/STL/RC_Bison_Pickup_v4.stl)
 
 [선별 3D 경로](https://noritools.com/embedded-ai-ta/harness) · [단자와 중심선 길이](RC-wiring.csv) · [오프라인 3D](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-Harness.html)
 
-커버와 앞뒤 범퍼를 한 덩어리로 출력한다. 외장 크기는 길이 249.3 × 폭 170.0 × 높이 100.25 mm다. 운전석 형상을 유지하며 지붕을 7 mm 내려 지면부터 163 mm가 됐다. 전방 카메라는 Ø27.4 mm 원형 개구 안에 있고 테두리 외경은 36.4 mm다. 열린 적재함의 길이는 67.6 mm, 양쪽 레일 사이의 중앙 폭은 120.4 mm다. 전후로 갈수록 레일 뿌리가 넓어진다. 옆창 아래와 바퀴 사이는 열려 있다.
+커버와 앞뒤 범퍼를 한 덩어리로 출력한다. 외장 크기는 길이 249.3 × 폭 170.0 × 높이 101.4 mm다. 커버 최하단은 지면에서 61.6 mm 위에 있다. 운전석 형상을 유지하며 지붕을 7 mm 내려 지면부터 163 mm가 됐다. 전방 카메라는 Ø27.4 mm 원형 개구 안에 있고 테두리 외경은 36.4 mm다. 열린 적재함의 길이는 67.6 mm, 양쪽 레일 사이의 중앙 폭은 120.4 mm다. 전후로 갈수록 레일 뿌리가 넓어진다. 옆창 아래와 바퀴 사이는 열려 있다.
 
 | 플레이트 | P1S | P2S |
 | --- | --- | --- |
-| 커버 1개 · PLA | [P1S 배치용 3MF](print/3MF/P1S/RC_Bison_Cover_P1S_v3.3mf) | [P2S 파란색 배치용 3MF](print/3MF/P2S/RC_Bison_Cover_P2S_v3.3mf) |
-| 검정 옆창 두 개 · PLA | [P1S 옆창](print/3MF/P1S/RC_Bison_Glass_P1S_v1.3mf) | [P2S 옆창](print/3MF/P2S/RC_Bison_Glass_P2S_v1.3mf) |
+| 커버 1개 · PLA | [P1S 배치용 3MF](print/3MF/P1S/RC_Bison_Cover_P1S_v4.3mf) · [검수용 슬라이스](print/GCODE/P1S/RC_Bison_Cover_P1S_v4.gcode.3mf) | [P2S 파란색 배치용 3MF](print/3MF/P2S/RC_Bison_Cover_P2S_v4.3mf) · [검수용 슬라이스](print/GCODE/P2S/RC_Bison_Cover_P2S_v4.gcode.3mf) |
+| 검정 옆창 두 개 · PLA | [P1S 옆창](print/3MF/P1S/RC_Bison_Glass_P1S_v1.3mf) · [검수용 슬라이스](print/GCODE/P1S/RC_Bison_Glass_P1S_v1.gcode.3mf) | [P2S 옆창](print/3MF/P2S/RC_Bison_Glass_P2S_v1.3mf) · [검수용 슬라이스](print/GCODE/P2S/RC_Bison_Glass_P2S_v1.gcode.3mf) |
 
 [커버 상세 3D](cover/RC-Pickup.png)에서 원형 카메라, 4단 그릴과 보조등 테두리, 보닛 돌출선, 도어 손잡이, 후미등과 테일게이트 형상을 볼 수 있다. 모두 커버와 한 몸이다. 지붕 화살표를 메우고 뒷창 아래 가로대를 4.3 mm에서 10.3 mm로 높였다. 중앙 밑단 폭은 1.65 mm에서 6.85 mm로 늘렸다. 53.3° 경사로 가로대와 밑단을 연결하고 하부에 리본이 지나가는 공간을 확보했다. 가로대 아래 리본의 최소 간격은 3.45 mm, 전체 커버와 리본의 최소 간격은 1.05 mm다. 적재함 양쪽 레일은 높이 6.4 mm, 중앙부 폭 4.8 mm다.
 
-**[검정 옆창 조립도](cover/RC-Windows.png)** · 커버 v3와 별도로 좌우 한 쌍을 바깥면이 베드에 닿게 출력한다. P1S 10.39 g, P2S 10.30 g이다. 안쪽 스프링 아래 1 mm 틈에 약 35 mm 길이의 브리지가 있다. 처짐으로 붙지 않았는지 세 곳을 살짝 눌러 복귀를 확인한다. 붙은 상태로 밀어 넣으면 걸쇠가 부러질 수 있다.
+**[검정 옆창 조립도](cover/RC-Windows.png)** · 커버 v4와 별도로 좌우 한 쌍을 바깥면이 베드에 닿게 출력한다. P1S 10.39 g, P2S 10.30 g이다. 안쪽 스프링 아래 1 mm 틈에 약 35 mm 길이의 브리지가 있다. 처짐으로 붙지 않았는지 세 곳을 살짝 눌러 복귀를 확인한다. 붙은 상태로 밀어 넣으면 걸쇠가 부러질 수 있다.
 
 커버를 벗긴 상태에서 창의 긴 경사를 앞바퀴 쪽으로 맞춘다. 안쪽 창틀을 받치고 바깥에서 위 한 곳과 아래 두 곳을 고르게 눌러 세 턱이 모두 안쪽 모서리를 넘었는지 본다. 턱의 걸림은 0.50 mm, 깊이 여유는 0.15 mm다. 외부 해제부가 없는 일회 조립용이며 실물 이탈 하중은 측정 전이다. 그 다음 커버를 섀시에 끼운다.
 
-**커버와 옆창은 배치용 3MF만 제공한다.** 커버는 지붕이 베드에 닿는다. 기본 벽 2겹, 앞판과 뒤 걸쇠 5겹, 창 기둥 보강부 3겹이다. 뒤 고리와 가이드, 뒷유리 양쪽 기둥, 앞판과 손잡이 뿌리를 보강했다. 검수 슬라이스는 서포트 포함 P1S 232.65 g · 10시간 19분, P2S 232.45 g · 10시간 29분이다.
+**커버와 옆창은 편집용 3MF와 검수용 슬라이스를 함께 제공한다.** 커버는 지붕이 베드에 닿는다. 기본 벽 2겹, 앞판 5겹, 뒤 걸쇠 8겹, 창 기둥 보강부 3겹이다. 뒤 고리와 가이드, 뒷유리 양쪽 기둥, 앞판과 손잡이 뿌리를 보강했다. 검수 슬라이스는 서포트 포함 P1S 236.14 g · 10시간 25분, P2S 235.66 g · 10시간 35분이다.
 
 ## 장착과 분리
 
@@ -90,7 +96,9 @@ P1S와 P2S 모두 Generic PLA, Ø0.4 mm 노즐, 0.20 mm Standard, Textured PEI 5
 2. 양쪽 인코더선은 후륜 지지대 → 측면 뒤 → 측면 앞 고리의 아래쪽으로 보낸다. 오른쪽 위에는 드라이버 제어선 5가닥을 넣는다. 왼쪽 J8 전원선은 VB±에 연결할 자유단을 측면 뒤 → 후륜 지지대 순으로 고리 안에 통과시킨 후 연결한다. 후륜 지지대 고리는 왼쪽 6가닥, 오른쪽 9가닥을 잡는다. 모터 출력선은 뒤쪽 단자로 직결한다.
 3. **XT60 → J5 전원선은 양끝에 단자가 달린 채로 끼운다.** 전원이 분리된 상태에서 메인보드를 얹기 전에 작업한다. 검정선 중간을 고리 축과 나란히 놓고 배터리 앞 중앙 고리 위에서 누른다. 왼쪽의 높은 J5 전용 고리에도 같은 방법으로 넣는다. 검정선을 바닥에 안착시킨 뒤 빨강선을 한 가닥씩 같은 순서로 넣는다. 두 턱이 원위치로 돌아왔는지 확인한다. 차량을 들어 올리고 오른쪽 배터리 탭 끝을 아래로 눌러 팩을 오른쪽에서 밀어 넣는다. 탭을 놓아 팩을 고정한다. 두 고리 사이와 J5 쪽에 전선이 처지지 않게 길이를 맞춘다. 분리할 때는 배터리 탭을 누른다. 전선은 인코더 Ø1.05 mm, 제어 Ø1.25 mm, 서보 Ø1.35 mm, 전원 Ø2.4 mm를 가정했다. 실물 외경과 고정력은 미확인이다. CSV는 여유분을 제외한 중심선 길이다. 남는 선은 조향부와 타이어에서 멀리 둔다.
 4. 전방 카메라 리본 두 가닥의 윗부분을 높이 121.2 mm에 맞춰 라우팅한다. 이 경로의 커버 여유는 최소 1.05 mm다. 남는 리본이 위로 솟거나 눌리지 않도록 확인한다.
-5. **장착**할 때는 커버를 결합 위치보다 약 9.7 mm 앞으로 두고 약 5 mm 높게 내린다. 카메라를 원형 구멍에 맞추며 5.2 mm 뒤로 밀고 뒤를 먼저 낮춘다. 앞을 든 채 뒤로 4.5 mm 더 밀어 두 고리를 받침 밑에 넣는다. 중앙 버튼을 누르고 앞을 내린 뒤 놓는다. 버튼이 돌아왔는지, 앞뒤 세 곳이 모두 걸렸는지 확인한다.
-6. **분리**할 때는 전원을 끄고 외부 케이블을 뺀다. 두 카메라 사이 버튼을 차 안쪽으로 누르면서 앞을 약 5 mm 들고 앞으로 4.5 mm 밀어 뒤 고리를 푼다. 버튼을 놓고 뒤를 들어 수평을 맞춘 다음 앞으로 5.2 mm 더 밀어 렌즈를 빼고 수직으로 들어 올린다. 뒤 고리가 걸린 채로 위로 당기지 않는다.
+5. **장착**할 때는 커버를 결합 위치보다 약 9.7 mm 앞으로 두고 약 5 mm 높게 내린다. 카메라를 원형 구멍에 맞추며 5.2 mm 뒤로 밀고 뒤를 먼저 낮춘다. 앞을 든 채 뒤로 3.5 mm 더 밀어 두 고리를 받침 밑에 넣는다. 중앙 버튼을 누르고 앞을 내리면서 뒤로 1 mm 더 민 다음 버튼을 놓는다. 버튼이 돌아왔는지, 앞뒤 세 곳이 모두 걸렸는지 확인한다.
+6. **분리**할 때는 전원을 끄고 외부 케이블을 뺀다. 차를 받쳐 놓고 두 카메라 사이 버튼을 차 안쪽으로 약 2.2 mm 누르면서 앞을 약 5 mm 드는 동안 앞으로 1 mm, 그 상태에서 3.5 mm 더 밀어 뒤 고리를 푼다. 버튼을 놓고 뒤를 들어 수평을 맞춘 다음 앞으로 5.2 mm 더 밀어 렌즈를 빼고 수직으로 들어 올린다. 뒤 고리가 걸린 채로 위로 당기지 않는다.
 
-앞은 섀시 버튼 밑동 폭 32 mm, 커버 받침 폭 36 mm다. 앞 걸림 면적은 14.2 × 1.65 = 23.43 mm², 뒤는 한 곳당 11.4 × 2.50 = 28.50 mm²다. 뒤 고리 턱 두께는 3 mm다. 걸림면 간격 0.35 mm와 버튼 이동 2.08 mm를 가정한 CAD 수치다. 세 지점에 하중이 균등하게 걸린다는 보장은 없다. 버튼 복귀, 실물 체결력, 반복 내구성과 충격 유지력은 출력 후 확인해야 한다.
+앞 버튼의 탄성부는 20.4 × 2.5 mm이고 뿌리에 C1.8을 더했다. 앞 걸림턱은 위로 당길 때 안쪽으로 미끄러져 풀리는 것을 줄이도록 역경사를 줬다. 수평 투영 겹침은 앞 29.2 × 1.80 = 52.56 mm², 뒤 한 곳당 11.4 × 3.40 = 38.76 mm²다. 뒤 턱 끝 두께는 4.15 mm이고 배선 옆 세로부는 5.0 mm다. 섀시 뒤 받침에는 벽 9겹을 지정했다. 앞 버튼 입구 폭은 28.4 mm다. 앞 버튼을 걸림턱 높이에서 2.40 mm 누르면 뒷면이 좌우 정지턱에 닿는다. 해제 이동 목표는 2.20 mm다. 스토퍼까지 세게 밀지 않는다. 위아래 유격은 앞 0.64 mm, 뒤 0.35 mm로 뒤가 먼저 걸린다.
+
+면적은 CAD의 겹침 기준이며 실제 접촉 면적과 다를 수 있다. 하부 질량 추정 범위의 상한 1.93 kg을 적용하면 정하중은 약 18.9 N이다. 인쇄 방향, 층간 접착, 반복 사용에 따른 유지력은 실물로 확인해야 한다. 체결 후 세 곳이 걸렸는지 지지대 위에서 확인한다. 서포트를 떼고 앞턱과 뒤 고리의 접촉면이 처지거나 들뜨지 않았는지 확인한다. 걸림턱이나 스프링에 균열이 있거나 버튼이 복귀하지 않으면 사용을 중단한다. 실물 검증 전에는 섀시를 받쳐 운반한다.

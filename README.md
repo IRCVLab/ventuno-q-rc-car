@@ -1,7 +1,9 @@
 # VENTUNO Q RC카
 
+**1.0.15 배선** · 드라이버 제어 단자를 앞에서 뒤로 따라가면 M1A → D6(흰색), M1B → D5(빨강), M2A → D4(흰색), M2B → D3(빨강)다. A는 방향, B는 PWM이다. 5VO는 비워 두고 신호 GND는 유지한다. 모터 출력 단자는 바꾸지 않는다. 이전 기록지의 D5는 당시 오른쪽 신호이며 지금은 왼쪽이다. 새 배선과 펌웨어를 함께 적용한 뒤 구동한다. 보드에서 읽기 전용 명령 rc_motor_pins의 응답은 6,5,4,3이다.
+
 <!-- rc-parts -->
-**[CAD 조립 확인](hardware/README.md#부품별-버전)** · 섀시 v1 · 왼쪽 너클 v1 · 오른쪽 너클 v1 · 타이로드 v1 · 푸시로드 v1 · 서보 혼 v1 · 커버 v2
+**[CAD 조립 확인](hardware/README.md#부품별-버전)** · 섀시 v2 · 왼쪽 너클 v1 · 오른쪽 너클 v1 · 타이로드 v1 · 푸시로드 v2 · 서보 혼 v1 · 커버 v3 · 왼쪽 옆창 v1 · 오른쪽 옆창 v1
 <!-- /rc-parts -->
 
 **최대 안쪽 앞바퀴 50.00° · 바깥쪽 29.60° · 전방 SMG IMX219 160° 두 대 · 3S 배터리 한 팩**
@@ -13,10 +15,11 @@
 | 작업 | 파일과 확인 사항 |
 | --- | --- |
 | [일체형 외장 네 방향](hardware/cover/RC-Bison.png) | **위 조합의 섀시는 그대로 쓰고 커버만 교체할 수 있다.** 앞뒤 범퍼가 커버 한 개에 포함된다. [커버 고정 위치](hardware/cover/RC-Bison-Locks.png)에서 앞 버튼과 뒤 고리 두 곳을 확인할 수 있다. |
-| [픽업 커버 상세](hardware/cover/RC-Pickup.png) | 앞뒤 범퍼 일체형 커버에 평지붕, 뒷창 보강벽과 좌우 적재함 레일을 적용했다. [P2S 파란 PLA](hardware/print/3MF/P2S/RC_Bison_Cover_P2S_v2.3mf) · [P1S PLA](hardware/print/3MF/P1S/RC_Bison_Cover_P1S_v2.3mf) · [조립과 출력](hardware/README.md). 커버는 슬라이스 전 편집용 3MF로 제공한다. |
+| [픽업 커버 상세](hardware/cover/RC-Pickup.png) | 앞뒤 범퍼 일체형 커버에 평지붕, 뒷창 보강벽과 좌우 적재함 레일을 적용했다. [P2S 파란 PLA](hardware/print/3MF/P2S/RC_Bison_Cover_P2S_v3.3mf) · [P1S PLA](hardware/print/3MF/P1S/RC_Bison_Cover_P1S_v3.3mf) · [조립과 출력](hardware/README.md). 커버는 슬라이스 전 편집용 3MF로 제공한다. |
 | [조향·회전 경로](hardware/steering/README.md) | 안쪽 50.00° · 바깥쪽 29.60° · 앞타이어 외곽 회전직경 약 690 mm. [코너 하중과 궤적](https://noritools.com/embedded-ai-ta/corner-load) |
+| [검정 옆창 조립](hardware/cover/RC-Windows.png) | [왼쪽·오른쪽 옆창 한 판](hardware/README.md#출력-파일) · [앞판 보강](hardware/cover/RC-Camera.png) · [가운데 네 구멍 삭제](hardware/cover/RC-Center.png) · [푸시로드](hardware/cover/RC-Pushrod-Mirror.png) |
 | [평지붕과 적재함 변경 전후](hardware/cover/RC-Bison-Compare.png) | [커버 분리 3D 파일](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-BISON.html) · [배선 경로 3D](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-Harness.html) · [배선 길이](hardware/RC-wiring.csv) |
-| [50° 섀시 및 조향 한 판](hardware/README.md#출력-파일) | P1S 224.21 g · 10시간 10분 · P2S 224.12 g · 10시간 4분 |
+| [50° 섀시 및 조향 한 판](hardware/README.md#출력-파일) | P1S 233.27 g · 8시간 50분 · P2S 233.18 g · 8시간 57분 |
 | 조향 교체 | 50° 스토퍼가 있는 섀시, 12 mm 혼, 새 타이로드와 같은 버전의 펌웨어를 사용한다. 구형 링크에 새 PWM을 적용하지 않는다. |
 | 조립 모델 열기 | 설계 ZIP 전체를 풀고 CATIA/RC_MG996R_v1_Bison50.CATProduct를 연다. [전체 STEP](hardware/RC_MG996R_v1_Bison50.stp) · [3D 사이트](https://noritools.com/embedded-ai-ta) |
 | 배선 및 동작 확인 | [핀 배치](#차량과-회로)와 [조향각·PWM 보정](hardware/steering/README.md)을 확인한다. 보드 앱과 회로도를 같은 판본으로 사용한다. |
@@ -24,7 +27,7 @@
 
 ## 벤투노 미러링 · 실차 전체 복원
 
-[**Windows 미러링 1.1.0 다운로드**](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.1.0/VentunoMirror.exe) · [**실차 설치 ZIP**](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/VentunoQ-Setup-1.0.14.zip) · [보드와 PC 설치 방법](setup/ventuno/README.md) · [미러링 소스](windows/ventuno-mirror)
+[**Windows 미러링 1.1.0 다운로드**](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.1.0/VentunoMirror.exe) · [**실차 설치 ZIP**](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/VentunoQ-Setup-1.0.15.zip) · [보드와 PC 설치 방법](setup/ventuno/README.md) · [미러링 소스](windows/ventuno-mirror)
 
 **다른 PC에서 기존 차량 화면 열기** — Windows 11 x64 PC를 보드와 같은 공유기에 연결하고 위의 `VentunoMirror.exe`를 실행한다. **연결**을 누르고 보드의 SSH 지문을 대조한 뒤 처음 한 번만 보드 계정 비밀번호를 입력한다. 다음부터는 앱을 열면 바로 연결된다. 화면 안을 클릭하면 키보드와 마우스로 조작할 수 있다. [연결 설정과 문제 해결](setup/ventuno/README.md#2-windows-pc에서-미러링)
 
@@ -34,13 +37,13 @@
 
 HDMI 없이 PC 창에서 키보드와 마우스로 보드를 조작할 수 있다. 실차 복원에는 Arduino 기본 앱, 휴대폰 Wi-Fi·블루투스 조종, 화면 공유, 자동 로그인, Codex 자동 시작, 무선 절전 해제가 포함된다. 두 보드 앱 모두 50° 기구 전용이다.
 
-[실차 설치 1.0.14](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest)의 [키보드 페이지](setup/ventuno/car/python/keyboard.html)에서 정지 중 **전진 출력 0~100%**를 1%씩 조절한다. 기본값은 30%다. 설정은 브라우저에 저장되고 W 또는 ↑를 누르면 적용된다. [50° 차량의 STM32 펌웨어](setup/ventuno/car/sketch/sketch.ino)는 키보드 직진 최대 255/255, 휴대폰 직진 최대 60%(153/255), 후진과 큰 조향 최대 30%(76/255)를 적용한다. 제한은 모터 PWM에 적용한다. 중립·방향 전환·통신 시간 초과 시 구동은 즉시 끊는다. **바퀴를 띄우고 직진을 시험하던 중 저출력에서도 보드 연결이 끊겼다.** [제어 범위와 시험 조건](setup/ventuno/README.md#휴대폰-가속과-조향)
+[실차 설치 1.0.15](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest)의 [키보드 페이지](setup/ventuno/car/python/keyboard.html)에서 정지 중 **전진 출력 0~100%**를 1%씩 조절한다. 기본값은 30%다. 설정은 브라우저에 저장되고 W 또는 ↑를 누르면 적용된다. [50° 차량의 STM32 펌웨어](setup/ventuno/car/sketch/sketch.ino)는 키보드 직진 최대 255/255, 휴대폰 직진 최대 60%(153/255), 후진과 큰 조향 최대 30%(76/255)를 적용한다. 제한은 모터 PWM에 적용한다. 중립·방향 전환·통신 시간 초과 시 구동은 즉시 끊는다. **바퀴를 띄우고 직진을 시험하던 중 저출력에서도 보드 연결이 끊겼다.** [제어 범위와 시험 조건](setup/ventuno/README.md#휴대폰-가속과-조향)
 
 [**실차 주행 기록지 · 2026-12-20**](RC카_실차_주행_기록지.md) · 배포 후 키보드 전진 100%가 세 차례 관측됐고 주행 중 재부팅은 없었다. 멀티미터로 찾은 D5 단자 접촉 불량과 복구 전후 엔코더, 조향 시 전압, [측정 로그 ZIP](measurements/2026-12-20/drive-logs.zip)을 함께 기록했다.
 
 50° 설치판은 전진 직진 중 엔코더에서 앞서는 뒷바퀴의 출력을 자동으로 줄인다. [보정 범위와 시험 결과](setup/ventuno/README.md#전진-직진-보정)
 
-실차 설치 1.0.14은 보드 입력 전압을 정지 중에도 약 0.2초마다 읽는다. 구동·조향 중에는 출발 전 기준 전압, 구간 최저 전압과 최대 하락폭을 매 표본에 함께 저장한다. 좌우 후륜 엔코더 누적값·변화량과 출력 명령, 휴대폰 입력, STM32 응답, 카메라 상태, 보드 입력 전압·전류와 시스템 상태를 기록한다. 보드 재부팅 시 직전 기록을 보관하고 PC가 재연결되면 빠진 구간을 복구한다. [기록 위치와 해석](setup/ventuno/README.md#주행-장애-기록)
+실차 설치 1.0.15는 보드 입력 전압을 정지 중에도 약 0.2초마다 읽는다. 구동·조향 중에는 출발 전 기준 전압, 구간 최저 전압과 최대 하락폭을 매 표본에 함께 저장한다. 좌우 후륜 엔코더 누적값·변화량과 출력 명령, 휴대폰 입력, STM32 응답, 카메라 상태, 보드 입력 전압·전류와 시스템 상태를 기록한다. 보드 재부팅 시 직전 기록을 보관하고 PC가 재연결되면 빠진 구간을 복구한다. [기록 위치와 해석](setup/ventuno/README.md#주행-장애-기록)
 
 ## Android FPV
 
@@ -48,7 +51,7 @@ HDMI 없이 PC 창에서 키보드와 마우스로 보드를 조작할 수 있�
 
 **차량 연결** · Android 10 이상에서는 앱을 열고 화면 가운데 **차량 연결**을 한 번 누른다. 앱이 저장된 차량의 **VENTUNO-Q-XXXXXX** Wi-Fi로 연결을 요청한다. 다른 공유기에 연결돼 있거나 모바일 데이터를 쓰고 있어도 된다. 연결이 끝나면 버튼은 사라지고 원본 비율로 영상이 나온다.
 
-**첫 등록** · [실차 복원 1.0.14](setup/ventuno/README.md) 구성을 사용한다. 처음에는 블루투스에서 **ventunoq**와 페어링하고 Android의 주변 기기 및 Wi-Fi 연결 요청을 허용한다. Wi-Fi가 꺼져 있으면 앱이 여는 시스템 패널에서 켠다. 차량 IP와 비밀번호는 입력하지 않는다. 등록 후에는 저장된 차량을 직접 요청하므로 평소 블루투스가 꺼져 있어도 된다. 보드의 공개망은 인터넷을 제공하지 않는다.
+**첫 등록** · [실차 복원 1.0.15](setup/ventuno/README.md) 구성을 사용한다. 처음에는 블루투스에서 **ventunoq**와 페어링하고 Android의 주변 기기 및 Wi-Fi 연결 요청을 허용한다. Wi-Fi가 꺼져 있으면 앱이 여는 시스템 패널에서 켠다. 차량 IP와 비밀번호는 입력하지 않는다. 등록 후에는 저장된 차량을 직접 요청하므로 평소 블루투스가 꺼져 있어도 된다. 보드의 공개망은 인터넷을 제공하지 않는다.
 
 다른 경로로 이미 조종 중일 때는 **☰ → 차량 전용 Wi-Fi 연결**로 전환한다. 전용망 연결을 직접 요청한 경우에는 블루투스 조종으로 넘어가지 않는다. 앱을 벗어나거나 연결을 해제하면 조종을 중단한다. 다시 연결할 때는 레버를 중립에서 시작한다.
 
@@ -144,20 +147,20 @@ Git으로 설치한 경우 `git pull --ff-only`로 갱신하고 `arduino-app-cli
 | DXF 3S 5250 mAh, 공칭 11.1 V, 완충 12.6 V | XT60 → DC 케이블 → VENTUNO Q J5 잭. 중앙 +, 외통 − |
 | J8/1 VIN · J8/2 GND | MDD3A VB+ · VB− |
 | 쉴드 GND | MDD3A 신호 GND · 실차 노랑. 5VO는 비워 둔다. |
-| 쉴드 D3 / D4 | MDD3A M1A PWM 흰색 / M1B 방향 빨강 |
-| 쉴드 D5 / D6 | MDD3A M2A PWM 흰색 / M2B 방향 빨강 |
+| 쉴드 D6 / D5 | MDD3A M1A 방향 흰색 / M1B PWM 빨강 |
+| 쉴드 D4 / D3 | MDD3A M2A 방향 흰색 / M2B PWM 빨강 |
 | 쉴드 D9 / 5 V / GND | 실차 MG996R 노랑 신호 / 빨강 전원 / 갈색 접지 |
 | D10 / D11 | 왼쪽 엔코더 A / B |
 | D12 / D13 | 오른쪽 엔코더 A / B |
 | UNO 3.3 V / GND | 양쪽 엔코더 파랑 전원 / 검정 접지 |
 
-**한쪽이 전진 시 급가속하고 후진 시 멈출 때** 주행을 중지한다. 오른쪽은 D5 → M2A 흰색 PWM 신호선의 접촉과 단선 여부를 먼저 확인한다. 전원을 모두 분리한 상태에서 검사한다. 보드 출력이 정상이어도 드라이버 입력 연결과 동작은 별도로 확인해야 한다.
+**한쪽이 전진 시 급가속하고 후진 시 멈출 때** 주행을 중지한다. 오른쪽은 D3 → M2B 빨강 PWM 신호선과 D4 → M2A 흰색 방향선의 접촉과 단선 여부를 먼저 확인한다. 전원을 모두 분리한 상태에서 검사한다. 보드 출력이 정상이어도 드라이버 입력 연결과 동작은 별도로 확인해야 한다.
 
 **전원 확인** — [J5와 J8은 보드 안에서 연결된다](https://docs.arduino.cc/resources/schematics/ABX00181-schematics.pdf#page=50). J8은 전원 입력 단자이며, 모터 전원을 꺼내 쓰는 이 구성의 허용 전류는 별도로 확인되지 않았다. 보드를 꺼도 J8에 전압이 남으므로 배선 작업 전 XT60을 분리한다.
 
 [Arduino 전원 사양](https://docs.arduino.cc/tutorials/ventuno-q/user-manual/)에서 J5 입력은 최대 5 A, UNO 5 V 출력은 합계 2.8 A다. 3S 팩의 공칭 전압은 권장 12 V보다 낮다. 실차 부하 시험 전에는 전류 제한 전원으로 무부하 동작부터 확인하고, 출발과 조향이 겹칠 때 J5 총전류와 5 V 전압 강하를 측정한다.
 
-**전원 인가 후 한쪽 모터가 돌면** XT60을 분리한다. 전원이 빠진 상태에서 D5↔M2A, D6↔M2B와 쉴드 GND↔MDD3A GND의 도통을 확인한다. 색이 반복되므로 각 선의 양끝을 확인한다. [현재 스케치](sketch/sketch.ino)는 부팅과 정지에서 네 제어 입력을 LOW로 구동한다.
+**전원 인가 후 한쪽 모터가 돌면** XT60을 분리한다. 전원이 빠진 상태에서 D6↔M1A, D5↔M1B, D4↔M2A, D3↔M2B와 쉴드 GND↔MDD3A GND의 도통을 확인한다. 색이 반복되므로 각 선의 양끝을 확인한다. [현재 스케치](sketch/sketch.ino)는 부팅과 정지에서 네 제어 입력을 LOW로 구동한다.
 
 보드에 [설계·출력 파일](hardware/README.md)도 받으려면 `git sparse-checkout add hardware`를 실행한다. 카메라 모델과 포트는 [차량 제원](hardware/vehicle-spec.md#전원과-카메라)에서 확인한다.
 

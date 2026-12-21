@@ -3,11 +3,10 @@
 #include <Arduino_RouterBridge.h>
 #include "SteeringTable.h"
 
-// MDD3A uses PWM on input A and direction on input B. Each A/B pair is adjacent.
-constexpr pin_size_t kLeftPwm = D3;
-constexpr pin_size_t kLeftDirection = D4;
-constexpr pin_size_t kRightPwm = D5;
-constexpr pin_size_t kRightDirection = D6;
+// MDD3A signal header, front to rear: M1A D6, M1B D5, M2A D4, M2B D3.
+// Both B inputs are TIM3 PWM outputs. A selects the direction.
+constexpr pin_size_t kLeftDirection = D6, kLeftPwm = D5;
+constexpr pin_size_t kRightDirection = D4, kRightPwm = D3;
 constexpr pin_size_t kServo = D9;
 constexpr pin_size_t kLeftA = D10, kLeftB = D11;
 constexpr pin_size_t kRightA = D12, kRightB = D13;
@@ -66,10 +65,10 @@ void writeMotor(pin_size_t pwmPin, pin_size_t directionPin, int direction, int m
     return;
   }
 
-  const bool reverse = direction < 0;
-  // Equal input levels brake. In reverse, low time on A produces drive.
-  analogWrite(pwmPin, reverse ? 255 - magnitude : magnitude);
-  digitalWrite(directionPin, reverse ? HIGH : LOW);
+  const bool aHigh = direction > 0;
+  // Equal levels brake. A high drives during B low, A low during B high.
+  analogWrite(pwmPin, aHigh ? 255 - magnitude : magnitude);
+  digitalWrite(directionPin, aHigh ? HIGH : LOW);
 }
 
 int appliedLeft = 0, appliedRight = 0;
@@ -208,6 +207,12 @@ void configureEncoder(Encoder &encoder, void (*handler)()) {
   attachInterrupt(digitalPinToInterrupt(encoder.a), handler, CHANGE);
 }
 
+// Read-only wiring check. Querying the route never energizes the motors.
+String motorPins() {
+  return String(kLeftDirection) + "," + String(kLeftPwm) + "," +
+         String(kRightDirection) + "," + String(kRightPwm);
+}
+
 void setup() {
   analogWriteResolution(8);
   writeDrive(0);
@@ -219,6 +224,7 @@ void setup() {
 
   if (Bridge.begin()) {
     Bridge.provide_safe("rc_steer_profile", steeringProfile);
+    Bridge.provide_safe("rc_motor_pins", motorPins);
     Bridge.provide_safe("rc_wheels", wheelSnapshot);
     Bridge.provide_safe("rc_set_drive", setDrive);
     Bridge.provide_safe("rc_keyboard_drive", setKeyboardDrive);

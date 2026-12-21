@@ -5,16 +5,16 @@
 #include <zephyr/drivers/pwm.h>
 #include <zephyrPinctrl.h>
 
-// MDD3A uses PWM on input A and direction on input B. Each A/B pair is adjacent.
-constexpr pin_size_t kLeftPwm = D3;
-constexpr pin_size_t kLeftDirection = D4;
-constexpr pin_size_t kRightPwm = D5;
-constexpr pin_size_t kRightDirection = D6;
+// MDD3A signal header, front to rear: M1A D6, M1B D5, M2A D4, M2B D3.
+// Both B inputs are TIM3 PWM outputs. A selects the direction.
+constexpr pin_size_t kLeftDirection = D6, kLeftPwm = D5;
+constexpr pin_size_t kRightDirection = D4, kRightPwm = D3;
 constexpr pin_size_t kServo = D9;
 constexpr pin_size_t kLeftA = D10, kLeftB = D11;
 constexpr pin_size_t kRightA = D12, kRightB = D13;
 
 // VENTUNO Q device-tree entries for D3 (TIM3 CH4) and D5 (TIM3 CH2).
+constexpr size_t kD3Index = 0, kD5Index = 1;
 const pwm_dt_spec kMotorPwm[] = {
   PWM_DT_SPEC_GET_BY_IDX(DT_PATH(zephyr_user), 0),
   PWM_DT_SPEC_GET_BY_IDX(DT_PATH(zephyr_user), 1),
@@ -109,12 +109,12 @@ bool writeMotor(size_t pwmIndex, pin_size_t pwmPin, pin_size_t directionPin,
   }
 
   const pwm_dt_spec &pwm = kMotorPwm[pwmIndex];
-  const bool reverse = direction < 0;
-  // Equal input levels brake. In reverse, low time on A produces drive.
+  const bool aHigh = direction > 0;
+  // Equal levels brake. A high drives during B low, A low during B high.
   const uint32_t activeNs = kMotorPeriodNs * magnitude / kFullScale;
-  const uint32_t pulseNs = reverse ? kMotorPeriodNs - activeNs : activeNs;
+  const uint32_t pulseNs = aHigh ? kMotorPeriodNs - activeNs : activeNs;
   if (pwm_set_dt(&pwm, kMotorPeriodNs, pulseNs) != 0) return false;
-  digitalWrite(directionPin, reverse ? HIGH : LOW);
+  digitalWrite(directionPin, aHigh ? HIGH : LOW);
   using namespace zephyr::arduino;
   return init_dev_apply_channel_pinctrl(
       pwm.dev, state_pin_index_from_spec_index(kMotorPwm, pwmIndex)) == 0;
@@ -190,8 +190,8 @@ void writeDrive(int magnitude) {
   }
   appliedLeft = driveDirection * left;
   appliedRight = driveDirection * right;
-  if (!writeMotor(0, kLeftPwm, kLeftDirection, driveDirection * kLeftDriveSign, left) ||
-      !writeMotor(1, kRightPwm, kRightDirection, driveDirection * kRightDriveSign, right)) {
+  if (!writeMotor(kD5Index, kLeftPwm, kLeftDirection, driveDirection * kLeftDriveSign, left) ||
+      !writeMotor(kD3Index, kRightPwm, kRightDirection, driveDirection * kRightDriveSign, right)) {
     stopMotor(kLeftPwm, kLeftDirection);
     stopMotor(kRightPwm, kRightDirection);
     appliedLeft = appliedRight = 0;
@@ -362,6 +362,12 @@ void configureEncoder(Encoder &encoder, void (*handler)()) {
   attachInterrupt(digitalPinToInterrupt(encoder.a), handler, CHANGE);
 }
 
+// Read-only wiring check. Querying the route never energizes the motors.
+String motorPins() {
+  return String(kLeftDirection) + "," + String(kLeftPwm) + "," +
+         String(kRightDirection) + "," + String(kRightPwm);
+}
+
 void setup() {
   writeDrive(0);
   motorPwmFault = !initializeMotorPwm();
@@ -372,6 +378,7 @@ void setup() {
   if (steeringReady) steering.writeMicroseconds(kSteerCenterUs);
 
   if (Bridge.begin()) {
+    Bridge.provide_safe("rc_motor_pins", motorPins);
     Bridge.provide_safe("rc_wheels", wheelSnapshot);
     Bridge.provide_safe("rc_set_drive", setDrive);
     Bridge.provide_safe("rc_fpv_drive", setFpvDrive);

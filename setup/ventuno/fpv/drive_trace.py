@@ -157,7 +157,7 @@ def preserve(boot):
     return details
 
 
-def boot_checks():
+def boot_checks(boot, previous):
     # A journal recovery is evidence of an unclean close, not proof of a brownout.
     rules = (
         ("unclean_journal", r"uncleanly shut down|recovering journal|recovery complete"),
@@ -170,16 +170,27 @@ def boot_checks():
         ("oom", r"oom-kill|out of memory|killed process \d+"),
         ("fpv", r"^ventuno-fpv\.service: Main process exited"),
     )
-    for index, checks in ((0,rules[:1]), (-1,rules[1:])):
+    # Relative boot numbers are unreliable before network time has settled.
+    # The recorder already saved the correct UUID in the previous trace.
+    prior = (previous or {}).get("previous_boot")
+    for index, ident, checks in ((0,boot,rules[:1]), (-1,prior,rules[1:])):
+        if index == -1 and (not ident or ident == boot):
+            continue
+        boot_id = ident.replace("-", "")
+        if not re.fullmatch(r"[0-9a-f]{32}", boot_id):
+            emit("journal_scan",index,0)
+            continue
         try:
-            command = ["journalctl","--no-pager","-q","-b",str(index),"-t","kernel","-t","systemd",
-                       "-t","systemd-logind","-t","systemd-journald","-o","json","--output-fields=MESSAGE"]
+            command = ["journalctl","--no-pager","-q","-b",boot_id,"-t","kernel","-t","systemd",
+                       "-t","systemd-logind","-t","systemd-journald","-o","json","--output-fields=MESSAGE,_BOOT_ID"]
             result = subprocess.Popen(command,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
             hits = {}
             end = 0
             with result:
                 for line in result.stdout:
                     row = json.loads(line)
+                    if row.get("_BOOT_ID") != boot_id:
+                        continue
                     stamp = int(row["__MONOTONIC_TIMESTAMP"])
                     end = max(end,stamp)
                     msg = row.get("MESSAGE","")
@@ -189,6 +200,8 @@ def boot_checks():
                         if re.search(pattern,msg,re.I):
                             hits[name] = stamp
             emit("journal_scan",index,int(bool(end) and result.returncode==0))
+            if end:
+                emit("journal_last_ms",index,end//1000)
             for name,stamp in hits.items():
                 emit("journal_"+name,index,(end-stamp)//1000)
         except (OSError,ValueError,KeyError):
@@ -493,7 +506,7 @@ def record():
     signal.signal(signal.SIGTERM, lambda *_: stop.set())
     threading.Thread(target=journal_events, daemon=True).start()
     threading.Thread(target=status, daemon=True).start()
-    threading.Thread(target=boot_checks, daemon=True).start()
+    threading.Thread(target=boot_checks, args=(boot, previous), daemon=True).start()
     threading.Thread(target=wheels, args=(stop,), daemon=True).start()
     seq = 0
 

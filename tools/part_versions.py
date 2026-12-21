@@ -19,12 +19,15 @@ PARTS = {
     "left": ("왼쪽 너클", "Knuckle_L_730_v1"),
     "right": ("오른쪽 너클", "Knuckle_R_730_v1"),
     "tie": ("타이로드", "Tie_Rod_Turn50"),
-    "push": ("푸시로드", "Pushrod_Mirror_676"),
+    "push": ("푸시로드", "Pushrod_Mirror_662_v2"),
     "horn": ("서보 혼", "MG996R_25T_Turn50"),
     "cover": ("커버", "RC_Bison_Pickup"),
+    "glassL": ("왼쪽 옆창", "RC_Bison_Glass_L_v1"),
+    "glassR": ("오른쪽 옆창", "RC_Bison_Glass_R_v1"),
 }
 PLATES = {"Complete": list(PARTS)[:6], "Steering": list(PARTS)[1:6],
-          "Knuckles": ["left", "right"], "Chassis": ["chassis"], "Cover": ["cover"]}
+          "Knuckles": ["left", "right"], "Chassis": ["chassis"], "Cover": ["cover"],
+          "Glass": ["glassL", "glassR"]}
 FIRST = "rc-v1.0.30"
 
 
@@ -89,18 +92,19 @@ def build(base, update=False, checked=False):
     parts, moves, plates, updates = {}, {}, {}, set()
     for key, (label, uid) in PARTS.items():
         was = old.get("parts", {}).get(key)
-        require(bootstrap or was, f"{key} missing from {base}")
+        added = key in {"glassL", "glassR"} and base == "rc-v1.0.31" and not was
+        require(bootstrap or was or added, f"{key} missing from {base}")
         stem = clean(uid)
         prev = was["stem"] if was else uid
         meshes = [p for p in (PRINT / "STL").glob("*.stl") if clean(p.stem) == stem]
         require(len(meshes) == 1, f"{key}: keep exactly one STL")
         p = meshes[0]
         step = PRINT / "STEP" / (p.stem + ".stp")
-        prior_mesh = git_bytes(base, PRINT / "STL" / (prev + ".stl"))
+        prior_mesh = None if added else git_bytes(base, PRINT / "STL" / (prev + ".stl"))
         now = p.read_bytes()
         if was:
             require(was["geometry"] == signature(prior_mesh), f"Invalid base mesh for {key}")
-        delta = changed(prior_mesh, now)
+        delta = prior_mesh is not None and changed(prior_mesh, now)
         if delta:
             updates.add(key)
             require(step.read_bytes() != git_bytes(base, PRINT / "STEP" / (prev + ".stp")),
@@ -120,9 +124,13 @@ def build(base, update=False, checked=False):
         prefix = re.match(r"^(.+?_(?:P[12]S)(?:_44C)?)", f.name)
         require(prefix, f"Unrecognized plate {f.name}")
         suffix = ".gcode.3mf" if f.name.endswith(".gcode.3mf") else ".3mf"
-        stem = prefix.group(1)
+        stem = prefix.group(1).removesuffix("_44C")
         dest = f.with_name(stem + "_" + stamp(ids, parts) + suffix)
-        prior = f.with_name(stem + ("" if bootstrap else "_" + stamp(ids, old["parts"])) + suffix)
+        new_plate = bootstrap or any(k not in old["parts"] for k in ids)
+        prior = f.with_name(stem + ("" if new_plate else "_" + stamp(ids, old["parts"])) + suffix)
+        if not new_plate and not subprocess.run(["git", "cat-file", "-e",
+                f"{base}:{prior.relative_to(ROOT).as_posix()}"], cwd=ROOT, stderr=subprocess.DEVNULL).returncode == 0:
+            prior = prior.with_name(prior.name.replace(stem + "_", stem + "_44C_", 1))
         if updates.intersection(ids) and subprocess.run(["git", "cat-file", "-e",
                 f"{base}:{prior.relative_to(ROOT).as_posix()}"], cwd=ROOT,
                 stderr=subprocess.DEVNULL).returncode == 0:
@@ -147,7 +155,7 @@ def build(base, update=False, checked=False):
     for item in parts.values():
         stem = item["stem"]
         detail.append(f"| {item['name']} | **{item['version']}** | [STEP](print/STEP/{stem}.stp) · [STL](print/STL/{stem}.stl) |")
-    detail += ["", "최초 기준은 rc-v1.0.30의 일곱 부품을 각각 v1로 잡았다. 버전은 같은 부품 안에서만 비교한다. 번호가 다른 부품끼리도 위 조합으로 검수할 수 있다. 조립 STEP ID와 CATIA 참조 이름은 고정이다. 출력 방향·색상·프리셋 변경은 형상 버전을 올리지 않는다.", "",
+    detail += ["", "최초 기준은 rc-v1.0.30의 일곱 부품을 각각 v1로 잡았다. 버전은 같은 부품 안에서만 비교한다. 번호가 다른 부품끼리도 위 조합으로 검수할 수 있다. 조립 STEP ID와 CATIA 참조 이름은 부품표에서 확인한다. 출력 방향·색상·프리셋 변경은 형상 버전을 올리지 않는다.", "",
                "새 판본을 준비할 때는 직전 공개 태그를 기준으로 `python tools/part_versions.py --base <태그> --update`를 실행한다. 변경된 조합을 CAD로 확인한 뒤에만 `--confirm-fit`을 추가한다. 배포 전 같은 태그로 옵션 없이 검사한다. 형상이 달라진 경우 NumPy와 manifold3d가 필요하다."]
 
     bom = HW / "bom.csv"

@@ -1,9 +1,9 @@
 ﻿분류,부품명,규격,한 대 수량,조립 STEP ID,부품 버전
-3D 출력,차체,바닥 경량창 5개 · 전방 지지판 4곳과 앞 경사판 2곳 경량화 · 서보 받침 상단 폭 7.25 mm · MDD3A 기둥 전장 앞 Ø6.4 mm / 뒤 Ø7.5 mm · 전후 카메라 벽 1.33 mm · 앞바퀴 R27.6 mm 곡면 · 조향 스토퍼 ±50° · 전방 M2 홀 피치 21×13.5 mm · 측면 고리 4곳 · 후륜 지지대 고리 2곳 · 측면과 후륜 목 1.5 mm · 중앙과 왼쪽 J5 누름 고리 각 1곳 진입부 4.77 mm → 목 2.10 mm · 하부 내경 Ø9.0 mm · 서보 수직 출구 일체형 · 전면 버튼 1곳과 뒤 받침 2곳 · 전선 고리 폭 5.0 mm(J5 4.1 mm),1,Chassis_MG996R_v1_Turn50,v1
+3D 출력,차체,바닥 경량창 5개 · 전방 지지판 4곳과 앞 경사판 2곳 경량화 · 서보 받침 상단 폭 7.25 mm · MDD3A 기둥 몸통 앞 Ø6.4 mm / 뒤 Ø7.5 mm · 전방 카메라판 2.83 mm · M2 체결부 1.33 mm · 앞바퀴 R27.6 mm 곡면 · 조향 스토퍼 ±50° · 전방 M2 홀 피치 21×13.5 mm · 측면 고리 4곳 · 후륜 지지대 고리 2곳 · 측면과 후륜 목 1.5 mm · 중앙과 왼쪽 J5 누름 고리 각 1곳 진입부 4.77 mm → 목 2.10 mm · 하부 내경 Ø9.0 mm · 서보 수직 출구 일체형 · 전면 버튼 1곳과 뒤 받침 2곳 · 전선 고리 폭 5.0 mm(J5 4.1 mm),1,Chassis_MG996R_v1_Turn50,v2
 3D 출력,왼쪽 너클,위·아래 회전축 Ø7.30 mm,1,Knuckle_L_730_v1,v1
 3D 출력,오른쪽 너클,위·아래 회전축 Ø7.30 mm,1,Knuckle_R_730_v1,v1
 3D 출력,타이로드,푸시로드 핀 Ø6.50 mm · 양 끝 스냅 결합,1,Tie_Rod_Turn50,v1
-3D 출력,푸시로드,좌우 대칭 홈 깊이 2.75 mm · 양끝 Ø6.76 mm · 핀 중심 거리 31.593 mm,1,Pushrod_Mirror_676,v1
+3D 출력,푸시로드,좌우 대칭 홈 깊이 2.75 mm · 양끝 Ø6.62 mm · 핀 중심 거리 31.593 mm,1,Pushrod_Mirror_662_v2,v2
 3D 출력,서보 혼,MG996R 25T · 유효 반경 12.00 mm · 실물 맞춤 확인 필요,1,MG996R_25T_Turn50,v1
 기보유,DXF 3S 배터리,5250 mAh · 공칭 11.1 V · 완충 12.6 V · XT60,1,Battery_DXF_Case,
 전장,Arduino VENTUNO Q,J5 DC 입력 · J8에서 모터 전원 연결 시험,1,VENTUNO_Q,
@@ -17,7 +17,7 @@
 배선,전방 카메라 FFC,300 mm · 22핀 0.5 mm ↔ 15핀 1.0 mm · 실물 핀맵/접점 방향 확인,2,CSI_FFC_IMX219_Lamp52_Low,
 배선,후방 카메라 FFC,CAMERA1 · 보드 측 22핀 0.5 mm · 모듈 측 규격 확인,1,FFC_CAMERA1_Rear_IMX577_Upper_Exit,
 배선,모터 드라이버 신호 커넥터,CH254 1×6 · 5VO 비움 · 실차 조립품,1,실차 배선도 참조,
-배선,모터 제어 하네스,실차 사진 기준 M1A/D3·M2A/D5 흰색 · M1B/D4·M2B/D6 빨강 · 신호 GND 노랑,1,Harness_MDD3A_Guided,
+배선,모터 제어 하네스,앞에서 뒤로 M1A/D6 흰색 · M1B/D5 빨강 · M2A/D4 흰색 · M2B/D3 빨강 · 신호 GND 노랑,1,Harness_MDD3A_Guided,
 배선,모터 구동 하네스,M1·M2 출력 · 두 모터 합계 4선 한 세트,1,Harness_MDD3A_M1_M2_Motor_Outputs,
 배선,엔코더 하네스,D10–D13 및 3.3 V·GND · 좌우 한 세트,1,Harness_Encoder_PortClear,
 서보 부속,서보 3선 리드,실차 사진 기준 노랑 D9 · 빨강 5 V · 갈색 GND,1,Harness_Servo_Routed,
@@ -35,9 +35,11 @@
 체결,모터 브래킷 나사,M4 · 나사부 8 mm · 좌우 각 4개,8,Motor_Bracket_M4_Thread8_L00 / Motor_Bracket_M4_Thread8_L01 / Motor_Bracket_M4_Thread8_L10 / Motor_Bracket_M4_Thread8_L11 / Motor_Bracket_M4_Thread8_R00 / Motor_Bracket_M4_Thread8_R01 / Motor_Bracket_M4_Thread8_R10 / Motor_Bracket_M4_Thread8_R11,
 체결,모터 전면 나사,좌우 각 2개 · 모터 탭과 체결 깊이 확인,4,Motor_Face_Screw_L0 / Motor_Face_Screw_L1 / Motor_Face_Screw_R0 / Motor_Face_Screw_R1,
 체결,전방 카메라 볼트,M2 · 모듈마다 4개,8,Camera_Mount_Bolt_0 / Camera_Mount_Bolt_1 / Camera_Mount_Bolt_2 / Camera_Mount_Bolt_3 / Camera_Mount_Bolt_4 / Camera_Mount_Bolt_5 / Camera_Mount_Bolt_6 / Camera_Mount_Bolt_7,
-체결,전방 카메라 너트,M2 · 평행면 3.90 mm · 옆벽 4.38 mm · 입구 5.38 mm · 아래 받침 · 중앙 예비 4곳 별도 · 모듈마다 4개,8,Camera_Mount_Nut_0 / Camera_Mount_Nut_1 / Camera_Mount_Nut_2 / Camera_Mount_Nut_3 / Camera_Mount_Nut_4 / Camera_Mount_Nut_5 / Camera_Mount_Nut_6 / Camera_Mount_Nut_7,
+체결,전방 카메라 너트,M2 · 평행면 3.90 mm · 옆벽 4.38 mm · 아래 받침 · 모듈마다 4개,8,Camera_Mount_Nut_0 / Camera_Mount_Nut_1 / Camera_Mount_Nut_2 / Camera_Mount_Nut_3 / Camera_Mount_Nut_4 / Camera_Mount_Nut_5 / Camera_Mount_Nut_6 / Camera_Mount_Nut_7,
 체결,후방 카메라 나사,M2×6 둥근머리,2,M2x6_Rear_Camera_Pan_Head,
 체결,후방 카메라 너트,M2 육각 너트 · 옆벽 4.38 mm · 입구 5.38 mm · 아래 받침,2,M2_Rear_Camera_Captive_Hex_Nut,
 체결,보드 받침 인서트,파일럿 Ø4.30 mm · M3 열압입 · 외경 4.6 mm · 길이 3 mm,4,M3_Heat_Set_D4p6_L3,
 체결,보드 고정 나사,M3×8 낮은머리 DIN 7984,4,M3x8_Low_Head_DIN7984,
-선택 외장,BISON 앞뒤 범퍼 일체형 커버,노면에서 지붕까지 163 mm · 앞 버튼 1곳과 고정 고리 2개 · PLA Ø0.4 · 0.20 mm 레이어,1,RC_Bison_Pickup,v2
+선택 외장,BISON 앞뒤 범퍼 일체형 커버,노면에서 지붕까지 163 mm · 앞 버튼 1곳과 고정 고리 2개 · PLA Ø0.4 · 0.20 mm 레이어,1,RC_Bison_Pickup,v3
+선택 외장,BISON 왼쪽 옆창,검정 PLA · 바깥에서 끼워 안쪽 세 곳에 잠금 · 조립 전 걸쇠 휨 확인,1,RC_Bison_Glass_L_v1,v1
+선택 외장,BISON 오른쪽 옆창,검정 PLA · 바깥에서 끼워 안쪽 세 곳에 잠금 · 조립 전 걸쇠 휨 확인,1,RC_Bison_Glass_R_v1,v1

@@ -1,6 +1,8 @@
-# 실차 복원 1.0.14 · 벤투노 미러링 1.1.0
+# 실차 복원 1.0.15 · 벤투노 미러링 1.1.0
 
-[Windows 앱 받기](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.1.0/VentunoMirror.exe) · [전체 설치 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/VentunoQ-Setup-1.0.14.zip) · [휴대폰 앱 1.0.9](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.9/VENTUNO-FPV-10009.apk) · [Windows 소스](../../windows/ventuno-mirror)
+**1.0.15 배선** · 드라이버 제어 단자를 앞에서 뒤로 따라가면 M1A → D6(흰색), M1B → D5(빨강), M2A → D4(흰색), M2B → D3(빨강)다. A는 방향, B는 PWM이다. 5VO는 비워 두고 신호 GND는 유지한다. 모터 출력 단자는 바꾸지 않는다. 이전 기록지의 D5는 당시 오른쪽 신호이며 지금은 왼쪽이다. 새 배선과 펌웨어를 함께 적용한 뒤 구동한다. 보드에서 읽기 전용 명령 rc_motor_pins의 응답은 6,5,4,3이다.
+
+[Windows 앱 받기](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/ventuno-mirror-v1.1.0/VentunoMirror.exe) · [전체 설치 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/VentunoQ-Setup-1.0.15.zip) · [휴대폰 앱 1.0.9](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.9/VENTUNO-FPV-10009.apk) · [Windows 소스](../../windows/ventuno-mirror)
 
 ## 새 보드의 Codex에 전달할 요청
 
@@ -88,7 +90,7 @@ systemctl --user daemon-reload
 
 ### 휴대폰 가속과 조향
 
-[설치 1.0.14](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest)의 [STM32 스케치](car/sketch/sketch.ino)는 기존 Android 앱과 함께 쓴다. 스케치에서 약 20 ms마다 다음 제한을 적용한다. 휴대폰의 **최대 구동 출력**은 기본 60%이고 더 낮은 설정은 유지된다. 보드에서 휴대폰 전진 요청을 최대 153/255로 제한한다. 키보드 전진 목표는 설정한 백분율에 255를 곱하고 100으로 나눈 뒤 소수점을 버린 값이다. 30%는 76/255, 60%는 153/255, 100%는 255/255다. Shift는 출력을 바꾸지 않는다. 후진과 큰 조향은 76/255(29.8%) 이내로 제한한다. 안쪽 목표각은 50°이고 가속 기울기는 유지한다. 이 상한으로 전류나 실제 속도를 보장할 수는 없다.
+[설치 1.0.15](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest)의 [STM32 스케치](car/sketch/sketch.ino)는 기존 Android 앱과 함께 쓴다. 스케치에서 약 20 ms마다 다음 제한을 적용한다. 휴대폰의 **최대 구동 출력**은 기본 60%이고 더 낮은 설정은 유지된다. 보드에서 휴대폰 전진 요청을 최대 153/255로 제한한다. 키보드 전진 목표는 설정한 백분율에 255를 곱하고 100으로 나눈 뒤 소수점을 버린 값이다. 30%는 76/255, 60%는 153/255, 100%는 255/255다. Shift는 출력을 바꾸지 않는다. 후진과 큰 조향은 76/255(29.8%) 이내로 제한한다. 안쪽 목표각은 50°이고 가속 기울기는 유지한다. 이 상한으로 전류나 실제 속도를 보장할 수는 없다.
 
 | 입력 | STM32 처리 |
 | --- | --- |
@@ -111,6 +113,8 @@ systemctl --user daemon-reload
 
 ### 주행 장애 기록
 
+재시작 직후 시계가 보정되면 저널 순번이 바뀔 수 있다. 기록기는 직전 주행의 부팅 ID와 같은 저널만 찾아 종료·과열·커널 오류를 구분한다. journal_last_ms는 해당 부팅에서 검사한 시스템 로그의 마지막 시각이다. 기록이 갑자기 끝나도 그것만으로 전원 차단 원인을 판단할 수 없다.
+
 입력 전압은 유휴 시 약 200 ms, 연결 중에는 약 50 ms, 가속 또는 조향 중에는 5 ms 간격을 목표로 읽는다. 부하와 센서 읽기 시간에 따라 실제 간격은 달라진다. 입력 센서를 찾지 못하면 2초마다 다시 찾는다. 기록은 재부팅 후에도 자동으로 시작한다.
 
 - 주행 중 각 `board_input`에 구간 시작 시각 `drive_ns`, 기준값 `base_mv`, 누적 최저값 `drive_min_mv`, 최대 하락폭 `drop_mv`를 저장한다. 단위는 mV다. 기준값은 첫 조작을 감지하기 1.22초 전부터 0.22초 전까지 정지 표본의 중앙값이다. 유효 표본이 2개 미만이면 기준과 하락폭은 비워 둔다.
@@ -118,7 +122,7 @@ systemctl --user daemon-reload
 
 좌우 A선(D10, D12) 양쪽 에지에서 B선(D11, D13)을 읽는다. D13(PB13)은 전원 버튼 PK13과 EXTI13을 공유하므로 인터럽트를 등록하지 않는다. 양쪽 모두 전기적 한 주기에 2카운트다. 엔코더 변화량은 기록과 전진 직진 보정에 사용한다.
 
-새 보드는 전체 설치를 사용한다. 기존 1.0.5·1.0.6·1.0.7·1.0.8·1.0.9·1.0.10·1.0.11·1.0.12·1.0.13의 경우 모터·서보 전원을 분리한 뒤 아래 명령으로 스케치·키보드 화면과 서버·기록기를 함께 교체한다. 다른 판본의 스케치는 자동으로 교체하지 않는다.
+새 보드는 전체 설치를 사용한다. 기존 1.0.5·1.0.6·1.0.7·1.0.8·1.0.9·1.0.10·1.0.11·1.0.12·1.0.13·1.0.14의 경우 모터·서보 전원을 분리한 뒤 아래 명령으로 스케치·키보드 화면과 서버·기록기를 함께 교체한다. 다른 판본의 스케치는 자동으로 교체하지 않는다.
 
 ```bash
 bash setup/ventuno/upgrade-wheels.sh --motors-disconnected

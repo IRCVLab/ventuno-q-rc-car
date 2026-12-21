@@ -30,8 +30,11 @@ if ! cmp -s "$here/car/python/keyboard.html" "$page"; then
         *) die "Unknown keyboard page" ;;
     esac
 fi
-[[ ! -e "$table" ]] || die "Unexpected steering table"
+if [[ -e "$table" ]]; then
+    cmp -s "$here/car/sketch/SteeringTable.h" "$table" || die "Unexpected steering table"
+fi
 case "$firmware:$recorder" in
+    0a1445ae428826dfefb36c0f28795f8e1bab005f7149a368f849c2b6ffed8d07:c404700f746a47559b848cbadffcd58cbc0788ebcedcbecfe83e197773e3989d) ;; # 1.0.14
     d5f90ebf6352215fabc67a50efab74fda1b062ba0da0a8e2bfdc1e56b49c5d48:c404700f746a47559b848cbadffcd58cbc0788ebcedcbecfe83e197773e3989d) ;; # 1.0.13
     ea8a66d9af32e5e0dce8ea1320f897f9d8e875f58c3f499476eb08456d5a3e84:cac738e91f2ccb5c4d1af79154ad1bb0d772355d8124e09b4ee771fb50bd6b90) ;; # 1.0.5/6
     6f9b56c0a30f4e14ae7252befd38cda1567aad221362f976bbd72e3dc05aa8fe:853a044ad9df18718eaff0dd656d5cee0d992fdc5d30ef15c0bd13c60a142407) ;; # 1.0.7
@@ -48,13 +51,18 @@ if journalctl --user -b -u ventuno-fpv --no-pager -o cat | grep -E 'session (ope
 fi
 backup=$(mktemp -d "$dir/previous-wheels.XXXXXXXX")
 cp -p "$sketch" "$trace" "$page" "$server" "$backup/"
+if [[ -e "$table" ]]; then cp -p "$table" "$backup/"; fi
 echo "Backup $backup"
 watch=ventuno-wheel-watch.service
 rollback(){
     trap - ERR
     set +e
     systemctl --user stop ventuno-fpv ventuno-drive-trace
-    rm -f -- "$table"
+    if [[ -f "$backup/SteeringTable.h" ]]; then
+        cp -p "$backup/SteeringTable.h" "$table"
+    else
+        rm -f -- "$table"
+    fi
     cp -p "$backup/main.py" "$server"
     cp -p "$backup/keyboard.html" "$page"
     cp -p "$backup/sketch.ino" "$sketch"

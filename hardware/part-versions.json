@@ -4,10 +4,10 @@
     "chassis": {
       "name": "섀시",
       "assembly_id": "Chassis_MG996R_v1_Turn50",
-      "version": "v1",
-      "stem": "Chassis_MG996R_Turn50_v1",
-      "geometry": "78075262a4880fb7d1665abad44cb45388f53b77917fc874e7b13de31b348a2c",
-      "step_sha256": "8c8b1ed4c3d773715eb9aff6d0784c45c31362142deec515f551bb01ef626d7e"
+      "version": "v2",
+      "stem": "Chassis_MG996R_Turn50_v2",
+      "geometry": "4bad6a706f1e6e72d82f0e4876325b9adf41febdd0b7105ff9902ad14a4144be",
+      "step_sha256": "52e197c310f84e00c7ab45b9431e4ded21b1609ced5f7107cba775170c6299ec"
     },
     "left": {
       "name": "왼쪽 너클",
@@ -35,11 +35,11 @@
     },
     "push": {
       "name": "푸시로드",
-      "assembly_id": "Pushrod_Mirror_676",
-      "version": "v1",
-      "stem": "Pushrod_Mirror_676_v1",
-      "geometry": "ddc6fef4cc7259f19aff682a179be0e3e78379297608054e78c496505f7da31d",
-      "step_sha256": "76eef4d504da0ed1e335c585e961dbe360c547742386bd9d990059eadefbeff7"
+      "assembly_id": "Pushrod_Mirror_662_v2",
+      "version": "v2",
+      "stem": "Pushrod_Mirror_662_v2",
+      "geometry": "7a10193d35c35b4515ac16177916bff8a63e7fdfc9ba174827679663642c6239",
+      "step_sha256": "15189d32d079584014a89974022a9afec0e7adcbb6748ce5b20e2ef77a6006ff"
     },
     "horn": {
       "name": "서보 혼",
@@ -52,29 +52,51 @@
     "cover": {
       "name": "커버",
       "assembly_id": "RC_Bison_Pickup",
-      "version": "v2",
-      "stem": "RC_Bison_Pickup_v2",
-      "geometry": "9bd8eab7ecc8c89200c155582616498cc5011d8fb7d26605bd4b55627c1a8f59",
-      "step_sha256": "487d2e005ba21a321abc98301b720e556a593f837d820e861589356f0e082dd9"
+      "version": "v3",
+      "stem": "RC_Bison_Pickup_v3",
+      "geometry": "a9919e089c4ca695057084db09601ed6f204665b9c0909d8ca461d759acdf179",
+      "step_sha256": "478e35b73af582eff1e25182d842a4faf1e2691e739f8ebe972b9b472e715b2e"
+    },
+    "glassL": {
+      "name": "왼쪽 옆창",
+      "assembly_id": "RC_Bison_Glass_L_v1",
+      "version": "v1",
+      "stem": "RC_Bison_Glass_L_v1",
+      "geometry": "4d66d973487c11214f753f953d5e153a397f6e1f04517c319d437d1821ad96c3",
+      "step_sha256": "516adc3bb05e10bf3b647f4c6013789a49f03a95dc2cf2997889b3ebb6f02d16"
+    },
+    "glassR": {
+      "name": "오른쪽 옆창",
+      "assembly_id": "RC_Bison_Glass_R_v1",
+      "version": "v1",
+      "stem": "RC_Bison_Glass_R_v1",
+      "geometry": "6cd911a8547416b427cb004a480434dc03c066764d125b9876b2148b3ed8ef4c",
+      "step_sha256": "fee7ec983bb5200d42a4395af48e08bb9937f8dc3bdf59196dbe58015d46ad1c"
     }
   },
   "cad_fit": {
-    "chassis": "v1",
+    "chassis": "v2",
     "left": "v1",
     "right": "v1",
     "tie": "v1",
-    "push": "v1",
+    "push": "v2",
     "horn": "v1",
-    "cover": "v2"
+    "cover": "v3",
+    "glassL": "v1",
+    "glassR": "v1"
   },
   "plates": {
-    "3MF/P1S/RC_Bison_Cover_P1S_v2.3mf": [
+    "3MF/P1S/RC_Bison_Cover_P1S_v3.3mf": [
       "cover"
     ],
-    "3MF/P1S/RC_IMX219_Chassis_P1S_44C_v1.3mf": [
+    "3MF/P1S/RC_Bison_Glass_P1S_v1.3mf": [
+      "glassL",
+      "glassR"
+    ],
+    "3MF/P1S/RC_IMX219_Chassis_P1S_v2.3mf": [
       "chassis"
     ],
-    "3MF/P1S/RC_IMX219_Complete_P1S_44C_v1.3mf": [
+    "3MF/P1S/RC_IMX219_Complete_P1S_chassisv2-leftv1-rightv1-tiev1-pushv2-hornv1.3mf": [
       "chassis",
       "left",
       "right",
@@ -82,24 +104,28 @@
       "push",
       "horn"
     ],
-    "3MF/P1S/RC_IMX219_Knuckles_P1S_44C_v1.3mf": [
+    "3MF/P1S/RC_IMX219_Knuckles_P1S_v1.3mf": [
       "left",
       "right"
     ],
-    "3MF/P1S/RC_IMX219_Steering_P1S_44C_v1.3mf": [
+    "3MF/P1S/RC_IMX219_Steering_P1S_leftv1-rightv1-tiev1-pushv2-hornv1.3mf": [
       "left",
       "right",
       "tie",
       "push",
       "horn"
     ],
-    "3MF/P2S/RC_Bison_Cover_P2S_v2.3mf": [
+    "3MF/P2S/RC_Bison_Cover_P2S_v3.3mf": [
       "cover"
     ],
-    "3MF/P2S/RC_IMX219_Chassis_P2S_44C_v1.3mf": [
+    "3MF/P2S/RC_Bison_Glass_P2S_v1.3mf": [
+      "glassL",
+      "glassR"
+    ],
+    "3MF/P2S/RC_IMX219_Chassis_P2S_v2.3mf": [
       "chassis"
     ],
-    "3MF/P2S/RC_IMX219_Complete_P2S_44C_v1.3mf": [
+    "3MF/P2S/RC_IMX219_Complete_P2S_chassisv2-leftv1-rightv1-tiev1-pushv2-hornv1.3mf": [
       "chassis",
       "left",
       "right",
@@ -107,21 +133,21 @@
       "push",
       "horn"
     ],
-    "3MF/P2S/RC_IMX219_Knuckles_P2S_44C_v1.3mf": [
+    "3MF/P2S/RC_IMX219_Knuckles_P2S_v1.3mf": [
       "left",
       "right"
     ],
-    "3MF/P2S/RC_IMX219_Steering_P2S_44C_v1.3mf": [
+    "3MF/P2S/RC_IMX219_Steering_P2S_leftv1-rightv1-tiev1-pushv2-hornv1.3mf": [
       "left",
       "right",
       "tie",
       "push",
       "horn"
     ],
-    "GCODE/P1S/RC_IMX219_Chassis_P1S_44C_v1.gcode.3mf": [
+    "GCODE/P1S/RC_IMX219_Chassis_P1S_v2.gcode.3mf": [
       "chassis"
     ],
-    "GCODE/P1S/RC_IMX219_Complete_P1S_44C_v1.gcode.3mf": [
+    "GCODE/P1S/RC_IMX219_Complete_P1S_chassisv2-leftv1-rightv1-tiev1-pushv2-hornv1.gcode.3mf": [
       "chassis",
       "left",
       "right",
@@ -129,21 +155,21 @@
       "push",
       "horn"
     ],
-    "GCODE/P1S/RC_IMX219_Knuckles_P1S_44C_v1.gcode.3mf": [
+    "GCODE/P1S/RC_IMX219_Knuckles_P1S_v1.gcode.3mf": [
       "left",
       "right"
     ],
-    "GCODE/P1S/RC_IMX219_Steering_P1S_44C_v1.gcode.3mf": [
+    "GCODE/P1S/RC_IMX219_Steering_P1S_leftv1-rightv1-tiev1-pushv2-hornv1.gcode.3mf": [
       "left",
       "right",
       "tie",
       "push",
       "horn"
     ],
-    "GCODE/P2S/RC_IMX219_Chassis_P2S_44C_v1.gcode.3mf": [
+    "GCODE/P2S/RC_IMX219_Chassis_P2S_v2.gcode.3mf": [
       "chassis"
     ],
-    "GCODE/P2S/RC_IMX219_Complete_P2S_44C_v1.gcode.3mf": [
+    "GCODE/P2S/RC_IMX219_Complete_P2S_chassisv2-leftv1-rightv1-tiev1-pushv2-hornv1.gcode.3mf": [
       "chassis",
       "left",
       "right",
@@ -151,11 +177,11 @@
       "push",
       "horn"
     ],
-    "GCODE/P2S/RC_IMX219_Knuckles_P2S_44C_v1.gcode.3mf": [
+    "GCODE/P2S/RC_IMX219_Knuckles_P2S_v1.gcode.3mf": [
       "left",
       "right"
     ],
-    "GCODE/P2S/RC_IMX219_Steering_P2S_44C_v1.gcode.3mf": [
+    "GCODE/P2S/RC_IMX219_Steering_P2S_leftv1-rightv1-tiev1-pushv2-hornv1.gcode.3mf": [
       "left",
       "right",
       "tie",

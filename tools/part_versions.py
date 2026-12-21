@@ -57,7 +57,23 @@ def signature(data):
     return hashlib.sha256(b"".join(sorted(facets))).hexdigest()
 
 
-def changed(before, after):
+def identification_cut(key, a, b):
+    # Only missing marks on previously released, unmarked components. Keep
+    # assembly compatibility if the entire difference consists of these recesses.
+    marks = {
+        "push": ((12.59, 61.56, 54.35, 19.38, 67.48, 54.55), 2.96825),
+        "cover": ((-57.8, -101, 103, -50.2, -100.6, 108), 7.32903),
+    }
+    if key not in marks or (b - a).volume() > 1e-5:
+        return False
+    bounds, volume = marks[key]
+    cut = a - b
+    return (abs(cut.volume() - volume) < .0001
+            and all(abs(x - y) < .011 for x, y in zip(cut.bounding_box(), bounds))
+            and len([c for c in cut.decompose() if c.volume() > 1e-5]) == 2)
+
+
+def changed(before, after, missing_mark=None):
     if before == after or signature(before) == signature(after):
         return False
     # A fresh tessellation may describe the same solid. Do not bump on a raw hash.
@@ -72,6 +88,8 @@ def changed(before, after):
         return part
 
     a, b = solid(before), solid(after)
+    if identification_cut(missing_mark, a, b):
+        return False
     return (a - b).volume() + (b - a).volume() > 0.001
 
 
@@ -104,8 +122,8 @@ def build(base, update=False, checked=False):
         now = p.read_bytes()
         if was:
             require(was["geometry"] == signature(prior_mesh), f"Invalid base mesh for {key}")
-        delta = prior_mesh is not None and changed(prior_mesh, now)
-        if delta:
+        delta = prior_mesh is not None and changed(prior_mesh, now, key if base == "rc-v1.0.34" else None)
+        if delta or (was and prior_mesh != now):
             updates.add(key)
             require(step.read_bytes() != git_bytes(base, PRINT / "STEP" / (prev + ".stp")),
                     f"{key}: refresh STEP and STL together")
@@ -146,6 +164,17 @@ def build(base, update=False, checked=False):
     elif parts != present.get("parts"):
         fits = {}
     payload = dict(baseline=FIRST, parts=parts, cad_fit=fits, plates=plates)
+    import zipfile
+    from xml.etree import ElementTree as ET
+    for src, dst in moves.items():
+        if not dst.name.endswith(".3mf") or ".gcode." in dst.name:
+            continue
+        ids = plates[dst.relative_to(PRINT).as_posix()]
+        with zipfile.ZipFile(src) as z:
+            model = ET.fromstring(z.read("Metadata/model_settings.config"))
+        labels = [o.find("metadata[@key='name']").get("value") for o in model.findall("object")]
+        require(sorted(labels) == sorted(parts[k]["stem"] for k in ids),
+                f"3MF component versions disagree with the manifest: {src.name}")
     paths = {}
     summary = " · ".join(f"{p['name']} {p['version']}" for p in parts.values())
     fit_label = "CAD 조립 확인" if fits == versions else "CAD 조립 미확인"

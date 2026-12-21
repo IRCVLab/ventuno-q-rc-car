@@ -4,10 +4,10 @@
     "chassis": {
       "name": "섀시",
       "assembly_id": "Chassis_MG996R_v1_Turn50",
-      "version": "v3",
-      "stem": "Chassis_MG996R_Turn50_v3",
-      "geometry": "4e177b8410a9adda4d52b47d517b98aff918446da853ef59afeeebe9e956db0f",
-      "step_sha256": "d7af7da594a21ec41ba24c917ffc953ea1697cef2051593fc931acdd4b512422"
+      "version": "v4",
+      "stem": "Chassis_MG996R_Turn50_v4",
+      "geometry": "7118e28b8886e77e1e0ce58033d30e2dc951eec6bed9d9fab3e850bb02d769f8",
+      "step_sha256": "593baa93a07db20838d9b572b9214208c991b653b57d6b519d682b43e8c9f48c"
     },
     "left": {
       "name": "왼쪽 너클",
@@ -52,10 +52,10 @@
     "cover": {
       "name": "커버",
       "assembly_id": "RC_Bison_Pickup",
-      "version": "v4",
-      "stem": "RC_Bison_Pickup_v4",
-      "geometry": "c1130f4a706694be9a25d11fe82ff6da9c0368a8a18b0a7de2cbc3ed6d9cd592",
-      "step_sha256": "3dc66ee08527b50fcb1ae1563668d45eea8b3fecbe334d5d18a967e449ad2278"
+      "version": "v5",
+      "stem": "RC_Bison_Pickup_v5",
+      "geometry": "3459232b2d22199ba46ad9462e5f91369d6e9109a81e0d03f37342556cbc5baf",
+      "step_sha256": "e8df60bf8df47f5edb9ac99fae1120def79c6b20a43684eecc042c392ce46031"
     },
     "glassL": {
       "name": "왼쪽 옆창",
@@ -75,28 +75,28 @@
     }
   },
   "cad_fit": {
-    "chassis": "v3",
+    "chassis": "v4",
     "left": "v1",
     "right": "v1",
     "tie": "v1",
     "push": "v2",
     "horn": "v1",
-    "cover": "v4",
+    "cover": "v5",
     "glassL": "v1",
     "glassR": "v1"
   },
   "plates": {
-    "3MF/P1S/RC_Bison_Cover_P1S_v4.3mf": [
+    "3MF/P1S/RC_Bison_Cover_P1S_v5.3mf": [
       "cover"
     ],
     "3MF/P1S/RC_Bison_Glass_P1S_v1.3mf": [
       "glassL",
       "glassR"
     ],
-    "3MF/P1S/RC_IMX219_Chassis_P1S_v3.3mf": [
+    "3MF/P1S/RC_IMX219_Chassis_P1S_v4.3mf": [
       "chassis"
     ],
-    "3MF/P1S/RC_IMX219_Complete_P1S_chassisv3-leftv1-rightv1-tiev1-pushv2-hornv1.3mf": [
+    "3MF/P1S/RC_IMX219_Complete_P1S_chassisv4-leftv1-rightv1-tiev1-pushv2-hornv1.3mf": [
       "chassis",
       "left",
       "right",
@@ -115,17 +115,17 @@
       "push",
       "horn"
     ],
-    "3MF/P2S/RC_Bison_Cover_P2S_v4.3mf": [
+    "3MF/P2S/RC_Bison_Cover_P2S_v5.3mf": [
       "cover"
     ],
     "3MF/P2S/RC_Bison_Glass_P2S_v1.3mf": [
       "glassL",
       "glassR"
     ],
-    "3MF/P2S/RC_IMX219_Chassis_P2S_v3.3mf": [
+    "3MF/P2S/RC_IMX219_Chassis_P2S_v4.3mf": [
       "chassis"
     ],
-    "3MF/P2S/RC_IMX219_Complete_P2S_chassisv3-leftv1-rightv1-tiev1-pushv2-hornv1.3mf": [
+    "3MF/P2S/RC_IMX219_Complete_P2S_chassisv4-leftv1-rightv1-tiev1-pushv2-hornv1.3mf": [
       "chassis",
       "left",
       "right",
@@ -144,17 +144,17 @@
       "push",
       "horn"
     ],
-    "GCODE/P1S/RC_Bison_Cover_P1S_v4.gcode.3mf": [
+    "GCODE/P1S/RC_Bison_Cover_P1S_v5.gcode.3mf": [
       "cover"
     ],
     "GCODE/P1S/RC_Bison_Glass_P1S_v1.gcode.3mf": [
       "glassL",
       "glassR"
     ],
-    "GCODE/P1S/RC_IMX219_Chassis_P1S_v3.gcode.3mf": [
+    "GCODE/P1S/RC_IMX219_Chassis_P1S_v4.gcode.3mf": [
       "chassis"
     ],
-    "GCODE/P1S/RC_IMX219_Complete_P1S_chassisv3-leftv1-rightv1-tiev1-pushv2-hornv1.gcode.3mf": [
+    "GCODE/P1S/RC_IMX219_Complete_P1S_chassisv4-leftv1-rightv1-tiev1-pushv2-hornv1.gcode.3mf": [
       "chassis",
       "left",
       "right",
@@ -173,17 +173,17 @@
       "push",
       "horn"
     ],
-    "GCODE/P2S/RC_Bison_Cover_P2S_v4.gcode.3mf": [
+    "GCODE/P2S/RC_Bison_Cover_P2S_v5.gcode.3mf": [
       "cover"
     ],
     "GCODE/P2S/RC_Bison_Glass_P2S_v1.gcode.3mf": [
       "glassL",
       "glassR"
     ],
-    "GCODE/P2S/RC_IMX219_Chassis_P2S_v3.gcode.3mf": [
+    "GCODE/P2S/RC_IMX219_Chassis_P2S_v4.gcode.3mf": [
       "chassis"
     ],
-    "GCODE/P2S/RC_IMX219_Complete_P2S_chassisv3-leftv1-rightv1-tiev1-pushv2-hornv1.gcode.3mf": [
+    "GCODE/P2S/RC_IMX219_Complete_P2S_chassisv4-leftv1-rightv1-tiev1-pushv2-hornv1.gcode.3mf": [
       "chassis",
       "left",
       "right",

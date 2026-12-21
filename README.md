@@ -3,7 +3,7 @@
 **1.0.15 배선** · 드라이버 제어 단자를 앞에서 뒤로 따라가면 M1A → D6(흰색), M1B → D5(빨강), M2A → D4(흰색), M2B → D3(빨강)다. A는 방향, B는 PWM이다. 5VO는 비워 두고 신호 GND는 유지한다. 모터 출력 단자는 바꾸지 않는다. 이전 기록지의 D5는 당시 오른쪽 신호이며 지금은 왼쪽이다. 새 배선과 펌웨어를 함께 적용한 뒤 구동한다. 보드에서 읽기 전용 명령 rc_motor_pins의 응답은 6,5,4,3이다.
 
 <!-- rc-parts -->
-**[CAD 조립 확인](hardware/README.md#부품별-버전)** · 섀시 v3 · 왼쪽 너클 v1 · 오른쪽 너클 v1 · 타이로드 v1 · 푸시로드 v2 · 서보 혼 v1 · 커버 v4 · 왼쪽 옆창 v1 · 오른쪽 옆창 v1
+**[CAD 조립 확인](hardware/README.md#부품별-버전)** · 섀시 v4 · 왼쪽 너클 v1 · 오른쪽 너클 v1 · 타이로드 v1 · 푸시로드 v2 · 서보 혼 v1 · 커버 v5 · 왼쪽 옆창 v1 · 오른쪽 옆창 v1
 <!-- /rc-parts -->
 
 **최대 안쪽 앞바퀴 50.00° · 바깥쪽 29.60° · 전방 SMG IMX219 160° 두 대 · 3S 배터리 한 팩**
@@ -14,11 +14,11 @@
 
 | 작업 | 파일과 확인 사항 |
 | --- | --- |
-| [일체형 외장 네 방향](hardware/cover/RC-Bison.png) | **운반 스냅 33D는 섀시 v3와 커버 v4를 함께 사용한다. 실물 유지 하중은 측정 전이다.** 앞뒤 범퍼가 커버 한 개에 포함된다. [커버 고정 위치](hardware/cover/RC-Bison-Locks.png)에서 앞 버튼과 뒤 고리 두 곳을 확인할 수 있다. |
-| [픽업 커버 상세](hardware/cover/RC-Pickup.png) | 앞뒤 범퍼 일체형 커버에 평지붕, 뒷창 보강벽과 좌우 적재함 레일을 적용했다. [P2S 파란 PLA](hardware/print/3MF/P2S/RC_Bison_Cover_P2S_v4.3mf) · [P1S PLA](hardware/print/3MF/P1S/RC_Bison_Cover_P1S_v4.3mf) · [조립과 출력](hardware/README.md). 커버는 편집용 3MF와 검수용 슬라이스를 함께 제공한다. |
+| [일체형 외장 네 방향](hardware/cover/RC-Bison.png) | **최신 섀시 v4는 앞 버튼 아래 두 홈을 막고 뿌리를 넓혔다. 커버 v5에는 지붕과 뒷창 기둥을 잇는 보강벽을 넣었다. 뒷창 위 모서리는 R8, 앞유리는 R6이다. 실물 유지 하중은 측정 전이다.** 앞뒤 범퍼가 커버 한 개에 포함된다. [커버 고정 위치](hardware/cover/RC-Bison-Locks.png)에서 앞 버튼과 뒤 고리 두 곳을 확인할 수 있다. |
+| [픽업 커버 상세](hardware/cover/RC-Pickup.png) | 앞뒤 범퍼 일체형 커버에 평지붕, 뒷창 보강벽과 좌우 적재함 레일을 적용했다. [P2S 파란 PLA](hardware/print/3MF/P2S/RC_Bison_Cover_P2S_v5.3mf) · [P1S PLA](hardware/print/3MF/P1S/RC_Bison_Cover_P1S_v5.3mf) · [조립과 출력](hardware/README.md). 커버는 편집용 3MF와 검수용 슬라이스를 함께 제공한다. |
 | [조향·회전 경로](hardware/steering/README.md) | 안쪽 50.00° · 바깥쪽 29.60° · 앞타이어 외곽 회전직경 약 690 mm. [코너 하중과 궤적](https://noritools.com/embedded-ai-ta/corner-load) |
 | [검정 옆창 조립](hardware/cover/RC-Windows.png) | [왼쪽·오른쪽 옆창 한 판](hardware/README.md#출력-파일) · [앞판 보강](hardware/cover/RC-Camera.png) · [가운데 네 구멍 삭제](hardware/cover/RC-Center.png) · [푸시로드](hardware/cover/RC-Pushrod-Mirror.png) |
-| [버튼 입구와 정지턱 변경 전후](hardware/cover/RC-Bison-Compare.png) | [커버 분리 3D 파일](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-BISON.html) · [배선 경로 3D](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-Harness.html) · [배선 길이](hardware/RC-wiring.csv) |
+| [앞 버튼 뿌리와 경사판 변경 전후](hardware/cover/RC-Bison-Compare.png) | [커버 분리 3D 파일](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-BISON.html) · [배선 경로 3D](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-Harness.html) · [배선 길이](hardware/RC-wiring.csv) |
 | [50° 섀시 및 조향 한 판](hardware/README.md#출력-파일) | P1S 238.81 g · 9시간 7분 · P2S 238.71 g · 9시간 15분 |
 | 조향 교체 | 50° 스토퍼가 있는 섀시, 12 mm 혼, 새 타이로드와 같은 버전의 펌웨어를 사용한다. 구형 링크에 새 PWM을 적용하지 않는다. |
 | 조립 모델 열기 | 설계 ZIP 전체를 풀고 CATIA/RC_MG996R_v1_Bison50.CATProduct를 연다. [전체 STEP](hardware/RC_MG996R_v1_Bison50.stp) · [3D 사이트](https://noritools.com/embedded-ai-ta) |

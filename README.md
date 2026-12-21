@@ -23,7 +23,7 @@
 | 조향 교체 | 50° 스토퍼가 있는 섀시, 12 mm 혼, 새 타이로드와 같은 버전의 펌웨어를 사용한다. 구형 링크에 새 PWM을 적용하지 않는다. |
 | 조립 모델 열기 | 설계 ZIP 전체를 풀고 CATIA/RC_MG996R_v1_Bison50.CATProduct를 연다. [전체 STEP](hardware/RC_MG996R_v1_Bison50.stp) · [3D 사이트](https://noritools.com/embedded-ai-ta) |
 | 배선 및 동작 확인 | [핀 배치](#차량과-회로)와 [조향각·PWM 보정](hardware/steering/README.md)을 확인한다. 보드 앱과 회로도를 같은 판본으로 사용한다. |
-| 모형 교차로 제작 | [Arduino Uno 가로 4등 신호등](hardware/traffic-signal-rigid42/사용법.md)의 설계, 배선, 출력 파일과 코드를 사용한다. [신호등 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/signal-v1.34.0/traffic-signal-rigid42.zip) |
+| 모형 교차로 제작 | [Arduino Uno 가로 4등 신호등](hardware/traffic-signal-light43/사용법.md)의 설계, 배선, 출력 파일과 코드를 사용한다. [신호등 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/signal-v1.35.0/traffic-signal-light43.zip) |
 
 ## 벤투노 미러링 · 실차 전체 복원
 

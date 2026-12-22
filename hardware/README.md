@@ -1,12 +1,14 @@
 # RC카 최신 설계와 출력 파일
 
-**공개판 rc-v1.0.35 · BISON 35**
+**공개판 rc-v1.0.36 · BISON 36**
 
-**섀시 v5**의 앞 카메라 지지대는 양쪽 삼각 구멍 4개를 메우고 두께를 2.83 mm에서 7.00 mm로 키웠다. 나사 사이까지 이어진 세로 보강부도 7.00 mm다. M2 나사 자리 1.33 mm, 관통홀 Ø2.40 mm, 너트 입구 4.38 mm와 카메라 위치는 유지했다.
+**섀시 v6**는 뒤 기둥과 바닥, 뒤 걸쇠 받침을 보강벽으로 연결했다. 모터선과 새 벽 사이의 설계 간격은 1.55 mm다. 앞 카메라 기둥 안쪽과 버튼 하부도 보강했다. M2 체결면 1.33 mm, 관통홀 Ø2.40 mm, 너트 입구 4.38 mm는 유지했다.
 
-[앞 카메라 지지대 3D 비교](cover/RC-Bison-Compare.png) · [부품별 파일 대조](part-versions.json) · [버튼과 스토퍼 단면](steering/steering-stop-sections.png)
+**커버 v6**는 앞유리 기둥부터 지붕과 뒷창 기둥까지 안쪽을 연결하고 앞유리 위 가로대를 보강했다. 가로대 양끝과 기둥은 안쪽 R7.5로 연결했다. 적재함 모서리와 앞 걸쇠 옆도 두껍게 했다. 검정 옆창 v1과 앞 버튼 하나로 여는 방식은 그대로다.
 
-섀시 기둥의 v5, 푸시로드 윗면의 v2, 커버 뒤판 안쪽의 v5 각인으로 구분한다. 푸시로드와 커버는 빠진 각인만 추가해 기존 부품과 호환된다. 조립 참조 ID 안의 v1은 고정 식별자다. 출력용 파일과 각인의 번호로 판본을 확인한다.
+[섀시·커버 보강 전후 3D 비교](cover/RC-Bison-Compare.png) · [부품별 파일 대조](part-versions.json) · [조향 스토퍼 단면](steering/steering-stop-sections.png)
+
+섀시 기둥과 커버 뒤판 안쪽은 v6, 푸시로드는 v2로 각인했다. 조립 참조 ID 안의 v1은 고정 식별자다. 출력용 파일과 각인으로 판본을 확인한다.
 
 <!-- rc-parts -->
 ## 부품별 버전
@@ -15,13 +17,13 @@
 
 | 부품 | 버전 | 다운로드 |
 | --- | --- | --- |
-| 섀시 | **v5** | [STEP](print/STEP/Chassis_MG996R_Turn50_v5.stp) · [STL](print/STL/Chassis_MG996R_Turn50_v5.stl) |
+| 섀시 | **v6** | [STEP](print/STEP/Chassis_MG996R_Turn50_v6.stp) · [STL](print/STL/Chassis_MG996R_Turn50_v6.stl) |
 | 왼쪽 너클 | **v1** | [STEP](print/STEP/Knuckle_L_730_v1.stp) · [STL](print/STL/Knuckle_L_730_v1.stl) |
 | 오른쪽 너클 | **v1** | [STEP](print/STEP/Knuckle_R_730_v1.stp) · [STL](print/STL/Knuckle_R_730_v1.stl) |
 | 타이로드 | **v1** | [STEP](print/STEP/Tie_Rod_Turn50_v1.stp) · [STL](print/STL/Tie_Rod_Turn50_v1.stl) |
 | 푸시로드 | **v2** | [STEP](print/STEP/Pushrod_Mirror_662_v2.stp) · [STL](print/STL/Pushrod_Mirror_662_v2.stl) |
 | 서보 혼 | **v1** | [STEP](print/STEP/MG996R_25T_Turn50_v1.stp) · [STL](print/STL/MG996R_25T_Turn50_v1.stl) |
-| 커버 | **v5** | [STEP](print/STEP/RC_Bison_Pickup_v5.stp) · [STL](print/STL/RC_Bison_Pickup_v5.stl) |
+| 커버 | **v6** | [STEP](print/STEP/RC_Bison_Pickup_v6.stp) · [STL](print/STL/RC_Bison_Pickup_v6.stl) |
 | 왼쪽 옆창 | **v1** | [STEP](print/STEP/RC_Bison_Glass_L_v1.stp) · [STL](print/STL/RC_Bison_Glass_L_v1.stl) |
 | 오른쪽 옆창 | **v1** | [STEP](print/STEP/RC_Bison_Glass_R_v1.stp) · [STL](print/STL/RC_Bison_Glass_R_v1.stl) |
 
@@ -36,7 +38,7 @@
 
 [분리 동작 3D](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-BISON.html) · [커버 네 방향](cover/RC-Bison.png) · [조향과 잠금부 단면](steering/steering-stop-sections.png)
 
-- 바닥에 장공 3곳과 모서리를 둥글린 삼각형 2곳을 냈다. 배터리 아래 대각 지지대는 최소 6.07 mm다. MDD3A 기둥은 바닥부터 장착면까지 앞 Ø6.40 mm, 뒤 Ø7.50 mm다. 앞은 모터를 피하는 경사 연결부에 스냅을 두고 뒤는 카메라 받침을 겸한다.
+- 바닥에 장공 3곳과 모서리를 둥글린 삼각형 2곳을 냈다. 배터리 아래 대각 지지대는 최소 6.07 mm다. MDD3A 앞 기둥은 Ø6.40 mm다. 뒤 Ø7.50 mm 기둥에는 너비 10.20 mm의 연속 보강벽을 더했다. 앞은 모터를 피하는 경사 연결부에 스냅을 두고 뒤는 카메라 받침을 겸한다.
 - MG996R 좌우 받침 윗면 폭을 9.95 mm에서 7.25 mm로 줄였다. 나사 구멍 Ø2.10 mm 네 곳과 Ø5 mm 부싱 자리, 폭 12.6 mm의 전선 통로는 그대로다. 전선 통로 옆 2.65 mm 벽은 밑동만 5.20 mm로 넓혔다.
 - 앞 8곳과 뒤 2곳에 M2 너트용 옆벽과 아래 받침을 넣었다. 나사 체결면은 1.33 mm다. 대변 3.90 mm 너트의 평평한 면을 좌우 벽에 맞추고 차 안쪽에서 받침 위로 밀어 넣는다. 양옆 벽 사이는 4.38 mm다. 후방 M2×6 나사 두 개는 차 밖에서 끼운다.
 - 섀시 일반부 벽 4겹, 카메라판과 기존 취약부는 5겹으로 보강했다. 모터 드라이버 스냅의 걸림 위치를 유지하고 분할 핀 사이를 0.86 mm에서 0.60 mm로 좁혀 양쪽 살을 보강했다. J5 왼쪽 지지대의 하단 줄기는 3.2 mm에서 5.0 mm로 넓혔다. 실물 내구성과 끼움은 미확인이다.
@@ -54,14 +56,14 @@ ZIP을 전부 푼 뒤 [외장 포함 조립품](catia/RC_MG996R_v1_Bison50.CATPr
 
 | 플레이트 | P1S | P2S |
 | --- | --- | --- |
-| **본체와 조향 5개 한 판** | [편집용 3MF](print/3MF/P1S/RC_IMX219_Complete_P1S_chassisv5-leftv1-rightv1-tiev1-pushv2-hornv1.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Complete_P1S_chassisv5-leftv1-rightv1-tiev1-pushv2-hornv1.gcode.3mf) · 260.79 g · 9시간 46분 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Complete_P2S_chassisv5-leftv1-rightv1-tiev1-pushv2-hornv1.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Complete_P2S_chassisv5-leftv1-rightv1-tiev1-pushv2-hornv1.gcode.3mf) · 260.69 g · 9시간 53분 |
-| 본체 1개 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Chassis_P1S_v5.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Chassis_P1S_v5.gcode.3mf) · 240.29 g · 8시간 53분 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Chassis_P2S_v5.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Chassis_P2S_v5.gcode.3mf) · 240.19 g · 9시간 0분 |
+| **본체와 조향 5개 한 판** | [편집용 3MF](print/3MF/P1S/RC_IMX219_Complete_P1S_chassisv6-leftv1-rightv1-tiev1-pushv2-hornv1.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Complete_P1S_chassisv6-leftv1-rightv1-tiev1-pushv2-hornv1.gcode.3mf) · 274.87 g · 10시간 9분 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Complete_P2S_chassisv6-leftv1-rightv1-tiev1-pushv2-hornv1.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Complete_P2S_chassisv6-leftv1-rightv1-tiev1-pushv2-hornv1.gcode.3mf) · 274.77 g · 10시간 17분 |
+| 본체 1개 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Chassis_P1S_v6.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Chassis_P1S_v6.gcode.3mf) · 254.36 g · 9시간 17분 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Chassis_P2S_v6.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Chassis_P2S_v6.gcode.3mf) · 254.27 g · 9시간 24분 |
 | 조향 5개 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Steering_P1S_leftv1-rightv1-tiev1-pushv2-hornv1.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Steering_P1S_leftv1-rightv1-tiev1-pushv2-hornv1.gcode.3mf) · 20.60 g · 0시간 59분 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Steering_P2S_leftv1-rightv1-tiev1-pushv2-hornv1.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Steering_P2S_leftv1-rightv1-tiev1-pushv2-hornv1.gcode.3mf) · 20.50 g · 1시간 1분 |
 | 좌우 너클 교체용 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Knuckles_P1S_v1.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Knuckles_P1S_v1.gcode.3mf) · 8.16 g · 0시간 32분 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Knuckles_P2S_v1.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Knuckles_P2S_v1.gcode.3mf) · 8.07 g · 0시간 34분 |
 
 P1S와 P2S 모두 Generic PLA, Ø0.4 mm 노즐, 0.20 mm Standard, Textured PEI 55°C 및 자동 서포트를 사용했다. 부품별 벽 수만 보강했다. 장비와 소재가 다르면 편집용 3MF에서 다시 슬라이스한다.
 
-[차체 STEP](print/STEP/Chassis_MG996R_Turn50_v5.stp) · [차체 STL](print/STL/Chassis_MG996R_Turn50_v5.stl) · [나머지 STEP](print/STEP/) · [나머지 STL](print/STL/)
+[차체 STEP](print/STEP/Chassis_MG996R_Turn50_v6.stp) · [차체 STL](print/STL/Chassis_MG996R_Turn50_v6.stl) · [나머지 STEP](print/STEP/) · [나머지 STL](print/STL/)
 
 ## 변경 부위와 조립
 
@@ -73,7 +75,7 @@ P1S와 P2S 모두 Generic PLA, Ø0.4 mm 노즐, 0.20 mm Standard, Textured PEI 5
 
 ## BISON 커버와 배선 정리
 
-[커버 고정 위치 확대](cover/RC-Bison-Locks.png) · [변경 전후](cover/RC-Bison-Compare.png) · [커버 STEP](print/STEP/RC_Bison_Pickup_v5.stp) · [커버 STL](print/STL/RC_Bison_Pickup_v5.stl)
+[커버 고정 위치 확대](cover/RC-Bison-Locks.png) · [변경 전후](cover/RC-Bison-Compare.png) · [커버 STEP](print/STEP/RC_Bison_Pickup_v6.stp) · [커버 STL](print/STL/RC_Bison_Pickup_v6.stl)
 
 [선별 3D 경로](https://noritools.com/embedded-ai-ta/harness) · [단자와 중심선 길이](RC-wiring.csv) · [오프라인 3D](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-Harness.html)
 
@@ -81,16 +83,16 @@ P1S와 P2S 모두 Generic PLA, Ø0.4 mm 노즐, 0.20 mm Standard, Textured PEI 5
 
 | 플레이트 | P1S | P2S |
 | --- | --- | --- |
-| 커버 1개 · PLA | [P1S 배치용 3MF](print/3MF/P1S/RC_Bison_Cover_P1S_v5.3mf) · [검수용 슬라이스](print/GCODE/P1S/RC_Bison_Cover_P1S_v5.gcode.3mf) | [P2S 파란색 배치용 3MF](print/3MF/P2S/RC_Bison_Cover_P2S_v5.3mf) · [검수용 슬라이스](print/GCODE/P2S/RC_Bison_Cover_P2S_v5.gcode.3mf) |
+| 커버 1개 · PLA | [P1S 배치용 3MF](print/3MF/P1S/RC_Bison_Cover_P1S_v6.3mf) · [검수용 슬라이스](print/GCODE/P1S/RC_Bison_Cover_P1S_v6.gcode.3mf) | [P2S 파란색 배치용 3MF](print/3MF/P2S/RC_Bison_Cover_P2S_v6.3mf) · [검수용 슬라이스](print/GCODE/P2S/RC_Bison_Cover_P2S_v6.gcode.3mf) |
 | 검정 옆창 두 개 · PLA | [P1S 옆창](print/3MF/P1S/RC_Bison_Glass_P1S_v1.3mf) · [검수용 슬라이스](print/GCODE/P1S/RC_Bison_Glass_P1S_v1.gcode.3mf) | [P2S 옆창](print/3MF/P2S/RC_Bison_Glass_P2S_v1.3mf) · [검수용 슬라이스](print/GCODE/P2S/RC_Bison_Glass_P2S_v1.gcode.3mf) |
 
 [커버 상세 3D](cover/RC-Pickup.png)에서 원형 카메라, 4단 그릴과 보조등 테두리, 보닛 돌출선, 도어 손잡이, 후미등과 테일게이트 형상을 볼 수 있다. 모두 커버와 한 몸이다. 지붕 화살표를 메우고 뒷창 아래 가로대를 4.3 mm에서 10.3 mm로 높였다. 중앙 밑단 폭은 1.65 mm에서 6.85 mm로 늘렸다. 53.3° 경사로 가로대와 밑단을 연결하고 하부에 리본이 지나가는 공간을 확보했다. 가로대 아래 리본의 최소 간격은 3.45 mm, 전체 커버와 리본의 최소 간격은 1.05 mm다. 적재함 양쪽 레일은 높이 6.4 mm, 중앙부 폭 4.8 mm다.
 
-**[검정 옆창 조립도](cover/RC-Windows.png)** · 커버 v5와 별도로 좌우 한 쌍을 바깥면이 베드에 닿게 출력한다. P1S 10.39 g, P2S 10.30 g이다. 안쪽 스프링 아래 1 mm 틈에 약 35 mm 길이의 브리지가 있다. 처짐으로 붙지 않았는지 세 곳을 살짝 눌러 복귀를 확인한다. 붙은 상태로 밀어 넣으면 걸쇠가 부러질 수 있다.
+**[검정 옆창 조립도](cover/RC-Windows.png)** · 커버 v6와 별도로 좌우 한 쌍을 바깥면이 베드에 닿게 출력한다. P1S 10.39 g, P2S 10.30 g이다. 안쪽 스프링 아래 1 mm 틈에 약 35 mm 길이의 브리지가 있다. 처짐으로 붙지 않았는지 세 곳을 살짝 눌러 복귀를 확인한다. 붙은 상태로 밀어 넣으면 걸쇠가 부러질 수 있다.
 
 커버를 벗긴 상태에서 창의 긴 경사를 앞바퀴 쪽으로 맞춘다. 안쪽 창틀을 받치고 바깥에서 위 한 곳과 아래 두 곳을 고르게 눌러 세 턱이 모두 안쪽 모서리를 넘었는지 본다. 턱의 걸림은 0.50 mm, 깊이 여유는 0.15 mm다. 외부 해제부가 없는 일회 조립용이며 실물 이탈 하중은 측정 전이다. 그 다음 커버를 섀시에 끼운다.
 
-**커버와 옆창은 편집용 3MF와 검수용 슬라이스를 함께 제공한다.** 커버는 지붕이 베드에 닿는다. 기본 벽 2겹, 앞판 5겹, 뒤 걸쇠 8겹, 창 기둥 보강부 3겹이다. 뒷창 윗선을 6 mm 낮추고 창틀과 양쪽 기둥을 지붕 안쪽까지 이어 보강했다. 뒷창 위 양 모서리는 R8, 앞유리 위 양 모서리는 R6으로 연결했다. 뒤 고리와 가이드, 뒷유리 양쪽 기둥, 앞판과 손잡이 뿌리를 보강했다. 검수 슬라이스는 서포트 포함 P1S 239.40 g · 10시간 32분, P2S 239.11 g · 10시간 42분이다.
+**커버와 옆창은 편집용 3MF와 검수용 슬라이스를 함께 제공한다.** 커버는 지붕이 베드에 닿는다. 기본 벽 2겹, 앞판 5겹, 뒤 걸쇠 8겹, 창 기둥 보강부 3겹이다. 뒷창 윗선을 6 mm 낮추고 창틀과 양쪽 기둥을 지붕 안쪽까지 이어 보강했다. 뒷창 위 양 모서리는 R8, 앞유리 위 양 모서리는 R6으로 연결했다. 뒤 고리와 가이드, 뒷유리 양쪽 기둥, 앞판과 손잡이 뿌리를 보강했다. 검수 슬라이스는 서포트 포함 P1S 247.29 g · 10시간 53분, P2S 247.10 g · 11시간 3분이다.
 
 ## 장착과 분리
 
@@ -101,6 +103,6 @@ P1S와 P2S 모두 Generic PLA, Ø0.4 mm 노즐, 0.20 mm Standard, Textured PEI 5
 5. **장착**할 때는 커버를 결합 위치보다 약 9.7 mm 앞으로 두고 약 5 mm 높게 내린다. 카메라를 원형 구멍에 맞추며 5.2 mm 뒤로 밀고 뒤를 먼저 낮춘다. 앞을 든 채 뒤로 3.5 mm 더 밀어 두 고리를 받침 밑에 넣는다. 중앙 버튼을 누르고 앞을 내리면서 뒤로 1 mm 더 민 다음 버튼을 놓는다. 버튼이 돌아왔는지, 앞뒤 세 곳이 모두 걸렸는지 확인한다.
 6. **분리**할 때는 전원을 끄고 외부 케이블을 뺀다. 차를 받쳐 놓고 두 카메라 사이 버튼을 차 안쪽으로 약 2.2 mm 누르면서 앞을 약 5 mm 드는 동안 앞으로 1 mm, 그 상태에서 3.5 mm 더 밀어 뒤 고리를 푼다. 버튼을 놓고 뒤를 들어 수평을 맞춘 다음 앞으로 5.2 mm 더 밀어 렌즈를 빼고 수직으로 들어 올린다. 뒤 고리가 걸린 채로 위로 당기지 않는다.
 
-앞 버튼의 탄성판은 폭 20.4 mm이며 윗부분 두께는 2.5 mm, 중간 최대 두께는 7.35 mm다. 걸림 높이에서 아래쪽 가로대까지 72.46 mm다. 뿌리는 좌우 C12로 넓히고 안쪽 네 모서리에 R1.5를 넣었다. 탄성판 중간을 앞쪽으로 이동시켜 들어 올릴 때의 굽힘을 줄였다. 좌우 정지면은 5.26 mm 높이에 0.305 mm 경사를 줬다. 이 부위에는 벽 8겹을 지정했다. 앞 걸림턱은 위로 당길 때 안쪽으로 미끄러져 풀리는 것을 줄이도록 역경사를 줬다. 수평 투영 겹침은 앞 29.2 × 1.80 = 52.56 mm², 뒤 한 곳당 11.4 × 3.40 = 38.76 mm²다. 뒤 턱 끝 두께는 4.15 mm이고 배선 옆 세로부는 5.0 mm다. 섀시 뒤 받침에는 벽 9겹을 지정했다. 앞 버튼 입구 폭은 28.4 mm다. 앞 버튼의 해제 이동 목표는 2.20 mm다. 정지턱의 기준 간격은 2.40 mm다. 탄성판의 변형을 적용한 조립 모델에서는 2.35~2.36 mm에서 처음 닿는다. 스토퍼까지 세게 밀지 않는다. 위아래 유격은 앞 0.64 mm, 뒤 0.35 mm로 뒤가 먼저 걸린다.
+앞 버튼 탄성판의 기본 폭은 20.4 mm다. 하부를 26.8 mm로 넓히고 앞면을 최대 0.8 mm 두껍게 했다. 윗부분 두께는 2.5 mm다. 걸림 높이에서 아래쪽 가로대까지 72.46 mm다. 아래 경사판을 좌우 기둥 끝까지 연장해 버튼 뿌리와 연결했다. 버튼을 2.2 mm 누르는 힘은 국부 탄성 해석에서 약 7.72 N이다. 하부 폭을 넓히면서 누를 때 뿌리에 걸리는 응력이 증가했으므로 반복 내구성은 실물로 확인해야 한다. 좌우 정지면은 5.26 mm 높이에 0.305 mm 경사를 줬다. 이 부위에는 벽 8겹을 지정했다. 앞 걸림턱은 위로 당길 때 안쪽으로 미끄러져 풀리는 것을 줄이도록 역경사를 줬다. 수평 투영 겹침은 앞 29.2 × 1.80 = 52.56 mm², 뒤 한 곳당 11.4 × 3.40 = 38.76 mm²다. 뒤 턱 끝 두께는 4.15 mm이고 배선 옆 세로부는 5.0 mm다. 섀시 뒤 받침에는 벽 9겹을 지정했다. 앞 버튼 입구 폭은 28.4 mm다. 앞 버튼의 해제 이동 목표는 2.20 mm다. 정지턱의 기준 간격은 2.40 mm다. 탄성판의 변형을 적용한 조립 모델에서는 2.35~2.36 mm에서 처음 닿는다. 스토퍼까지 세게 밀지 않는다. 위아래 유격은 앞 0.64 mm, 뒤 0.35 mm로 뒤가 먼저 걸린다.
 
-면적은 CAD의 겹침 기준이며 실제 접촉 면적과 다를 수 있다. 하부 질량 추정 상한은 약 1.953 kg이다. 해석에는 하부 2.00 kg에 해당하는 정하중 19.62 N을 썼다. 인쇄 방향, 층간 접착, 반복 사용에 따른 유지력은 실물로 확인해야 한다. 체결 후 세 곳이 걸렸는지 지지대 위에서 확인한다. 서포트를 떼고 앞턱과 뒤 고리의 접촉면이 처지거나 들뜨지 않았는지 확인한다. 걸림턱이나 스프링에 균열이 있거나 버튼이 복귀하지 않으면 사용을 중단한다. 실물 검증 전에는 섀시를 받쳐 운반한다.
+면적은 CAD의 겹침 기준이며 실제 접촉 면적과 다를 수 있다. 하부 질량 추정 상한은 약 1.969 kg이다. 해석에는 하부 2.00 kg에 해당하는 정하중 19.62 N을 썼다. 인쇄 방향, 층간 접착, 반복 사용에 따른 유지력은 실물로 확인해야 한다. 체결 후 세 곳이 걸렸는지 지지대 위에서 확인한다. 서포트를 떼고 앞턱과 뒤 고리의 접촉면이 처지거나 들뜨지 않았는지 확인한다. 걸림턱이나 스프링에 균열이 있거나 버튼이 복귀하지 않으면 사용을 중단한다. 실물 검증 전에는 섀시를 받쳐 운반한다.

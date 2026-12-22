@@ -12,26 +12,26 @@
     "left": {
       "name": "왼쪽 너클",
       "assembly_id": "Knuckle_L_730_v1",
-      "version": "v1",
-      "stem": "Knuckle_L_730_v1",
-      "geometry": "019413c59d99ebebe339c41a915e278e40ea29e51dbb51891859cf1b793cbab1",
-      "step_sha256": "74a477e6e5908074b00a6da7aece051da04fdc625306f54d4efa8b94a386e035"
+      "version": "v2",
+      "stem": "Knuckle_L_730_v2",
+      "geometry": "166622680d65f4c6b3ae10e3fe5b4a9fe9343c6445ee65aa997745bc9fd9728c",
+      "step_sha256": "cc98dcfd18af79603fd870c85ca9fbffab91c22d2602ad8fc9e233951a0a443f"
     },
     "right": {
       "name": "오른쪽 너클",
       "assembly_id": "Knuckle_R_730_v1",
-      "version": "v1",
-      "stem": "Knuckle_R_730_v1",
-      "geometry": "2e8999d192a11c1395cb0c6e592bc41259bb269fc67fdb4743ac9ea85bbb6dc5",
-      "step_sha256": "98c47fd0f322213aac890398ff7250da6955b149f0ce3fe06e6bfd56f016d926"
+      "version": "v2",
+      "stem": "Knuckle_R_730_v2",
+      "geometry": "bed3823bf35570a447dec37714cb7c880183a3cf5bcbf12bc2740f2eec7d1b40",
+      "step_sha256": "f86a1f168d635de3cc961063a5327a98edb2902fe2dd4a6ad53ca54c9a765235"
     },
     "tie": {
       "name": "타이로드",
       "assembly_id": "Tie_Rod_Turn50",
-      "version": "v1",
-      "stem": "Tie_Rod_Turn50_v1",
-      "geometry": "5d278bcaaa4147cf04cea0b736072fdd6c73e16c06b062984433b97c3dd180cd",
-      "step_sha256": "64af406bc3508930a40f068feaed936d7df00871c30830c4bf6533fc67ba2564"
+      "version": "v2",
+      "stem": "Tie_Rod_Turn50_v2",
+      "geometry": "5cc3ee8b6da8c60108bf1851053c6212501c6e5c20876c695dfe47c60a3a2fd6",
+      "step_sha256": "e2843afa4a6854ecfa553fa2f95a663a36c38de3b4b629d2df280a040e59a6d6"
     },
     "push": {
       "name": "푸시로드",
@@ -44,10 +44,10 @@
     "horn": {
       "name": "서보 혼",
       "assembly_id": "MG996R_25T_Turn50",
-      "version": "v1",
-      "stem": "MG996R_25T_Turn50_v1",
-      "geometry": "0843cd995240a75538b59f3dcc69ef863921cbc5939802e3eae5effa322f9954",
-      "step_sha256": "44194588d846e0e61aad66d3ff13cfda27d54c3c3b7195eafe75de2f10ac6e30"
+      "version": "v2",
+      "stem": "MG996R_25T_Turn50_v2",
+      "geometry": "23ca5596c6422b950b042659b0bc7e7d06c2bdd01e6c5691fa04071acc9cb8cb",
+      "step_sha256": "9c9c0fcbf3b0332fe30ccdefc3840d98f00b95b9406a4f89561e2e3c3504dc3b"
     },
     "cover": {
       "name": "커버",
@@ -76,11 +76,11 @@
   },
   "cad_fit": {
     "chassis": "v7",
-    "left": "v1",
-    "right": "v1",
-    "tie": "v1",
+    "left": "v2",
+    "right": "v2",
+    "tie": "v2",
     "push": "v2",
-    "horn": "v1",
+    "horn": "v2",
     "cover": "v6",
     "glassL": "v1",
     "glassR": "v1"
@@ -96,7 +96,7 @@
     "3MF/P1S/RC_IMX219_Chassis_P1S_v7.3mf": [
       "chassis"
     ],
-    "3MF/P1S/RC_IMX219_Complete_P1S_chassisv7-leftv1-rightv1-tiev1-pushv2-hornv1.3mf": [
+    "3MF/P1S/RC_IMX219_Complete_P1S_chassisv7-leftv2-rightv2-tiev2-pushv2-hornv2.3mf": [
       "chassis",
       "left",
       "right",
@@ -104,11 +104,11 @@
       "push",
       "horn"
     ],
-    "3MF/P1S/RC_IMX219_Knuckles_P1S_v1.3mf": [
+    "3MF/P1S/RC_IMX219_Knuckles_P1S_v2.3mf": [
       "left",
       "right"
     ],
-    "3MF/P1S/RC_IMX219_Steering_P1S_leftv1-rightv1-tiev1-pushv2-hornv1.3mf": [
+    "3MF/P1S/RC_IMX219_Steering_P1S_v2.3mf": [
       "left",
       "right",
       "tie",
@@ -125,7 +125,7 @@
     "3MF/P2S/RC_IMX219_Chassis_P2S_v7.3mf": [
       "chassis"
     ],
-    "3MF/P2S/RC_IMX219_Complete_P2S_chassisv7-leftv1-rightv1-tiev1-pushv2-hornv1.3mf": [
+    "3MF/P2S/RC_IMX219_Complete_P2S_chassisv7-leftv2-rightv2-tiev2-pushv2-hornv2.3mf": [
       "chassis",
       "left",
       "right",
@@ -133,11 +133,11 @@
       "push",
       "horn"
     ],
-    "3MF/P2S/RC_IMX219_Knuckles_P2S_v1.3mf": [
+    "3MF/P2S/RC_IMX219_Knuckles_P2S_v2.3mf": [
       "left",
       "right"
     ],
-    "3MF/P2S/RC_IMX219_Steering_P2S_leftv1-rightv1-tiev1-pushv2-hornv1.3mf": [
+    "3MF/P2S/RC_IMX219_Steering_P2S_v2.3mf": [
       "left",
       "right",
       "tie",
@@ -154,7 +154,7 @@
     "GCODE/P1S/RC_IMX219_Chassis_P1S_v7.gcode.3mf": [
       "chassis"
     ],
-    "GCODE/P1S/RC_IMX219_Complete_P1S_chassisv7-leftv1-rightv1-tiev1-pushv2-hornv1.gcode.3mf": [
+    "GCODE/P1S/RC_IMX219_Complete_P1S_chassisv7-leftv2-rightv2-tiev2-pushv2-hornv2.gcode.3mf": [
       "chassis",
       "left",
       "right",
@@ -162,11 +162,11 @@
       "push",
       "horn"
     ],
-    "GCODE/P1S/RC_IMX219_Knuckles_P1S_v1.gcode.3mf": [
+    "GCODE/P1S/RC_IMX219_Knuckles_P1S_v2.gcode.3mf": [
       "left",
       "right"
     ],
-    "GCODE/P1S/RC_IMX219_Steering_P1S_leftv1-rightv1-tiev1-pushv2-hornv1.gcode.3mf": [
+    "GCODE/P1S/RC_IMX219_Steering_P1S_v2.gcode.3mf": [
       "left",
       "right",
       "tie",
@@ -183,7 +183,7 @@
     "GCODE/P2S/RC_IMX219_Chassis_P2S_v7.gcode.3mf": [
       "chassis"
     ],
-    "GCODE/P2S/RC_IMX219_Complete_P2S_chassisv7-leftv1-rightv1-tiev1-pushv2-hornv1.gcode.3mf": [
+    "GCODE/P2S/RC_IMX219_Complete_P2S_chassisv7-leftv2-rightv2-tiev2-pushv2-hornv2.gcode.3mf": [
       "chassis",
       "left",
       "right",
@@ -191,11 +191,11 @@
       "push",
       "horn"
     ],
-    "GCODE/P2S/RC_IMX219_Knuckles_P2S_v1.gcode.3mf": [
+    "GCODE/P2S/RC_IMX219_Knuckles_P2S_v2.gcode.3mf": [
       "left",
       "right"
     ],
-    "GCODE/P2S/RC_IMX219_Steering_P2S_leftv1-rightv1-tiev1-pushv2-hornv1.gcode.3mf": [
+    "GCODE/P2S/RC_IMX219_Steering_P2S_v2.gcode.3mf": [
       "left",
       "right",
       "tie",

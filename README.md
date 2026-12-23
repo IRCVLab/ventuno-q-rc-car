@@ -3,10 +3,10 @@
 **1.0.15 배선** · 드라이버 제어 단자를 앞에서 뒤로 따라가면 M1A → D6(흰색), M1B → D5(빨강), M2A → D4(흰색), M2B → D3(빨강)다. A는 방향, B는 PWM이다. 5VO는 비워 두고 신호 GND는 유지한다. 모터 출력 단자는 바꾸지 않는다. 이전 기록지의 D5는 당시 오른쪽 신호이며 지금은 왼쪽이다. 새 배선과 펌웨어를 함께 적용한 뒤 구동한다. 보드에서 읽기 전용 명령 rc_motor_pins의 응답은 6,5,4,3이다.
 
 <!-- rc-parts -->
-**[CAD 조립 확인](hardware/README.md#부품별-버전)** · 섀시 v8 · 왼쪽 너클 v2 · 오른쪽 너클 v2 · 타이로드 v2 · 푸시로드 v2 · 서보 혼 v2 · 커버 v6 · 왼쪽 옆창 v1 · 오른쪽 옆창 v1
+**[CAD 조립 확인](hardware/README.md#부품별-버전)** · 섀시 v8 · 왼쪽 너클 v3 · 오른쪽 너클 v3 · 타이로드 v3 · 푸시로드 v2 · 서보 혼 v3 · 커버 v6 · 왼쪽 옆창 v1 · 오른쪽 옆창 v1
 <!-- /rc-parts -->
 
-**BISON 39** · [섀시 v8 변경 전후](hardware/cover/RC-Cable-Clips.png) · DC 전원선 고리를 낮추고 XT60 고리와 배터리 벽을 연결했다. 모터 드라이버 지지대 두 곳에 원형 챔퍼를 적용했다. [조향 링크 v2](hardware/cover/RC-Steering-Snap.png)와 커버 v6는 그대로 쓴다.
+**BISON 40** · [조향 핀 v2와 v3 비교](hardware/cover/RC-Steering-Snap.png) · 좌우 너클과 타이로드, 서보 혼의 양쪽 걸림턱을 각각 66°로 넓혔다. 푸시로드 v2, [섀시 v8](hardware/cover/RC-Cable-Clips.png), 커버 v6와 호환된다.
 
 **최대 안쪽 앞바퀴 50.00° · 바깥쪽 29.60° · 전방 SMG IMX219 160° 두 대 · 3S 배터리 한 팩**
 
@@ -21,7 +21,7 @@
 | [조향·회전 경로](hardware/steering/README.md) | 안쪽 50.00° · 바깥쪽 29.60° · 앞타이어 외곽 회전직경 약 690 mm. [코너 하중과 궤적](https://noritools.com/embedded-ai-ta/corner-load) |
 | [검정 옆창 조립](hardware/cover/RC-Windows.png) | [왼쪽·오른쪽 옆창 한 판](hardware/README.md#출력-파일) · [앞판 보강](hardware/cover/RC-Camera.png) · [가운데 네 구멍 삭제](hardware/cover/RC-Center.png) · [푸시로드](hardware/cover/RC-Pushrod-Mirror.png) |
 | [앞 버튼 뿌리와 경사판 변경 전후](hardware/cover/RC-Bison-Compare.png) | [커버 분리 3D 파일](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-BISON.html) · [배선 경로 3D](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-Harness.html) · [배선 길이](hardware/RC-wiring.csv) |
-| [50° 섀시 및 조향 한 판](hardware/README.md#출력-파일) | P1S 274.44 g · 10시간 5분 · P2S 274.35 g · 10시간 13분 |
+| [50° 섀시 및 조향 한 판](hardware/README.md#출력-파일) | P1S 274.45 g · 10시간 5분 · P2S 274.35 g · 10시간 13분 |
 | 조향 교체 | 50° 스토퍼가 있는 섀시, 12 mm 혼, 새 타이로드와 같은 버전의 펌웨어를 사용한다. 구형 링크에 새 PWM을 적용하지 않는다. |
 | 조립 모델 열기 | 설계 ZIP 전체를 풀고 CATIA/RC_MG996R_v1_Bison50.CATProduct를 연다. [전체 STEP](hardware/RC_MG996R_v1_Bison50.stp) · [3D 사이트](https://noritools.com/embedded-ai-ta) |
 | 배선 및 동작 확인 | [핀 배치](#차량과-회로)와 [조향각·PWM 보정](hardware/steering/README.md)을 확인한다. 보드 앱과 회로도를 같은 판본으로 사용한다. |

@@ -1,8 +1,16 @@
 # RC카 최신 설계와 출력 파일
 
-**공개판 rc-v1.0.39 · BISON 39**
+**공개판 rc-v1.0.40 · BISON 40**
 
-**[조향 링크 걸림턱 비교](cover/RC-Steering-Snap.png)** · 좌우 너클과 타이로드, 서보 혼은 v2다. 너클과 타이로드 사이의 반경 걸림은 0.13 → 0.25 mm, 푸시로드 양끝은 0.20 → 0.28 mm로 늘렸다. Ø6.62 mm 푸시로드 v2, 축과 회전 구멍, 좌우 50° 스토퍼는 그대로다. 사용하던 푸시로드의 양끝이 벌어져 있으면 새로 출력한 같은 v2를 쓴다.
+**[조향 핀 v2와 v3 비교](cover/RC-Steering-Snap.png)** · 좌우 너클, 타이로드, 서보 혼의 걸림턱을 원주 방향으로 넓혔다. 턱 한쪽의 각도는 너클 45° → 66°, 타이로드와 서보 혼 34° → 66°다. 반경 걸림은 너클 0.25 mm, 푸시로드 양끝 0.28 mm를 유지한다. Ø6.62 mm 푸시로드 v2와 섀시 v8을 그대로 쓸 수 있다. 사용하던 푸시로드의 홈이 벌어졌거나 모서리가 닳았으면 같은 v2로 교체한다.
+
+| 핀과 상대 부품 | v2 최소 걸림 면적 | v3 최소 걸림 면적 |
+|---|---:|---:|
+| 너클과 타이로드, 한쪽당 | 1.02 mm² | 1.64 mm² |
+| 타이로드와 푸시로드 | 1.15 mm² | 2.23 mm² |
+| 서보 혼과 푸시로드 | 0.81 mm² | 1.89 mm² |
+
+좌우 50°까지 0.5° 간격으로 핀의 턱 아래 평면과 링크 윗면이 축 방향으로 겹치는 면적을 계산했다. 링크의 열린 홈은 제외했다. 실제 하중을 받는 면적과 이탈력은 출력 공차와 마모에 따라 달라진다.
 
 조립할 때 너클 머리 아래 서포트를 먼저 제거한다. 바퀴를 직진으로 맞추고 타이로드를 두 너클 핀에 수직으로 눌러 끼운다. 푸시로드의 평평한 면을 위로 두고 양끝을 서보 혼과 타이로드 핀에 끼운다. 네 곳 모두 턱이 구멍 위로 나왔는지, 링크가 걸리지 않고 회전하는지 확인한다. 걸림턱을 갈아내거나 분해할 때 비틀지 않는다. 실물 유지력과 반복 수명은 측정 전이다.
 
@@ -12,7 +20,7 @@
 
 [왼쪽 전원선 고리 위치와 3D 배선 비교](cover/RC-Bison-Compare.png) · [부품별 파일 대조](part-versions.json) · [조향 스토퍼 단면](steering/steering-stop-sections.png)
 
-섀시 기둥은 v8, 커버 뒤판 안쪽은 v6, 조향 부품 5개는 v2로 각인했다. 조립 참조 ID 안의 v1은 고정 식별자다. 출력용 파일과 각인으로 판본을 확인한다.
+섀시 기둥은 v8, 커버 뒤판 안쪽은 v6, 좌우 너클·타이로드·서보 혼은 v3, 푸시로드는 v2로 각인했다. 조립 참조 ID 안의 v1은 고정 식별자다. 출력용 파일과 각인으로 판본을 확인한다.
 
 <!-- rc-parts -->
 ## 부품별 버전
@@ -22,11 +30,11 @@
 | 부품 | 버전 | 다운로드 |
 | --- | --- | --- |
 | 섀시 | **v8** | [STEP](print/STEP/Chassis_MG996R_Turn50_v8.stp) · [STL](print/STL/Chassis_MG996R_Turn50_v8.stl) |
-| 왼쪽 너클 | **v2** | [STEP](print/STEP/Knuckle_L_730_v2.stp) · [STL](print/STL/Knuckle_L_730_v2.stl) |
-| 오른쪽 너클 | **v2** | [STEP](print/STEP/Knuckle_R_730_v2.stp) · [STL](print/STL/Knuckle_R_730_v2.stl) |
-| 타이로드 | **v2** | [STEP](print/STEP/Tie_Rod_Turn50_v2.stp) · [STL](print/STL/Tie_Rod_Turn50_v2.stl) |
+| 왼쪽 너클 | **v3** | [STEP](print/STEP/Knuckle_L_730_v3.stp) · [STL](print/STL/Knuckle_L_730_v3.stl) |
+| 오른쪽 너클 | **v3** | [STEP](print/STEP/Knuckle_R_730_v3.stp) · [STL](print/STL/Knuckle_R_730_v3.stl) |
+| 타이로드 | **v3** | [STEP](print/STEP/Tie_Rod_Turn50_v3.stp) · [STL](print/STL/Tie_Rod_Turn50_v3.stl) |
 | 푸시로드 | **v2** | [STEP](print/STEP/Pushrod_Mirror_662_v2.stp) · [STL](print/STL/Pushrod_Mirror_662_v2.stl) |
-| 서보 혼 | **v2** | [STEP](print/STEP/MG996R_25T_Turn50_v2.stp) · [STL](print/STL/MG996R_25T_Turn50_v2.stl) |
+| 서보 혼 | **v3** | [STEP](print/STEP/MG996R_25T_Turn50_v3.stp) · [STL](print/STL/MG996R_25T_Turn50_v3.stl) |
 | 커버 | **v6** | [STEP](print/STEP/RC_Bison_Pickup_v6.stp) · [STL](print/STL/RC_Bison_Pickup_v6.stl) |
 | 왼쪽 옆창 | **v1** | [STEP](print/STEP/RC_Bison_Glass_L_v1.stp) · [STL](print/STL/RC_Bison_Glass_L_v1.stl) |
 | 오른쪽 옆창 | **v1** | [STEP](print/STEP/RC_Bison_Glass_R_v1.stp) · [STL](print/STL/RC_Bison_Glass_R_v1.stl) |
@@ -60,10 +68,10 @@ ZIP을 전부 푼 뒤 [외장 포함 조립품](catia/RC_MG996R_v1_Bison50.CATPr
 
 | 플레이트 | P1S | P2S |
 | --- | --- | --- |
-| **본체와 조향 5개 한 판** | [편집용 3MF](print/3MF/P1S/RC_IMX219_Complete_P1S_chassisv8-leftv2-rightv2-tiev2-pushv2-hornv2.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Complete_P1S_chassisv8-leftv2-rightv2-tiev2-pushv2-hornv2.gcode.3mf) · 274.44 g · 10시간 5분 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Complete_P2S_chassisv8-leftv2-rightv2-tiev2-pushv2-hornv2.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Complete_P2S_chassisv8-leftv2-rightv2-tiev2-pushv2-hornv2.gcode.3mf) · 274.35 g · 10시간 13분 |
+| **본체와 조향 5개 한 판** | [편집용 3MF](print/3MF/P1S/RC_IMX219_Complete_P1S_chassisv8-leftv3-rightv3-tiev3-pushv2-hornv3.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Complete_P1S_chassisv8-leftv3-rightv3-tiev3-pushv2-hornv3.gcode.3mf) · 274.45 g · 10시간 5분 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Complete_P2S_chassisv8-leftv3-rightv3-tiev3-pushv2-hornv3.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Complete_P2S_chassisv8-leftv3-rightv3-tiev3-pushv2-hornv3.gcode.3mf) · 274.35 g · 10시간 13분 |
 | 본체 1개 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Chassis_P1S_v8.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Chassis_P1S_v8.gcode.3mf) · 254.25 g · 9시간 14분 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Chassis_P2S_v8.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Chassis_P2S_v8.gcode.3mf) · 254.16 g · 9시간 21분 |
-| 조향 5개 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Steering_P1S_v2.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Steering_P1S_v2.gcode.3mf) · 20.28 g · 0시간 59분 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Steering_P2S_v2.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Steering_P2S_v2.gcode.3mf) · 20.19 g · 1시간 1분 |
-| 좌우 너클 교체용 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Knuckles_P1S_v2.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Knuckles_P1S_v2.gcode.3mf) · 7.84 g · 0시간 32분 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Knuckles_P2S_v2.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Knuckles_P2S_v2.gcode.3mf) · 7.75 g · 0시간 33분 |
+| 조향 5개 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Steering_P1S_leftv3-rightv3-tiev3-pushv2-hornv3.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Steering_P1S_leftv3-rightv3-tiev3-pushv2-hornv3.gcode.3mf) · 20.29 g · 0시간 59분 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Steering_P2S_leftv3-rightv3-tiev3-pushv2-hornv3.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Steering_P2S_leftv3-rightv3-tiev3-pushv2-hornv3.gcode.3mf) · 20.19 g · 1시간 0분 |
+| 좌우 너클 교체용 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Knuckles_P1S_v3.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Knuckles_P1S_v3.gcode.3mf) · 7.84 g · 0시간 32분 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Knuckles_P2S_v3.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Knuckles_P2S_v3.gcode.3mf) · 7.74 g · 0시간 33분 |
 
 P1S와 P2S 모두 Generic PLA, Ø0.4 mm 노즐, 0.20 mm Standard, Textured PEI 55°C 및 자동 서포트를 사용했다. 부품별 벽 수만 보강했다. 장비와 소재가 다르면 편집용 3MF에서 다시 슬라이스한다.
 

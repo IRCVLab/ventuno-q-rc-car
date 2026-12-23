@@ -1,18 +1,18 @@
 # RC카 최신 설계와 출력 파일
 
-**공개판 rc-v1.0.38 · BISON 38**
+**공개판 rc-v1.0.39 · BISON 39**
 
 **[조향 링크 걸림턱 비교](cover/RC-Steering-Snap.png)** · 좌우 너클과 타이로드, 서보 혼은 v2다. 너클과 타이로드 사이의 반경 걸림은 0.13 → 0.25 mm, 푸시로드 양끝은 0.20 → 0.28 mm로 늘렸다. Ø6.62 mm 푸시로드 v2, 축과 회전 구멍, 좌우 50° 스토퍼는 그대로다. 사용하던 푸시로드의 양끝이 벌어져 있으면 새로 출력한 같은 v2를 쓴다.
 
 조립할 때 너클 머리 아래 서포트를 먼저 제거한다. 바퀴를 직진으로 맞추고 타이로드를 두 너클 핀에 수직으로 눌러 끼운다. 푸시로드의 평평한 면을 위로 두고 양끝을 서보 혼과 타이로드 핀에 끼운다. 네 곳 모두 턱이 구멍 위로 나왔는지, 링크가 걸리지 않고 회전하는지 확인한다. 걸림턱을 갈아내거나 분해할 때 비틀지 않는다. 실물 유지력과 반복 수명은 측정 전이다.
 
-**섀시 v7**은 왼쪽 끝에서 10 mm 안쪽으로 XT60 고리를 옮기고 왼쪽 아래 두 고리를 없앴다. 약 Ø6 mm의 검은 피복을 거는 고리를 23.5 mm 높였다. 커버 v6와 함께 쓴다. 기존과 같이 뒤 기둥과 바닥, 뒤 걸쇠 받침을 보강벽으로 연결했다. 모터선과 새 벽 사이의 설계 간격은 1.55 mm다. 앞 카메라 기둥 안쪽과 버튼 하부도 보강했다. M2 체결면 1.33 mm, 관통홀 Ø2.40 mm, 너트 입구 4.38 mm는 유지했다.
+**[섀시 v8 변경 전후](cover/RC-Cable-Clips.png)** · Ø6 mm 검은 DC 전원선 한 가닥을 잡는 고리의 안쪽 직선부를 9.76 mm에서 1.51 mm로 줄였다. 전선 중심은 그대로다. XT60 고리 중심은 왼쪽 끝에서 10 mm 안쪽에 두고 한쪽 면을 두께 2.55 mm 배터리 고정벽에 연결했다. 배터리를 분리해도 고리는 남는다. 드라이버 앞 지지대 두 개는 Ø6.40 mm 기둥 밑동 둘레에 C2.8 챔퍼를 넣어 바닥 지름을 12 mm로 넓혔다. 커버 v6와 함께 쓴다. 기존과 같이 뒤 기둥과 바닥, 뒤 걸쇠 받침을 보강벽으로 연결했다. 모터선과 새 벽 사이의 설계 간격은 1.55 mm다. 앞 카메라 기둥 안쪽과 버튼 하부도 보강했다. M2 체결면 1.33 mm, 관통홀 Ø2.40 mm, 너트 입구 4.38 mm는 유지했다.
 
 **커버 v6**는 앞유리 기둥부터 지붕과 뒷창 기둥까지 안쪽을 연결하고 앞유리 위 가로대를 보강했다. 가로대 양끝과 기둥은 안쪽 R7.5로 연결했다. 적재함 모서리와 앞 걸쇠 옆도 두껍게 했다. 검정 옆창 v1과 앞 버튼 하나로 여는 방식은 그대로다.
 
 [왼쪽 전원선 고리 위치와 3D 배선 비교](cover/RC-Bison-Compare.png) · [부품별 파일 대조](part-versions.json) · [조향 스토퍼 단면](steering/steering-stop-sections.png)
 
-섀시 기둥은 v7, 커버 뒤판 안쪽은 v6, 조향 부품 5개는 v2로 각인했다. 조립 참조 ID 안의 v1은 고정 식별자다. 출력용 파일과 각인으로 판본을 확인한다.
+섀시 기둥은 v8, 커버 뒤판 안쪽은 v6, 조향 부품 5개는 v2로 각인했다. 조립 참조 ID 안의 v1은 고정 식별자다. 출력용 파일과 각인으로 판본을 확인한다.
 
 <!-- rc-parts -->
 ## 부품별 버전
@@ -21,7 +21,7 @@
 
 | 부품 | 버전 | 다운로드 |
 | --- | --- | --- |
-| 섀시 | **v7** | [STEP](print/STEP/Chassis_MG996R_Turn50_v7.stp) · [STL](print/STL/Chassis_MG996R_Turn50_v7.stl) |
+| 섀시 | **v8** | [STEP](print/STEP/Chassis_MG996R_Turn50_v8.stp) · [STL](print/STL/Chassis_MG996R_Turn50_v8.stl) |
 | 왼쪽 너클 | **v2** | [STEP](print/STEP/Knuckle_L_730_v2.stp) · [STL](print/STL/Knuckle_L_730_v2.stl) |
 | 오른쪽 너클 | **v2** | [STEP](print/STEP/Knuckle_R_730_v2.stp) · [STL](print/STL/Knuckle_R_730_v2.stl) |
 | 타이로드 | **v2** | [STEP](print/STEP/Tie_Rod_Turn50_v2.stp) · [STL](print/STL/Tie_Rod_Turn50_v2.stl) |
@@ -56,18 +56,18 @@ ZIP을 전부 푼 뒤 [외장 포함 조립품](catia/RC_MG996R_v1_Bison50.CATPr
 
 ## 출력 파일
 
-섀시와 함께 고리 6개를 출력한다. 오른쪽 2곳과 양쪽 후륜 지지대 2곳은 입구 4.0 mm, 목 1.5 mm다. XT60 고리는 폭 5.0 mm, 안지름 9.0 mm, 입구 4.77 mm, 목 2.10 mm다. Ø2.4 mm 선을 한 가닥씩 넣을 때 한쪽 턱이 0.15 mm 벌어진다. J5 고리는 폭 8.0 mm, 안지름 7.10 mm, 입구 7.77 mm, 목 5.50 mm다. Ø6 mm 피복이 가운데를 통과할 때 각 턱의 예상 이동량은 0.25 mm다. 신규 한 대는 **본체와 조향 5개 한 판**을 선택한다. 섀시, 좌우 너클, 타이로드, 푸시로드, 서보 혼이 들어 있다. 범퍼는 PLA 커버에 포함해 한 번에 출력한다. 부품 교체 시에는 아래의 개별 판을 사용한다.
+섀시와 함께 고리 6개를 출력한다. 오른쪽 2곳과 양쪽 후륜 지지대 2곳은 입구 4.0 mm, 목 1.5 mm다. XT60 고리는 폭 5.0 mm, 안지름 8.10 mm, 진입 경사 시작부 4.90 mm, 목 2.24 mm다. Ø2.4 mm 전선을 한 가닥씩 위에서 누른다. J5 고리는 폭 8.0 mm, 안지름 7.10 mm, 진입 경사 시작부 8.05 mm, 목 5.80 mm다. Ø6 mm 피복과 목의 지름 차이는 0.20 mm다. 두 고리 모두 피복 유연성과 실제 출력 치수에 따라 삽입력과 유지력이 달라진다. 신규 한 대는 **본체와 조향 5개 한 판**을 선택한다. 섀시, 좌우 너클, 타이로드, 푸시로드, 서보 혼이 들어 있다. 범퍼는 PLA 커버에 포함해 한 번에 출력한다. 부품 교체 시에는 아래의 개별 판을 사용한다.
 
 | 플레이트 | P1S | P2S |
 | --- | --- | --- |
-| **본체와 조향 5개 한 판** | [편집용 3MF](print/3MF/P1S/RC_IMX219_Complete_P1S_chassisv7-leftv2-rightv2-tiev2-pushv2-hornv2.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Complete_P1S_chassisv7-leftv2-rightv2-tiev2-pushv2-hornv2.gcode.3mf) · 274.51 g · 10시간 7분 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Complete_P2S_chassisv7-leftv2-rightv2-tiev2-pushv2-hornv2.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Complete_P2S_chassisv7-leftv2-rightv2-tiev2-pushv2-hornv2.gcode.3mf) · 274.41 g · 10시간 15분 |
-| 본체 1개 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Chassis_P1S_v7.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Chassis_P1S_v7.gcode.3mf) · 254.32 g · 9시간 15분 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Chassis_P2S_v7.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Chassis_P2S_v7.gcode.3mf) · 254.22 g · 9시간 22분 |
+| **본체와 조향 5개 한 판** | [편집용 3MF](print/3MF/P1S/RC_IMX219_Complete_P1S_chassisv8-leftv2-rightv2-tiev2-pushv2-hornv2.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Complete_P1S_chassisv8-leftv2-rightv2-tiev2-pushv2-hornv2.gcode.3mf) · 274.44 g · 10시간 5분 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Complete_P2S_chassisv8-leftv2-rightv2-tiev2-pushv2-hornv2.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Complete_P2S_chassisv8-leftv2-rightv2-tiev2-pushv2-hornv2.gcode.3mf) · 274.35 g · 10시간 13분 |
+| 본체 1개 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Chassis_P1S_v8.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Chassis_P1S_v8.gcode.3mf) · 254.25 g · 9시간 14분 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Chassis_P2S_v8.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Chassis_P2S_v8.gcode.3mf) · 254.16 g · 9시간 21분 |
 | 조향 5개 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Steering_P1S_v2.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Steering_P1S_v2.gcode.3mf) · 20.28 g · 0시간 59분 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Steering_P2S_v2.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Steering_P2S_v2.gcode.3mf) · 20.19 g · 1시간 1분 |
 | 좌우 너클 교체용 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Knuckles_P1S_v2.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Knuckles_P1S_v2.gcode.3mf) · 7.84 g · 0시간 32분 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Knuckles_P2S_v2.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Knuckles_P2S_v2.gcode.3mf) · 7.75 g · 0시간 33분 |
 
 P1S와 P2S 모두 Generic PLA, Ø0.4 mm 노즐, 0.20 mm Standard, Textured PEI 55°C 및 자동 서포트를 사용했다. 부품별 벽 수만 보강했다. 장비와 소재가 다르면 편집용 3MF에서 다시 슬라이스한다.
 
-[차체 STEP](print/STEP/Chassis_MG996R_Turn50_v7.stp) · [차체 STL](print/STL/Chassis_MG996R_Turn50_v7.stl) · [나머지 STEP](print/STEP/) · [나머지 STL](print/STL/)
+[차체 STEP](print/STEP/Chassis_MG996R_Turn50_v8.stp) · [차체 STL](print/STL/Chassis_MG996R_Turn50_v8.stl) · [나머지 STEP](print/STEP/) · [나머지 STL](print/STL/)
 
 ## 변경 부위와 조립
 
@@ -102,7 +102,7 @@ P1S와 P2S 모두 Generic PLA, Ø0.4 mm 노즐, 0.20 mm Standard, Textured PEI 5
 
 1. 배터리를 분리한다. 메인보드를 얹기 전에 MDD3A 기판 앞쪽을 먼저 끼운다. 뒤 구멍을 위치 핀에 맞춰 양쪽 가장자리를 눌러 잠근다. 분리 시 커버를 벗기고 양쪽 탭을 바깥으로 밀어 기판 뒤부터 든다. 서보선 세 가닥은 서보 고정 전에 하부 통로에서 오른쪽 출구로 올린다. 메인보드를 얹기 전에 배선한다. Ø1.05 mm 인코더선과 Ø1.25 mm 제어선은 4.0 mm 곡면 입구를 따라 한 가닥씩 넣는다. 선 한 가닥은 목보다 가늘어 개별 고리에서 빠질 수 있다. 오른쪽에만 측면 고리가 있다. 측면과 후륜의 1.5 mm 목에 굵은 선을 밀어 넣지 않는다.
 2. 왼쪽 인코더선 4가닥은 후륜 지지대를 지나 보드 아래에서 실드 쪽으로 올린다. J8 전원선 2가닥은 왼쪽 후륜 고리에 넣고 VB±에 연결한다. 오른쪽 인코더선과 드라이버 제어선은 오른쪽 후륜과 측면 고리 두 곳으로 보낸다. 모터 출력선은 뒤쪽 단자로 직결한다.
-3. **XT60 → J5 전원선**은 커버를 벗기고 배터리를 분리한 채 작업한다. 보드를 얹기 전에 가로대 왼쪽 끝에서 10 mm 안쪽의 고리에 Ø2.4 mm 빨강선과 검정선을 한 가닥씩 위에서 눌러 넣는다. 보드를 고정하고 검은 공통 피복을 뒤에서 위로 돌린다. J5 플러그를 연결하고 피복의 곧은 부분을 높은 고리에 위에서 눌러 넣는다. 턱이 닫히고 양끝에 당김이 없는지 확인한다. 플러그를 뺄 때는 피복부터 풀어 준다. 팩은 오른쪽 탭을 누른 채 오른쪽에서 넣는다. 전선을 타이어와 조향부에서 떼고 좌우 끝까지 확인한다. CSV의 중심선 길이에는 단자 여유가 빠져 있다. 두 극에 표시된 검은 피복 232.7 mm는 같은 구간이다. 모델은 피복 외경 6 mm, 중심선 굽힘 반경 12 mm를 가정했다. 실물 선의 길이와 굽힘 허용치, 고정력은 확인해야 한다.
+3. **XT60 → J5 전원선**은 커버를 벗기고 배터리를 분리한 채 작업한다. 보드를 얹기 전에 가로대 왼쪽 끝에서 10 mm 안쪽의 고리에 Ø2.4 mm 빨강선과 검정선을 한 가닥씩 위에서 눌러 넣는다. 보드를 고정하고 검은 공통 피복을 뒤에서 위로 돌린다. J5 플러그를 연결하고 피복의 곧은 부분을 J5 고리에 위에서 눌러 넣는다. 턱이 닫히고 양끝에 당김이 없는지 확인한다. 플러그를 뺄 때는 피복부터 풀어 준다. 팩은 오른쪽 탭을 누른 채 오른쪽에서 넣는다. 전선을 타이어와 조향부에서 떼고 좌우 끝까지 확인한다. CSV의 중심선 길이에는 단자 여유가 빠져 있다. 두 극에 표시된 검은 피복 232.7 mm는 같은 구간이다. 모델은 피복 외경 6 mm, 중심선 굽힘 반경 12 mm를 가정했다. 실물 선의 길이와 굽힘 허용치, 고정력은 확인해야 한다.
 4. 전방 카메라 리본 두 가닥의 윗부분을 높이 121.2 mm에 맞춰 라우팅한다. 이 경로의 커버 여유는 최소 1.05 mm다. 남는 리본이 위로 솟거나 눌리지 않도록 확인한다.
 5. **장착**할 때는 커버를 결합 위치보다 약 9.7 mm 앞으로 두고 약 5 mm 높게 내린다. 카메라를 원형 구멍에 맞추며 5.2 mm 뒤로 밀고 뒤를 먼저 낮춘다. 앞을 든 채 뒤로 3.5 mm 더 밀어 두 고리를 받침 밑에 넣는다. 중앙 버튼을 누르고 앞을 내리면서 뒤로 1 mm 더 민 다음 버튼을 놓는다. 버튼이 돌아왔는지, 앞뒤 세 곳이 모두 걸렸는지 확인한다.
 6. **분리**할 때는 전원을 끄고 외부 케이블을 뺀다. 차를 받쳐 놓고 두 카메라 사이 버튼을 차 안쪽으로 약 2.2 mm 누르면서 앞을 약 5 mm 드는 동안 앞으로 1 mm, 그 상태에서 3.5 mm 더 밀어 뒤 고리를 푼다. 버튼을 놓고 뒤를 들어 수평을 맞춘 다음 앞으로 5.2 mm 더 밀어 렌즈를 빼고 수직으로 들어 올린다. 뒤 고리가 걸린 채로 위로 당기지 않는다.

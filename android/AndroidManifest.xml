@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="lab.ircv.ventuno.fpv" android:versionCode="10009" android:versionName="1.0.9">
+    package="lab.ircv.ventuno.fpv" android:versionCode="10010" android:versionName="1.0.10">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
     <uses-feature android:name="android.hardware.bluetooth" android:required="true" />
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
@@ -18,7 +18,8 @@
     <application android:label="VENTUNO FPV" android:icon="@drawable/fpv"
         android:allowBackup="false" android:usesCleartextTraffic="false"
         android:theme="@android:style/Theme.Material.NoActionBar">
-        <activity android:name=".MainActivity" android:screenOrientation="sensorLandscape"
+        <activity android:name=".MainActivity" android:screenOrientation="sensorLandscape" android:exported="false" />
+        <activity android:name=".HomeActivity" android:screenOrientation="sensorLandscape"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

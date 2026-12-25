@@ -49,9 +49,11 @@ HDMI 없이 PC 창에서 키보드와 마우스로 보드를 조작할 수 있�
 
 ## Android FPV
 
-[Android APK](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.9/VENTUNO-FPV-10009.apk) · [기본 50° 보드 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/ventuno-rc-app-current.zip)
+[Android APK](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/fpv-v1.0.10/VENTUNO-FPV-10010.apk) · [기본 50° 보드 앱 ZIP](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/ventuno-rc-app-current.zip)
 
-**차량 연결** · Android 10 이상에서는 앱을 열고 화면 가운데 **차량 연결**을 한 번 누른다. 앱이 저장된 차량의 **VENTUNO-Q-XXXXXX** Wi-Fi로 연결을 요청한다. 다른 공유기에 연결돼 있거나 모바일 데이터를 쓰고 있어도 된다. 연결이 끝나면 버튼은 사라지고 원본 비율로 영상이 나온다.
+**주행 모드** · 첫 화면의 **앱 조종**은 두 레버로 운전한다. **AI 에이전트**는 전방 왼쪽 카메라와 작동 버튼을 표시하며 처음에는 꺼져 있다. AI 기능은 호환되는 보드 서비스와 별도로 준비된 추론 PC가 필요하다. 주행 구역과 조향 장치를 확인한 뒤 켠다. 앱을 벗어나거나 연결이 끊기면 중립으로 돌아간다. 재연결 후에는 직접 다시 켜야 한다.
+
+**차량 연결** · Android 10 이상에서는 모드를 선택하고 화면 가운데 **차량 연결**을 한 번 누른다. 앱이 저장된 차량의 **VENTUNO-Q-XXXXXX** Wi-Fi로 연결을 요청한다. 다른 공유기에 연결돼 있거나 모바일 데이터를 쓰고 있어도 된다. 연결이 끝나면 버튼은 사라지고 원본 비율로 영상이 나온다.
 
 **첫 등록** · [실차 복원 1.0.15](setup/ventuno/README.md) 구성을 사용한다. 처음에는 블루투스에서 **ventunoq**와 페어링하고 Android의 주변 기기 및 Wi-Fi 연결 요청을 허용한다. Wi-Fi가 꺼져 있으면 앱이 여는 시스템 패널에서 켠다. 차량 IP와 비밀번호는 입력하지 않는다. 등록 후에는 저장된 차량을 직접 요청하므로 평소 블루투스가 꺼져 있어도 된다. 보드의 공개망은 인터넷을 제공하지 않는다.
 
@@ -93,7 +95,7 @@ fpv_dir="${XDG_DATA_HOME:-$HOME/.local/share}/ventuno-fpv"
 ```
 
 3. 위 명령의 `--open-phones`를 사용하면 **같은 Wi-Fi의 다른 사람이나 근처에서 블루투스로 페어링한 사람도 조종할 수 있다.** 한 번에 한 폰만 연결된다. 개인용 네트워크에서 사용하고, 차량을 쓰지 않을 때는 모터 전원을 분리한다.
-   - **Wi-Fi** · 앱 1.0.9과 이 버전의 보드 프로그램이 필요하다. 휴대폰과 보드가 같은 무선망에 있어야 한다. 공유기의 기기 간 통신 차단이 켜져 있으면 검색되지 않을 수 있다. 폰에서 Wi-Fi가 꺼져 있으면 왼쪽 위 점을 누르고 열리는 Wi-Fi 창에서 켠다.
+   - **Wi-Fi** · 앱 1.0.9 이상과 이 버전의 보드 프로그램이 필요하다. 휴대폰과 보드가 같은 무선망에 있어야 한다. 공유기의 기기 간 통신 차단이 켜져 있으면 검색되지 않을 수 있다. 폰에서 Wi-Fi가 꺼져 있으면 왼쪽 위 점을 누르고 열리는 Wi-Fi 창에서 켠다.
    - **블루투스** · 처음 한 번 휴대폰 블루투스 설정에서 **ventunoq**를 선택한다. 보드에서 따로 승인할 필요가 없다. 앱에서 **☰ → 연결 방식 → 블루투스만 → 차량 연결**을 누른다. 자동 모드에서도 Wi-Fi 검색 실패 시 차량 연결을 누르면 페어링된 차량을 찾는다.
    - 설정을 열면 조종 입력이 중립으로 돌아간다. 주행 중 연결이 끊기면 사용자가 다시 연결할 때까지 정지한다. 자동 승인과 Wi-Fi 검색을 끄려면 보드 실행 명령에서 `--open-phones`를 뺀다.
 
@@ -101,7 +103,7 @@ fpv_dir="${XDG_DATA_HOME:-$HOME/.local/share}/ventuno-fpv"
 
 ### 앱 업데이트
 
-**설정 → 업데이트 설치 허용**에서 Android 설치 권한을 켠다. 자동 업데이트를 켜 두면 앱을 실행할 때 조종 연결이 없는 상태에서 GitHub의 새 서명 APK를 확인한다. **업데이트 확인**으로 바로 확인할 수도 있다.
+**설정 → 업데이트 설치 허용**에서 Android 설치 권한을 켠다. 자동 업데이트를 켜 두면 주행 모드를 열었을 때 차량 연결이 없는 상태에서 GitHub의 새 서명 APK를 확인한다. **업데이트 확인**으로 바로 확인할 수도 있다.
 
 [최대각·회전 궤적·PWM 보정](hardware/steering/README.md) · [서보 혼 각도 → 좌우 앞바퀴각 LUT](hardware/steering/wheel-angles.csv) · [변경 전후 3D 비교](https://github.com/IRCVLab/ventuno-q-rc-car/releases/latest/download/RC-Bison-Compare.png)
 

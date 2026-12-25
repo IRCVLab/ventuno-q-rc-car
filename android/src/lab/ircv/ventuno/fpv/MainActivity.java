@@ -90,6 +90,76 @@ public final class MainActivity extends Activity {
     private long noFrameSince;
     private AxisView throttle, steer;
     private FrameLayout controls;
+    private boolean aiMode, requested;
+    private Button agentButton;
+    private TextView agentInfo;
+    private LinearLayout agentBar;
+    private String aiProblem = "";
+
+    private void stopAgent() {
+        requested = false;
+        if (link != null) link.agent(0);
+    }
+
+    private void addModeControls(FrameLayout root) {
+        Button home = button("‹  모드", TEXT, 0xCC19212B);
+        home.setOnClickListener(v -> {stopAgent(); dropLink("연결 안 됨"); finish();});
+        FrameLayout.LayoutParams top = new FrameLayout.LayoutParams(dp(82),dp(40),Gravity.TOP|Gravity.CENTER_HORIZONTAL);
+        top.topMargin = dp(8);
+        root.addView(home,top);
+        if (!aiMode) return;
+        controls.setVisibility(View.GONE);
+        agentBar = column();
+        agentBar.setGravity(Gravity.CENTER);
+        agentBar.setPadding(dp(14),dp(5),dp(14),dp(6));
+        agentBar.setBackground(shape(0xE5102029,16));
+        if (driveConnect != null) {
+            FrameLayout.LayoutParams p = (FrameLayout.LayoutParams)((View)driveConnect.getParent()).getLayoutParams();
+            p.bottomMargin = dp(64);
+        }
+        agentInfo = label("",13,TEXT,true);
+        agentInfo.setGravity(Gravity.CENTER);
+        agentInfo.setMaxLines(2);
+        agentBar.addView(agentInfo,new LinearLayout.LayoutParams(-1,dp(40)));
+        agentButton = button("AI 작동 켜기",0xff102029,DRIVE);
+        agentButton.setTextSize(18);
+        agentButton.setOnClickListener(v -> {
+            if (requested) stopAgent();
+            else if (running && hasWindowFocus() && link != null && link.controllerReady && !settingsOpen) {
+                aiProblem = "";
+                requested = true;
+                link.startAgent(speed);
+            }
+            refresh();
+        });
+        agentBar.addView(agentButton,new LinearLayout.LayoutParams(-1,dp(52)));
+        FrameLayout.LayoutParams bottom = new FrameLayout.LayoutParams(dp(330),-2,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
+        bottom.bottomMargin = dp(10);
+        root.addView(agentBar,bottom);
+    }
+    private void renderAgent(boolean live) {
+        if (!aiMode) return;
+        boolean ready = link != null && link.controllerReady && !settingsOpen;
+        if (requested && (!ready || link.agentFailed || !live)) {
+            aiProblem = !live ? "영상 끊김" : link != null && link.agentState == 3 ?
+                    "추론 PC 연결 확인" : "제어 응답 확인";
+            stopAgent();
+        }
+        boolean active = requested && link.agentState == 2;
+        boolean stopping = !requested && link != null && link.neutralPending;
+        String state = stopping ? "정지 명령 확인 중" : active ? "ON  ·  " + link.agentVersion : requested ? "준비 중  ·  전방 영상 수집" :
+            !aiProblem.isEmpty() ? "OFF  ·  " + aiProblem : !ready ? "OFF  ·  차량 연결 필요" :
+            !live ? "OFF  ·  전방 영상 대기" : "OFF  ·  전방 왼쪽  /  출력 제한 " + speed + "%";
+        setText(agentInfo,state);
+        agentInfo.setTextColor(active ? LINK_GOOD : requested ? LINK_SLOW : TEXT);
+        agentButton.setEnabled(requested || (!stopping && live && ready));
+        agentButton.setAlpha(agentButton.isEnabled()?1f:.5f);
+        String title = stopping ? "정지 중" : requested ? "AI 작동 끄기  ·  정지" : "AI 작동 켜기";
+        if (!title.contentEquals(agentButton.getText())) {
+            agentButton.setText(title);
+            agentButton.setBackground(shape(requested ? STOP : DRIVE,10));
+        }
+    }
     private boolean running, settingsOpen, swapping;
     private int preset, wifiPreset, camera, speed;
     private String disconnected = "연결 안 됨";
@@ -119,7 +189,8 @@ public final class MainActivity extends Activity {
         mode = preferences.getInt("connectionMode", AUTO);
         preset = preferences.getInt("quality", 0);
         wifiPreset = preferences.getInt("wifiQuality", 1);
-        camera = preferences.getInt("camera", 0);
+        aiMode = getIntent().getBooleanExtra("ai", false);
+        camera = aiMode ? 0 : preferences.getInt("camera", 0);
         speed = preferences.getInt("power", 60);
         swapping = preferences.getBoolean("swap", false);
         initialSearch = state == null;
@@ -162,6 +233,7 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onPause() {
+        stopAgent();
         visible = null;
         running = false;
         ui.removeCallbacks(tick);
@@ -179,6 +251,7 @@ public final class MainActivity extends Activity {
         super.onWindowFocusChanged(focused);
         if (focused) immersive();
         else if (throttle != null) {
+            stopAgent();
             throttle.reset();
             steer.reset();
         }
@@ -258,6 +331,7 @@ public final class MainActivity extends Activity {
         corner.topMargin = dp(4);
         corner.rightMargin = dp(8);
         root.addView(menu, corner);
+        addModeControls(root);
         setContentView(root);
         refresh();
     }
@@ -764,16 +838,22 @@ public final class MainActivity extends Activity {
     }
 
     private int selection(boolean wifi) {
+        if (aiMode) return wifi ? 3 : 0;
         return (wifi ? wifiPreset : preset) * 3 + camera;
     }
 
     private void publishInput() {
         if (link != null) {
-            link.input(settingsOpen ? 0 : throttle.value() * speed / 100, settingsOpen ? 0 : steer.value());
+            if (aiMode) {
+                link.input(0,0);
+                link.agent(requested && running && hasWindowFocus() && !settingsOpen ? speed : 0);
+            } else link.input(settingsOpen ? 0 : throttle.value() * speed / 100, settingsOpen ? 0 : steer.value());
         }
     }
 
     private void dropLink(String message) {
+        if (requested) aiProblem = "연결 종료 · 보드 버전 확인";
+        stopAgent();
         clearRetry();
         cancelSearch();
         if (carNetwork != null) carNetwork.release();
@@ -869,11 +949,12 @@ public final class MainActivity extends Activity {
             throttle.reset();
             steer.reset();
         }
-        throttle.setEnabled(ready);
-        steer.setEnabled(ready);
+        throttle.setEnabled(ready && !aiMode);
+        steer.setEnabled(ready && !aiMode);
         FpvLink.Frame frame = link == null ? null : link.frame;
         boolean live = frame != null && frame.selection == selection(wifi) &&
                 SystemClock.elapsedRealtime() - frame.time < 1300;
+        renderAgent(live);
         if (live || camera == 0 || link == null || !link.controllerReady) {
             noFrameSince = 0;
         } else if (noFrameSince == 0) {
@@ -951,6 +1032,7 @@ public final class MainActivity extends Activity {
 
     private void openSettings() {
         if (settingsOpen) return;
+        stopAgent();
         settingsOpen = true;
         throttle.reset();
         steer.reset();
@@ -1034,6 +1116,10 @@ public final class MainActivity extends Activity {
         }));
         setting(body, "Wi-Fi 화질", wifiQuality);
         Button source = button(CAMERAS[camera], TEXT, PANEL);
+        source.setEnabled(!aiMode);
+        quality.setEnabled(!aiMode);
+        wifiQuality.setEnabled(!aiMode);
+        swap.setEnabled(!aiMode);
         cameraChoice = source;
         source.setOnClickListener(view -> chooseSetting("차량 카메라", CAMERAS, camera, value -> {
             noFrameSince = 0;

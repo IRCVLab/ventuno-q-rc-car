@@ -1,6 +1,7 @@
 """BlueZ RFCOMM server for proportional drive and demand-driven JPEG preview."""
 
 import argparse
+from agent_control import Agent
 import base64
 import fcntl
 import hashlib
@@ -106,7 +107,14 @@ class Camera:
 
         Gst.init(None)
         self.gst = Gst
-        width, height, fps, quality = self.modes[preset]
+        width, height, fps, quality = WIFI_MODES[1] if preset == 3 else self.modes[preset]
+        preview = ""
+        if preset == 3:
+            quality = 82
+            if self.modes is MODES:
+                preview = ("tee name=both ! queue max-size-buffers=1 leaky=downstream ! videoscale ! "
+                    "video/x-raw,width=160,height=90 ! jpegenc quality=36 ! appsink name=thumb "
+                    "max-buffers=1 drop=true sync=false both. ! queue max-size-buffers=1 leaky=downstream ! ")
         if self.test_pattern:
             source = f"videotestsrc is-live=true pattern=ball ! video/x-raw,framerate={fps}/1"
         else:
@@ -116,10 +124,11 @@ class Camera:
                 f"videorate drop-only=true ! image/jpeg,framerate={fps}/1 ! jpegdec"
             )
         self.pipeline = Gst.parse_launch(
-            f"{source} ! videoscale add-borders=true ! "
+            f"{source} ! {preview}videoscale add-borders=true ! "
             f"video/x-raw,width={width},height={height},pixel-aspect-ratio=1/1 ! "
             f"jpegenc quality={quality} ! appsink name=frames max-buffers=1 drop=true sync=false"
         )
+        self.thumb = self.pipeline.get_by_name("thumb")
         self.sink = self.pipeline.get_by_name("frames")
         self.selection = (preset, index)
         self.pipeline.set_state(Gst.State.PLAYING)
@@ -148,7 +157,7 @@ class Camera:
             if self.last_sample >= self.next_trace:
                 emit("frame", preset, index, size)
                 self.next_trace = self.last_sample + 1
-            return buf.extract_dup(0, size) if size <= self.max_jpeg else b""
+            return buf.extract_dup(0, size) if size <= (196608 if preset == 3 else self.max_jpeg) else b""
         except Exception as error:
             emit("video_error", index)
             logging.warning("Camera %d: %s", index, error)
@@ -208,6 +217,8 @@ class Session:
         self.drive = drive
         self.camera = camera
         self.provision = provision
+        self.agent = None
+        self.ai_fault = False
         self.handoff = False
         self.released = threading.Event()
         self.halted = threading.Event()
@@ -225,15 +236,36 @@ class Session:
         except OSError:
             pass
 
+    def cancel_agent(self):
+        old, self.agent = self.agent, None
+        if old is not None:old.close()
+
     def video(self):
+        idle = time.monotonic()
         try:
             while not self.halted.is_set():
-                try:
-                    preset, index = self.video_requests.get(timeout=0.8)
-                except queue.Empty:
-                    self.camera.close()
-                    continue
-                jpeg = self.camera.latest(preset, index)
+                owner = self.agent
+                if owner is not None and not owner.stop.is_set():
+                    # The policy always receives CAMERA0 at the native 640 x 360 input.
+                    # The phone may request frames less often, especially over Bluetooth.
+                    jpeg = self.camera.latest(1 if self.camera.modes is WIFI_MODES else 3, 0)
+                    if owner is not self.agent:continue
+                    if jpeg:owner.offer(jpeg)
+                    else:self.halted.wait(.005)
+                    try:self.video_requests.get_nowait()
+                    except queue.Empty:continue
+                    if self.camera.modes is MODES:
+                        sample = self.camera.thumb.emit("try-pull-sample",0) if jpeg and self.camera.thumb else None
+                        buf = sample.get_buffer() if sample else None
+                        jpeg = buf.extract_dup(0,buf.get_size()) if buf and buf.get_size() <= self.camera.max_jpeg else b""
+                else:
+                    try:
+                        preset,index = self.video_requests.get(timeout=.08)
+                        idle = time.monotonic()
+                    except queue.Empty:
+                        if time.monotonic()-idle > .8:self.camera.close()
+                        continue
+                    jpeg = self.camera.latest(preset, index)
                 self.video_response.put_nowait(jpeg)
         except (OSError, ValueError, queue.Full):
             self.close()
@@ -246,10 +278,16 @@ class Session:
         guard = DriveGuard()
         first_packet = True
         drive_requested = False
+        last_control = 0.
         commands = bytearray()
         received_at = time.monotonic()
         try:
             while not self.halted.is_set():
+                if self.agent is not None and time.monotonic()-last_control > .24:
+                    self.cancel_agent()
+                    self.ai_fault = True
+                    armed = self.drive(0,0)
+                    guard = DriveGuard()
                 self.link.settimeout(0.025)
                 try:
                     chunk = self.link.recv(3 - len(commands))
@@ -282,7 +320,41 @@ class Session:
                     first_packet = False
                     kind, first, second = struct.unpack(">cbb", commands)
                     commands.clear()
-                    if kind == b"D" and -100 <= first <= 100 and -100 <= second <= 100:
+                    if kind == b"I" and first == 1 and 1 <= second <= 100:
+                        now = time.monotonic()
+                        if not armed or now-last_control > .24 or self.camera.test_pattern:
+                            self.ai_fault = True
+                        last_control = now
+                        if self.agent is None and not self.ai_fault:
+                            self.agent = Agent()
+                            guard = DriveGuard()
+                            if video.ident is None:video.start()
+                        if self.ai_fault:
+                            command, report = (0,0), bytes([4])
+                        else:
+                            command,report = self.agent.command(now,second)
+                        if report[0]>=3:
+                            self.ai_fault = True
+                            self.cancel_agent()
+                        drive_requested = True
+                        emit("command",*command,int(armed))
+                        safe = guard.apply(*command,now)
+                        armed = self.drive(*safe)
+                        if not armed:
+                            self.ai_fault = True
+                            self.cancel_agent()
+                            guard = DriveGuard()
+                            report = bytes([4])
+                        emit("reply",int(armed))
+                        self.send(b"I", report)
+                        self.send(b"A", bytes((armed,)))
+                    elif kind == b"D" and -100 <= first <= 100 and -100 <= second <= 100:
+                        last_control = received_at
+                        if self.agent is not None or self.ai_fault:
+                            self.cancel_agent()
+                            guard = DriveGuard()
+                            self.ai_fault = first != 0 or second != 0
+                            first = second = 0
                         emit("command", first, second, int(armed))
                         drive_requested = True
                         if armed or (first == 0 and second == 0):
@@ -306,6 +378,7 @@ class Session:
             pass
         finally:
             self.close()
+            self.cancel_agent()
             if drive_requested:
                 emit("neutral_on_close")
                 self.drive(0, 0)

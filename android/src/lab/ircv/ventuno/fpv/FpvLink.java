@@ -42,6 +42,27 @@ final class FpvLink {
     private Closeable socket;
     private volatile boolean closed;
     private volatile int demand;
+    private volatile int agentLimit;
+    volatile int agentState;
+    volatile String agentVersion = "";
+    volatile boolean agentFailed;
+    volatile boolean neutralPending;
+    private volatile boolean neutralSent;
+    private volatile boolean sentAgent;
+    void agent(int cap) {
+        if (cap > 0 && !agentFailed && controllerReady && !closed) {
+            demand = 0;
+            inputAt = SystemClock.elapsedRealtime();
+            agentLimit = Math.min(100, cap);
+        } else {
+            agentLimit = 0;
+        }
+    }
+    void startAgent(int cap) {
+        if (neutralPending) return;
+        agentFailed = false;
+        agent(cap);
+    }
     private volatile long inputAt;
     private volatile int selection;
     private volatile long drivePendingAt;
@@ -138,6 +159,7 @@ final class FpvLink {
     synchronized void close() {
         if (closed) return;
         closed = true;
+        agentLimit = agentState = 0;
         demand = 0;
         Closeable connection = socket;
         socket = null;
@@ -233,6 +255,8 @@ final class FpvLink {
                 if (result != 0 && result != 1) throw new IOException("Invalid control reply");
                 long ackAt = SystemClock.elapsedRealtime();
                 if (result == 0) {
+                    agentLimit = 0;
+                    if (sentAgent) agentFailed = true;
                     // A negative reply after the MCU watchdog fired is a live link.
                     // Discard held touches and request neutral before allowing new input.
                     controllerReady = false;
@@ -254,8 +278,23 @@ final class FpvLink {
                 }
                 lastAckAt = ackAt;
                 controllerReady = result == 1;
+                if (result == 1 && neutralSent) {
+                    neutralPending = false;
+                    if (!agentFailed) agentState = 0;
+                }
                 drivePendingAt = 0;
-            } else if (kind == 'J' && length >= 0 && length <= jpeg.length && videoPending >= 0) {
+            } else if (kind == 'I' && length >= 1 && length <= 64 && sentAgent) {
+                int state = input.readUnsignedByte();
+                byte[] tag = new byte[length-1];
+                input.readFully(tag);
+                if (state > 4) throw new IOException("Invalid AI state");
+                agentVersion = new String(tag, java.nio.charset.StandardCharsets.US_ASCII);
+                agentState = state;
+                if (state >= 3) {
+                    agentLimit = 0;
+                    agentFailed = true;
+                }
+            } else if (kind == 'J'  && length >= 0 && length <= jpeg.length && videoPending >= 0) {
                 int requested = videoPending;
                 input.readFully(jpeg, 0, length);
                 videoPending = -1;
@@ -289,9 +328,19 @@ final class FpvLink {
                 }
                 if (now >= nextDrive && drivePendingAt == 0) {
                     int value = controllerReady && !resetControls && now - inputAt < 150 ? demand : 0;
-                    command[0] = 'D';
-                    command[1] = (byte) (value >> 8);
-                    command[2] = (byte) value;
+                    int limit = agentLimit;
+                    if (limit > 0 && (!controllerReady || resetControls || now - inputAt >= 150 ||
+                            now - lastAckAt >= 300 || frame == null || now - frame.time > 1100)) {
+                        agentFailed = true;
+                        agentLimit = limit = 0;
+                        agentState = 4;
+                    }
+                    sentAgent = limit > 0;
+                    command[0] = (byte)(sentAgent ? 'I' : 'D');
+                    command[1] = (byte)(sentAgent ? 1 : value >> 8);
+                    command[2] = (byte)(sentAgent ? limit : value);
+                    neutralSent = !sentAgent && value == 0;
+                    if (sentAgent) neutralPending = true;
                     drivePendingAt = now;
                     output.write(command);
                     nextDrive = now + 50;

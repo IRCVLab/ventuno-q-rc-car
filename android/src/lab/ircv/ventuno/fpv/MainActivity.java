@@ -142,12 +142,12 @@ public final class MainActivity extends Activity {
         boolean ready = link != null && link.controllerReady && !settingsOpen;
         if (requested && (!ready || link.agentFailed || !live)) {
             aiProblem = !live ? "영상 끊김" : link != null && link.agentState == 3 ?
-                    "추론 PC 연결 확인" : "제어 응답 확인";
+                    "보드 AI 서비스 확인" : "제어 응답 확인";
             stopAgent();
         }
         boolean active = requested && link.agentState == 2;
         boolean stopping = !requested && link != null && link.neutralPending;
-        String state = stopping ? "정지 명령 확인 중" : active ? "ON  ·  " + link.agentVersion : requested ? "준비 중  ·  전방 영상 수집" :
+        String state = stopping ? "정지 명령 확인 중" : active ? "ON  ·  " + link.agentVersion : requested ? "준비 중  ·  전방 46프레임 수집" :
             !aiProblem.isEmpty() ? "OFF  ·  " + aiProblem : !ready ? "OFF  ·  차량 연결 필요" :
             !live ? "OFF  ·  전방 영상 대기" : "OFF  ·  전방 왼쪽  /  출력 제한 " + speed + "%";
         setText(agentInfo,state);

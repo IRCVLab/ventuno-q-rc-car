@@ -44,10 +44,10 @@
     "horn": {
       "name": "서보 혼",
       "assembly_id": "MG996R_25T_Turn50",
-      "version": "v3",
-      "stem": "MG996R_25T_Turn50_v3",
-      "geometry": "9c03d085979bfb174f057fef9cf1c6be575ad166bf3b5a11f43a7a232b734bf2",
-      "step_sha256": "e92192530e168e03d9ead094c36c982e6753bf41478efc9613bc2c0c3e70f444"
+      "version": "v4",
+      "stem": "MG996R_25T_Turn50_v4",
+      "geometry": "2c17d9da1ce66661ca1ee6735dee4dc69586ed76734d2647336bbe1d5d6fb332",
+      "step_sha256": "fe58410d7e58bee2faf273deee8ca96b3ae69cb80dba585573f278d3f89b577a"
     },
     "cover": {
       "name": "커버",
@@ -80,7 +80,7 @@
     "right": "v4",
     "tie": "v3",
     "push": "v2",
-    "horn": "v3",
+    "horn": "v4",
     "cover": "v8",
     "glassL": "v1",
     "glassR": "v1"
@@ -96,7 +96,7 @@
     "3MF/P1S/RC_IMX219_Chassis_P1S_v10.3mf": [
       "chassis"
     ],
-    "3MF/P1S/RC_IMX219_Complete_P1S_chassisv10-leftv4-rightv4-tiev3-pushv2-hornv3.3mf": [
+    "3MF/P1S/RC_IMX219_Complete_P1S_chassisv10-leftv4-rightv4-tiev3-pushv2-hornv4.3mf": [
       "chassis",
       "left",
       "right",
@@ -108,7 +108,7 @@
       "left",
       "right"
     ],
-    "3MF/P1S/RC_IMX219_Steering_P1S_leftv4-rightv4-tiev3-pushv2-hornv3.3mf": [
+    "3MF/P1S/RC_IMX219_Steering_P1S_leftv4-rightv4-tiev3-pushv2-hornv4.3mf": [
       "left",
       "right",
       "tie",
@@ -125,7 +125,7 @@
     "3MF/P2S/RC_IMX219_Chassis_P2S_v10.3mf": [
       "chassis"
     ],
-    "3MF/P2S/RC_IMX219_Complete_P2S_chassisv10-leftv4-rightv4-tiev3-pushv2-hornv3.3mf": [
+    "3MF/P2S/RC_IMX219_Complete_P2S_chassisv10-leftv4-rightv4-tiev3-pushv2-hornv4.3mf": [
       "chassis",
       "left",
       "right",
@@ -137,7 +137,7 @@
       "left",
       "right"
     ],
-    "3MF/P2S/RC_IMX219_Steering_P2S_leftv4-rightv4-tiev3-pushv2-hornv3.3mf": [
+    "3MF/P2S/RC_IMX219_Steering_P2S_leftv4-rightv4-tiev3-pushv2-hornv4.3mf": [
       "left",
       "right",
       "tie",
@@ -154,7 +154,7 @@
     "GCODE/P1S/RC_IMX219_Chassis_P1S_v10.gcode.3mf": [
       "chassis"
     ],
-    "GCODE/P1S/RC_IMX219_Complete_P1S_chassisv10-leftv4-rightv4-tiev3-pushv2-hornv3.gcode.3mf": [
+    "GCODE/P1S/RC_IMX219_Complete_P1S_chassisv10-leftv4-rightv4-tiev3-pushv2-hornv4.gcode.3mf": [
       "chassis",
       "left",
       "right",
@@ -166,7 +166,7 @@
       "left",
       "right"
     ],
-    "GCODE/P1S/RC_IMX219_Steering_P1S_leftv4-rightv4-tiev3-pushv2-hornv3.gcode.3mf": [
+    "GCODE/P1S/RC_IMX219_Steering_P1S_leftv4-rightv4-tiev3-pushv2-hornv4.gcode.3mf": [
       "left",
       "right",
       "tie",
@@ -183,7 +183,7 @@
     "GCODE/P2S/RC_IMX219_Chassis_P2S_v10.gcode.3mf": [
       "chassis"
     ],
-    "GCODE/P2S/RC_IMX219_Complete_P2S_chassisv10-leftv4-rightv4-tiev3-pushv2-hornv3.gcode.3mf": [
+    "GCODE/P2S/RC_IMX219_Complete_P2S_chassisv10-leftv4-rightv4-tiev3-pushv2-hornv4.gcode.3mf": [
       "chassis",
       "left",
       "right",
@@ -195,7 +195,7 @@
       "left",
       "right"
     ],
-    "GCODE/P2S/RC_IMX219_Steering_P2S_leftv4-rightv4-tiev3-pushv2-hornv3.gcode.3mf": [
+    "GCODE/P2S/RC_IMX219_Steering_P2S_leftv4-rightv4-tiev3-pushv2-hornv4.gcode.3mf": [
       "left",
       "right",
       "tie",

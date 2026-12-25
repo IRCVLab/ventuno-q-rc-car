@@ -4,7 +4,7 @@
 3D 출력,오른쪽 너클,위·아래 회전축 Ø7.30 mm · 타이로드 핀 Ø6.30 mm · MR63ZZ 서포트 차단,1,Knuckle_R_730_v1,v4
 3D 출력,타이로드,푸시로드 핀 Ø6.50 mm · 양 끝 스냅 결합,1,Tie_Rod_Turn50,v3
 3D 출력,푸시로드,좌우 대칭 홈 깊이 2.75 mm · 양끝 Ø6.62 mm · 핀 중심 거리 31.593 mm,1,Pushrod_Mirror_662_v2,v2
-3D 출력,서보 혼,MG996R 25T · 유효 반경 12.00 mm · 실물 맞춤 확인 필요,1,MG996R_25T_Turn50,v3
+3D 출력,서보 혼,MG996R 25T · 안지름 5.34 mm · 골지름 6.00 mm · 유효 반경 12.00 mm · 실물 맞춤 확인 필요,1,MG996R_25T_Turn50,v4
 기보유,DXF 3S 배터리,5250 mAh · 공칭 11.1 V · 완충 12.6 V · XT60,1,Battery_DXF_Case,
 전장,Arduino VENTUNO Q,J5 DC 입력 · J8에서 모터 전원 연결 시험,1,VENTUNO_Q,
 전장,푸시인 실드,ElectroCookie 15223161 · 실차 조립품,1,실차 배선도 참조,

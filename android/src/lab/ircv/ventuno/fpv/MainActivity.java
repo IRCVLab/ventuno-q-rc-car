@@ -95,6 +95,8 @@ public final class MainActivity extends Activity {
     private TextView agentInfo;
     private LinearLayout agentBar;
     private String aiProblem = "";
+    private final Button[] views = new Button[3];
+    private int shownView = -2;
 
     private void stopAgent() {
         requested = false;
@@ -106,8 +108,27 @@ public final class MainActivity extends Activity {
         home.setOnClickListener(v -> {stopAgent(); dropLink("연결 안 됨"); finish();});
         FrameLayout.LayoutParams top = new FrameLayout.LayoutParams(dp(82),dp(40),Gravity.TOP|Gravity.CENTER_HORIZONTAL);
         top.topMargin = dp(8);
-        root.addView(home,top);
-        if (!aiMode) return;
+        if (!aiMode) { root.addView(home,top); return; }
+        LinearLayout switcher=row();
+        switcher.setGravity(Gravity.CENTER);
+        switcher.addView(home,new LinearLayout.LayoutParams(dp(74),dp(40)));
+        String[] names={"원본","겹침","SEG"};
+        for (int i=0;i<3;i++) {
+            final int mode=i;
+            Button b=button(names[i],TEXT,0xDB19212B);
+            b.setTextSize(13);
+            b.setPadding(0,0,0,0);
+            b.setOnClickListener(v -> {
+                if (link!=null && link.segAvailable) link.selectView(mode);
+                refresh();
+            });
+            LinearLayout.LayoutParams cell=new LinearLayout.LayoutParams(dp(56),dp(40));
+            cell.leftMargin=dp(4);
+            switcher.addView(b,cell);
+            views[i]=b;
+        }
+        top.width=-2;
+        root.addView(switcher,top);
         controls.setVisibility(View.GONE);
         agentBar = column();
         agentBar.setGravity(Gravity.CENTER);
@@ -140,8 +161,19 @@ public final class MainActivity extends Activity {
     private void renderAgent(boolean live) {
         if (!aiMode) return;
         boolean ready = link != null && link.controllerReady && !settingsOpen;
+        int current=ready && link.segAvailable ? link.viewMode : -1;
+        if (shownView!=current) {
+            for (int i=0;i<3;i++) {
+                views[i].setEnabled(current>=0);
+                views[i].setAlpha(current<0?.5f:1f);
+                views[i].setTextColor(i==current?0xff102029:TEXT);
+                views[i].setBackground(shape(i==current?DRIVE:0xDB19212B,10));
+            }
+            shownView=current;
+        }
         if (requested && (!ready || link.agentFailed || !live)) {
-            aiProblem = !live ? "영상 끊김" : link != null && link.agentState == 3 ?
+            aiProblem = link!=null && !link.agentError.isEmpty() ? link.agentError :
+                !live ? "영상 끊김" : link != null && link.agentState == 3 ?
                     "보드 AI 서비스 확인" : "제어 응답 확인";
             stopAgent();
         }
@@ -149,7 +181,7 @@ public final class MainActivity extends Activity {
         boolean stopping = !requested && link != null && link.neutralPending;
         String state = stopping ? "정지 명령 확인 중" : active ? "ON  ·  " + link.agentVersion : requested ? "준비 중  ·  전방 46프레임 수집" :
             !aiProblem.isEmpty() ? "OFF  ·  " + aiProblem : !ready ? "OFF  ·  차량 연결 필요" :
-            !live ? "OFF  ·  전방 영상 대기" : "OFF  ·  전방 왼쪽  /  출력 제한 " + speed + "%";
+            !live ? "OFF  ·  전방 영상 대기" : current>0 ? "OFF  ·  SEG 미리보기  /  모터 정지" : "OFF  ·  전방 왼쪽  /  출력 제한 " + speed + "%";
         setText(agentInfo,state);
         agentInfo.setTextColor(active ? LINK_GOOD : requested ? LINK_SLOW : TEXT);
         agentButton.setEnabled(requested || (!stopping && live && ready));

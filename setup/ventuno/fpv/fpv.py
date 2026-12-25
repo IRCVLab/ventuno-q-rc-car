@@ -1,7 +1,7 @@
 """BlueZ RFCOMM server for proportional drive and demand-driven JPEG preview."""
 
 import argparse
-from agent_control import Agent
+from agent_control import Agent, LOCAL
 import base64
 import fcntl
 import hashlib
@@ -218,6 +218,9 @@ class Session:
         self.camera = camera
         self.provision = provision
         self.agent = None
+        self.viewer = None
+        self.view = 1
+        self.fault_code = b"CONTROL"
         self.ai_fault = False
         self.handoff = False
         self.released = threading.Event()
@@ -236,6 +239,10 @@ class Session:
         except OSError:
             pass
 
+    def close_viewer(self):
+        old,self.viewer=self.viewer,None
+        if old:old.close()
+
     def cancel_agent(self):
         old, self.agent = self.agent, None
         if old is not None:old.close()
@@ -244,28 +251,40 @@ class Session:
         idle = time.monotonic()
         try:
             while not self.halted.is_set():
-                owner = self.agent
+                owner = self.agent or self.viewer
                 if owner is not None and not owner.stop.is_set():
-                    # The policy always receives CAMERA0 at the native 640 x 360 input.
-                    # The phone may request frames less often, especially over Bluetooth.
-                    jpeg = self.camera.latest(1 if self.camera.modes is WIFI_MODES else 3, 0)
-                    if owner is not self.agent:continue
+                    mode=self.view+(3 if self.camera.modes is MODES else 0)
+                    owner.view=mode
+                    jpeg=self.camera.latest(1 if self.camera.modes is WIFI_MODES else 3,0)
+                    if owner is not (self.agent or self.viewer):continue
                     if jpeg:owner.offer(jpeg)
-                    else:self.halted.wait(.005)
-                    try:self.video_requests.get_nowait()
+                    else:self.halted.wait(.003)
+                    try:preset,index=self.video_requests.get_nowait()
                     except queue.Empty:continue
-                    if self.camera.modes is MODES:
-                        sample = self.camera.thumb.emit("try-pull-sample",0) if jpeg and self.camera.thumb else None
-                        buf = sample.get_buffer() if sample else None
-                        jpeg = buf.extract_dup(0,buf.get_size()) if buf and buf.get_size() <= self.camera.max_jpeg else b""
+                    if LOCAL:
+                        requested_view=index-1 if index>=3 else 1
+                        mode=requested_view+(3 if self.camera.modes is MODES else 0)
+                        view=owner.preview
+                        if view and view[1]==mode and time.monotonic()-view[0]<.36:
+                            jpeg=view[2]
+                        elif requested_view!=1 or self.camera.modes is MODES:
+                            jpeg=b""
+                    elif self.camera.modes is MODES:
+                        sample=self.camera.thumb.emit("try-pull-sample",0) if jpeg and self.camera.thumb else None
+                        buf=sample.get_buffer() if sample else None
+                        jpeg=buf.extract_dup(0,buf.get_size()) if buf and buf.get_size()<=self.camera.max_jpeg else b""
                 else:
                     try:
-                        preset,index = self.video_requests.get(timeout=.08)
-                        idle = time.monotonic()
+                        preset,index=self.video_requests.get(timeout=.08)
+                        idle=time.monotonic()
                     except queue.Empty:
-                        if time.monotonic()-idle > .8:self.camera.close()
+                        if time.monotonic()-idle>.8:self.camera.close()
                         continue
-                    jpeg = self.camera.latest(preset, index)
+                    if index>=3:jpeg=b""
+                    else:jpeg=self.camera.latest(preset,index)
+                if LOCAL and jpeg.startswith(b"\xff\xd8") and len(jpeg)+10<=self.camera.max_jpeg:
+                    # APP15 negotiates display capability without changing legacy JPEG clients.
+                    jpeg=jpeg[:2]+b"\xff\xef\x00\x08VQSEG"+bytes([index-1 if index>=3 else 1])+jpeg[2:]
                 self.video_response.put_nowait(jpeg)
         except (OSError, ValueError, queue.Full):
             self.close()
@@ -284,6 +303,8 @@ class Session:
         try:
             while not self.halted.is_set():
                 if self.agent is not None and time.monotonic()-last_control > .24:
+                    logging.warning("AI stop LINK gap %.3fs",time.monotonic()-last_control)
+                    self.fault_code=b"LINK"
                     self.cancel_agent()
                     self.ai_fault = True
                     armed = self.drive(0,0)
@@ -323,20 +344,24 @@ class Session:
                     if kind == b"I" and first == 1 and 1 <= second <= 100:
                         now = time.monotonic()
                         if not armed or now-last_control > .24 or self.camera.test_pattern:
+                            self.fault_code=b"LINK" if now-last_control>.24 else b"MCU"
+                            logging.warning("AI stop %s gap %.3fs",self.fault_code,now-last_control)
                             self.ai_fault = True
                         last_control = now
                         if self.agent is None and not self.ai_fault:
+                            self.close_viewer()
                             self.agent = Agent()
                             guard = DriveGuard()
                             if video.ident is None:video.start()
                         if self.ai_fault:
-                            command, report = (0,0), bytes([4])
+                            command, report = (0,0), bytes([4])+self.fault_code
                         else:
                             command,report = self.agent.command(now,second)
                         if report[0]>=3:
                             self.ai_fault = True
                             self.cancel_agent()
                         drive_requested = True
+                        emit("ai_status",report[0],int(1000*(now-self.agent.result[4])) if self.agent and report[0]==2 else 0)
                         emit("command",*command,int(armed))
                         safe = guard.apply(*command,now)
                         armed = self.drive(*safe)
@@ -344,7 +369,7 @@ class Session:
                             self.ai_fault = True
                             self.cancel_agent()
                             guard = DriveGuard()
-                            report = bytes([4])
+                            report = bytes([4])+b"MCU"
                         emit("reply",int(armed))
                         self.send(b"I", report)
                         self.send(b"A", bytes((armed,)))
@@ -366,7 +391,12 @@ class Session:
                             armed = False
                         emit("reply", int(armed))
                         self.send(b"A", bytes((armed,)))
-                    elif kind == b"V" and 0 <= first < len(MODES) and 0 <= second <= 2:
+                    elif kind == b"V" and 0 <= first < len(MODES) and 0 <= second <= (4 if LOCAL else 2):
+                        self.view=second-1 if second>=3 else 1
+                        if second>=3 and self.agent is None and self.viewer is None and not self.ai_fault:
+                            # Preview has no path to drive(). ON always opens a fresh 46-frame history.
+                            self.viewer=Agent()
+                        elif second<3:self.close_viewer()
                         if video.ident is None:
                             video.start()
                         self.video_requests.put_nowait((first, second))
@@ -379,6 +409,7 @@ class Session:
         finally:
             self.close()
             self.cancel_agent()
+            self.close_viewer()
             if drive_requested:
                 emit("neutral_on_close")
                 self.drive(0, 0)

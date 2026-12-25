@@ -45,7 +45,13 @@ final class FpvLink {
     private volatile int agentLimit;
     volatile int agentState;
     volatile String agentVersion = "";
-    volatile boolean agentFailed;
+    volatile boolean agentFailed, segAvailable;
+    volatile int viewMode;
+    volatile String agentError = "";
+    private int congested;
+    void selectView(int mode) {
+        viewMode=segAvailable && mode>=0 && mode<=2 ? mode : 0;
+    }
     volatile boolean neutralPending;
     private volatile boolean neutralSent;
     private volatile boolean sentAgent;
@@ -60,6 +66,7 @@ final class FpvLink {
     }
     void startAgent(int cap) {
         if (neutralPending) return;
+        agentError = "";
         agentFailed = false;
         agent(cap);
     }
@@ -256,7 +263,7 @@ final class FpvLink {
                 long ackAt = SystemClock.elapsedRealtime();
                 if (result == 0) {
                     agentLimit = 0;
-                    if (sentAgent) agentFailed = true;
+                    if (sentAgent) {agentError="제어기 응답 거부"; agentFailed = true;}
                     // A negative reply after the MCU watchdog fired is a live link.
                     // Discard held touches and request neutral before allowing new input.
                     controllerReady = false;
@@ -274,6 +281,7 @@ final class FpvLink {
                 if (result == 1 && sentAt != 0) {
                     int sample = (int) (ackAt - sentAt);
                     int average = commandRttMs;
+                    congested = sample>110 ? 12 : Math.max(0,congested-1);
                     commandRttMs = average < 0 ? sample : (3 * average + sample + 2) / 4;
                 }
                 lastAckAt = ackAt;
@@ -291,6 +299,11 @@ final class FpvLink {
                 agentVersion = new String(tag, java.nio.charset.StandardCharsets.US_ASCII);
                 agentState = state;
                 if (state >= 3) {
+                    agentError=state==3 ? "보드 AI 서비스 확인" :
+                        "LINK".equals(agentVersion) ? "통신 지연 · 제어 간격 초과" :
+                        "MCU".equals(agentVersion) ? "제어기 응답 거부" :
+                        "STALE".equals(agentVersion) ? "추론 결과 지연" :
+                        "INFERENCE".equals(agentVersion) ? "카메라 또는 추론 중단" : "제어 응답 확인";
                     agentLimit = 0;
                     agentFailed = true;
                 }
@@ -299,6 +312,11 @@ final class FpvLink {
                 input.readFully(jpeg, 0, length);
                 videoPending = -1;
                 if (length > 0 && requested == selection) {
+                    if (length>=12 && jpeg[2]==(byte)0xff && jpeg[3]==(byte)0xef && jpeg[4]==0 && jpeg[5]==8 &&
+                        jpeg[6]=='V' && jpeg[7]=='Q' && jpeg[8]=='S' && jpeg[9]=='E' && jpeg[10]=='G') {
+                        segAvailable=true;
+                        if (jpeg[11]!=viewMode+1) continue;
+                    }
                     BitmapFactory.Options options = new BitmapFactory.Options();
                     options.inPreferredConfig = Bitmap.Config.RGB_565;
                     options.inJustDecodeBounds = true;
@@ -331,6 +349,8 @@ final class FpvLink {
                     int limit = agentLimit;
                     if (limit > 0 && (!controllerReady || resetControls || now - inputAt >= 150 ||
                             now - lastAckAt >= 300 || frame == null || now - frame.time > 1100)) {
+                        agentError = !controllerReady || resetControls ? "제어기 연결 확인" :
+                            now-inputAt>=150 ? "앱 제어 갱신 지연" : now-lastAckAt>=300 ? "통신 응답 지연" : "미리보기 지연";
                         agentFailed = true;
                         agentLimit = limit = 0;
                         agentState = 4;
@@ -350,10 +370,11 @@ final class FpvLink {
                     int preset = wanted / 3;
                     command[0] = 'V';
                     command[1] = (byte) preset;
-                    command[2] = (byte) (wanted % 3);
+                    int mode=viewMode;
+                    command[2] = (byte) (segAvailable && mode>0 ? 2+mode : wanted%3);
                     videoPending = wanted;
                     output.write(command);
-                    nextVideo = now + (isWifi() ? 66 : BT_FRAME_INTERVAL[preset]);
+                    nextVideo = now + (isWifi() ? (sentAgent || viewMode>0 ? (congested>0 ? 240 : 125) : 66) : BT_FRAME_INTERVAL[preset]);
                 }
                 Thread.sleep(12);
             }

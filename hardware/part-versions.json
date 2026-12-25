@@ -4,10 +4,10 @@
     "chassis": {
       "name": "섀시",
       "assembly_id": "Chassis_MG996R_v1_Turn50",
-      "version": "v8",
-      "stem": "Chassis_MG996R_Turn50_v8",
-      "geometry": "15915a4af363fa7e53bce521f6dc266ed7d1dfb5514df018435ff023ae3da0a9",
-      "step_sha256": "811a28619c04efe01052c30bd4b25a3111911ae7646e4bdef1e8714cfbe9bfd4"
+      "version": "v9",
+      "stem": "Chassis_MG996R_Turn50_v9",
+      "geometry": "8cfb5d7492354f4a6d0eb652e813c69f055cbcbd1074dda34bad9e3bc5ebe7ca",
+      "step_sha256": "859836dc2a381a92712ff9cd5c29fbd8193bdd06c3a6804b22418478f6178024"
     },
     "left": {
       "name": "왼쪽 너클",
@@ -75,7 +75,7 @@
     }
   },
   "cad_fit": {
-    "chassis": "v8",
+    "chassis": "v9",
     "left": "v4",
     "right": "v4",
     "tie": "v3",
@@ -93,10 +93,10 @@
       "glassL",
       "glassR"
     ],
-    "3MF/P1S/RC_IMX219_Chassis_P1S_v8.3mf": [
+    "3MF/P1S/RC_IMX219_Chassis_P1S_v9.3mf": [
       "chassis"
     ],
-    "3MF/P1S/RC_IMX219_Complete_P1S_chassisv8-leftv4-rightv4-tiev3-pushv2-hornv3.3mf": [
+    "3MF/P1S/RC_IMX219_Complete_P1S_chassisv9-leftv4-rightv4-tiev3-pushv2-hornv3.3mf": [
       "chassis",
       "left",
       "right",
@@ -122,10 +122,10 @@
       "glassL",
       "glassR"
     ],
-    "3MF/P2S/RC_IMX219_Chassis_P2S_v8.3mf": [
+    "3MF/P2S/RC_IMX219_Chassis_P2S_v9.3mf": [
       "chassis"
     ],
-    "3MF/P2S/RC_IMX219_Complete_P2S_chassisv8-leftv4-rightv4-tiev3-pushv2-hornv3.3mf": [
+    "3MF/P2S/RC_IMX219_Complete_P2S_chassisv9-leftv4-rightv4-tiev3-pushv2-hornv3.3mf": [
       "chassis",
       "left",
       "right",
@@ -151,10 +151,10 @@
       "glassL",
       "glassR"
     ],
-    "GCODE/P1S/RC_IMX219_Chassis_P1S_v8.gcode.3mf": [
+    "GCODE/P1S/RC_IMX219_Chassis_P1S_v9.gcode.3mf": [
       "chassis"
     ],
-    "GCODE/P1S/RC_IMX219_Complete_P1S_chassisv8-leftv4-rightv4-tiev3-pushv2-hornv3.gcode.3mf": [
+    "GCODE/P1S/RC_IMX219_Complete_P1S_chassisv9-leftv4-rightv4-tiev3-pushv2-hornv3.gcode.3mf": [
       "chassis",
       "left",
       "right",
@@ -180,10 +180,10 @@
       "glassL",
       "glassR"
     ],
-    "GCODE/P2S/RC_IMX219_Chassis_P2S_v8.gcode.3mf": [
+    "GCODE/P2S/RC_IMX219_Chassis_P2S_v9.gcode.3mf": [
       "chassis"
     ],
-    "GCODE/P2S/RC_IMX219_Complete_P2S_chassisv8-leftv4-rightv4-tiev3-pushv2-hornv3.gcode.3mf": [
+    "GCODE/P2S/RC_IMX219_Complete_P2S_chassisv9-leftv4-rightv4-tiev3-pushv2-hornv3.gcode.3mf": [
       "chassis",
       "left",
       "right",

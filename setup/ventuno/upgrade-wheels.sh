@@ -12,7 +12,17 @@ page="$car/python/keyboard.html"
 server="$car/python/main.py"
 die(){ echo "$*" >&2; exit 1; }
 [[ $# == 1 && $1 == --motors-disconnected && $EUID != 0 ]] || die "Disconnect drive and servo power first. Run as desktop user with --motors-disconnected."
-if cmp -s "$here/car/sketch/SteeringTable.h" "$table" && cmp -s "$here/car/python/main.py" "$server" && cmp -s "$here/car/python/keyboard.html" "$page" &&
+fpv_modules=(fpv.py rc_bridge.py agent_control.py relay_ai.py alignment.py align_vision.py)
+matching_fpv(){
+    local file
+    for file in "${fpv_modules[@]}"; do
+        cmp -s "$here/fpv/$file" "$dir/$file" || return 1
+    done
+}
+vision="$HOME/.local/share/ventuno-seg-v6/qnn/bin/python"
+if [[ ! -x $vision ]]; then vision=/usr/bin/python3; fi
+"$vision" -B -c 'import cv2, numpy' || die "Install python3-opencv and python3-numpy before upgrading."
+if matching_fpv && cmp -s "$here/car/sketch/SteeringTable.h" "$table" && cmp -s "$here/car/python/main.py" "$server" && cmp -s "$here/car/python/keyboard.html" "$page" &&
    cmp -s "$here/car/sketch/sketch.ino" "$sketch" && cmp -s "$here/fpv/drive_trace.py" "$trace"; then
     exec bash "$here/restore.sh" --verify
 fi
@@ -34,6 +44,9 @@ if [[ -e "$table" ]]; then
     cmp -s "$here/car/sketch/SteeringTable.h" "$table" || die "Unexpected steering table"
 fi
 case "$firmware:$recorder" in
+    653d211dc31347272ba830de62bdc0f8e7f8ddd300a8ec52264a6dffa4b9db35:3bbb94cc2410b414e9d038eac9ce180cc814751d35353b67bfa3853159a1b3d7) ;; # 1.0.15
+    b3bc05ef6d26126885d57781c3ab90b014c46c92345f83b09002ac07cf711da5:3bbb94cc2410b414e9d038eac9ce180cc814751d35353b67bfa3853159a1b3d7) ;; # alignment preview
+    cff12948d53d16e861d84ee02fa8958b62bfd1997654a445dc221785db78a1f6:3bbb94cc2410b414e9d038eac9ce180cc814751d35353b67bfa3853159a1b3d7) ;; # 1.0.16
     0a1445ae428826dfefb36c0f28795f8e1bab005f7149a368f849c2b6ffed8d07:c404700f746a47559b848cbadffcd58cbc0788ebcedcbecfe83e197773e3989d) ;; # 1.0.14
     d5f90ebf6352215fabc67a50efab74fda1b062ba0da0a8e2bfdc1e56b49c5d48:c404700f746a47559b848cbadffcd58cbc0788ebcedcbecfe83e197773e3989d) ;; # 1.0.13
     ea8a66d9af32e5e0dce8ea1320f897f9d8e875f58c3f499476eb08456d5a3e84:cac738e91f2ccb5c4d1af79154ad1bb0d772355d8124e09b4ee771fb50bd6b90) ;; # 1.0.5/6
@@ -52,6 +65,9 @@ fi
 backup=$(mktemp -d "$dir/previous-wheels.XXXXXXXX")
 cp -p "$sketch" "$trace" "$page" "$server" "$backup/"
 if [[ -e "$table" ]]; then cp -p "$table" "$backup/"; fi
+for file in "${fpv_modules[@]}"; do
+    if [[ -f "$dir/$file" ]]; then cp -p "$dir/$file" "$backup/"; fi
+done
 echo "Backup $backup"
 watch=ventuno-wheel-watch.service
 rollback(){
@@ -67,6 +83,9 @@ rollback(){
     cp -p "$backup/keyboard.html" "$page"
     cp -p "$backup/sketch.ino" "$sketch"
     cp -p "$backup/drive_trace.py" "$trace"
+    for file in "${fpv_modules[@]}"; do
+        if [[ -f "$backup/$file" ]]; then cp -p "$backup/$file" "$dir/"; fi
+    done
     arduino-app-cli app restart "$car" && systemctl --user start ventuno-drive-trace ventuno-fpv
     if [[ $legacy == yes ]]; then systemctl --user enable --now "$watch"; fi
     die "Upgrade failed. Check original app and services before use."
@@ -83,6 +102,7 @@ install -m600 "$here/car/python/keyboard.html" "$page"
 install -m600 "$here/car/sketch/SteeringTable.h" "$table"
 install -m600 "$here/car/sketch/sketch.ino" "$sketch"
 install -m600 "$here/fpv/drive_trace.py" "$trace"
+for file in "${fpv_modules[@]}"; do install -m600 "$here/fpv/$file" "$dir/$file"; done
 arduino-app-cli app restart "$car"
 since=$(date +%s%3N)
 fresh_sample(){

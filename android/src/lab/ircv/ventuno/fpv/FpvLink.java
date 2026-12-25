@@ -42,6 +42,30 @@ final class FpvLink {
     private Closeable socket;
     private volatile boolean closed;
     private volatile int demand;
+    volatile boolean alignmentAvailable;
+    volatile String alignmentReport="";
+    private volatile boolean alignScreen, alignOpen, foreground;
+    private volatile int alignAction;
+    synchronized void alignmentScreen(boolean active) {
+        alignScreen=true;
+        input(0,0);
+        foreground=active;
+        if (!active) alignAction=2<<8;
+    }
+    synchronized boolean requestAlignment(int op, int argument) {
+        if (closed || !controllerReady || !alignOpen || !alignmentAvailable || !foreground ||
+                (op!=2 && (alignAction!=0 || alignmentReport.isEmpty()))) return false;
+        alignAction=(op<<8)|(argument&255);
+        return true;
+    }
+    private synchronized int alignmentCommand(long now) {
+        int action=alignAction;
+        alignAction=0;
+        if (!alignOpen) {alignOpen=true;return 0;}
+        if (!foreground || now-inputAt>160 || frame==null || now-frame.time>1000 ||
+                now-lastAckAt>220) return 2<<8;
+        return action;
+    }
     private volatile int agentLimit;
     volatile int agentState;
     volatile String agentVersion = "";
@@ -291,6 +315,10 @@ final class FpvLink {
                     if (!agentFailed) agentState = 0;
                 }
                 drivePendingAt = 0;
+            } else if (kind=='C' && alignOpen && length>=2 && length<=1024) {
+                byte[] data=new byte[length];
+                input.readFully(data);
+                alignmentReport=new String(data,java.nio.charset.StandardCharsets.UTF_8);
             } else if (kind == 'I' && length >= 1 && length <= 64 && sentAgent) {
                 int state = input.readUnsignedByte();
                 byte[] tag = new byte[length-1];
@@ -317,6 +345,10 @@ final class FpvLink {
                         segAvailable=true;
                         if (jpeg[11]!=viewMode+1) continue;
                     }
+                    int offset=segAvailable ? 12 : 2;
+                    if (length>=offset+8 && jpeg[offset]==(byte)255 && jpeg[offset+1]==(byte)239 &&
+                        jpeg[offset+2]==0 && jpeg[offset+3]==6 && jpeg[offset+4]=='V' &&
+                        jpeg[offset+5]=='Q' && jpeg[offset+6]=='C' && jpeg[offset+7]=='1') alignmentAvailable=true;
                     BitmapFactory.Options options = new BitmapFactory.Options();
                     options.inPreferredConfig = Bitmap.Config.RGB_565;
                     options.inJustDecodeBounds = true;
@@ -360,6 +392,11 @@ final class FpvLink {
                     command[1] = (byte)(sentAgent ? 1 : value >> 8);
                     command[2] = (byte)(sentAgent ? limit : value);
                     neutralSent = !sentAgent && value == 0;
+                    if (alignScreen && alignmentAvailable && controllerReady && !sentAgent) {
+                        int action=alignmentCommand(now);
+                        command[0]='C';command[1]=(byte)(action>>8);command[2]=(byte)action;
+                        neutralSent=false;
+                    }
                     if (sentAgent) neutralPending = true;
                     drivePendingAt = now;
                     output.write(command);
@@ -374,7 +411,7 @@ final class FpvLink {
                     command[2] = (byte) (segAvailable && mode>0 ? 2+mode : wanted%3);
                     videoPending = wanted;
                     output.write(command);
-                    nextVideo = now + (isWifi() ? (sentAgent || viewMode>0 ? (congested>0 ? 240 : 125) : 66) : BT_FRAME_INTERVAL[preset]);
+                    nextVideo = now + (alignScreen ? (congested>0?230:145) : isWifi() ? (sentAgent || viewMode>0 ? (congested>0 ? 240 : 125) : 66) : BT_FRAME_INTERVAL[preset]);
                 }
                 Thread.sleep(12);
             }

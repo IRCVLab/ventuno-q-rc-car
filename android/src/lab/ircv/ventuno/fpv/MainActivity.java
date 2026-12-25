@@ -90,7 +90,8 @@ public final class MainActivity extends Activity {
     private long noFrameSince;
     private AxisView throttle, steer;
     private FrameLayout controls;
-    private boolean aiMode, requested;
+    private boolean aiMode, requested, trimMode;
+    private AlignmentPanel trim;
     private Button agentButton;
     private TextView agentInfo;
     private LinearLayout agentBar;
@@ -108,7 +109,14 @@ public final class MainActivity extends Activity {
         home.setOnClickListener(v -> {stopAgent(); dropLink("연결 안 됨"); finish();});
         FrameLayout.LayoutParams top = new FrameLayout.LayoutParams(dp(82),dp(40),Gravity.TOP|Gravity.CENTER_HORIZONTAL);
         top.topMargin = dp(8);
-        if (!aiMode) { root.addView(home,top); return; }
+        if (!aiMode) {
+            root.addView(home,top);
+            if (trimMode) {
+                controls.setVisibility(View.GONE);
+                trim=new AlignmentPanel(this,root,video);
+            }
+            return;
+        }
         LinearLayout switcher=row();
         switcher.setGravity(Gravity.CENTER);
         switcher.addView(home,new LinearLayout.LayoutParams(dp(74),dp(40)));
@@ -222,7 +230,8 @@ public final class MainActivity extends Activity {
         preset = preferences.getInt("quality", 0);
         wifiPreset = preferences.getInt("wifiQuality", 1);
         aiMode = getIntent().getBooleanExtra("ai", false);
-        camera = aiMode ? 0 : preferences.getInt("camera", 0);
+        trimMode=getIntent().getBooleanExtra("alignment",false);
+        camera = aiMode || trimMode ? 0 : preferences.getInt("camera", 0);
         speed = preferences.getInt("power", 60);
         swapping = preferences.getBoolean("swap", false);
         initialSearch = state == null;
@@ -283,6 +292,7 @@ public final class MainActivity extends Activity {
         super.onWindowFocusChanged(focused);
         if (focused) immersive();
         else if (throttle != null) {
+            if (trimMode && link!=null) link.alignmentScreen(false);
             stopAgent();
             throttle.reset();
             steer.reset();
@@ -870,13 +880,15 @@ public final class MainActivity extends Activity {
     }
 
     private int selection(boolean wifi) {
-        if (aiMode) return wifi ? 3 : 0;
+        if (aiMode || trimMode) return wifi ? 3 : 0;
         return (wifi ? wifiPreset : preset) * 3 + camera;
     }
 
     private void publishInput() {
         if (link != null) {
-            if (aiMode) {
+            if (trimMode) {
+                link.alignmentScreen(running && hasWindowFocus() && !settingsOpen);
+            } else if (aiMode) {
                 link.input(0,0);
                 link.agent(requested && running && hasWindowFocus() && !settingsOpen ? speed : 0);
             } else link.input(settingsOpen ? 0 : throttle.value() * speed / 100, settingsOpen ? 0 : steer.value());
@@ -981,12 +993,13 @@ public final class MainActivity extends Activity {
             throttle.reset();
             steer.reset();
         }
-        throttle.setEnabled(ready && !aiMode);
-        steer.setEnabled(ready && !aiMode);
+        throttle.setEnabled(ready && !aiMode && !trimMode);
+        steer.setEnabled(ready && !aiMode && !trimMode);
         FpvLink.Frame frame = link == null ? null : link.frame;
         boolean live = frame != null && frame.selection == selection(wifi) &&
                 SystemClock.elapsedRealtime() - frame.time < 1300;
         renderAgent(live);
+        if (trim!=null) trim.update(link,ready,live);
         if (live || camera == 0 || link == null || !link.controllerReady) {
             noFrameSince = 0;
         } else if (noFrameSince == 0) {
@@ -1064,6 +1077,7 @@ public final class MainActivity extends Activity {
 
     private void openSettings() {
         if (settingsOpen) return;
+        if (trimMode && link!=null) link.alignmentScreen(false);
         stopAgent();
         settingsOpen = true;
         throttle.reset();
@@ -1148,10 +1162,10 @@ public final class MainActivity extends Activity {
         }));
         setting(body, "Wi-Fi 화질", wifiQuality);
         Button source = button(CAMERAS[camera], TEXT, PANEL);
-        source.setEnabled(!aiMode);
-        quality.setEnabled(!aiMode);
-        wifiQuality.setEnabled(!aiMode);
-        swap.setEnabled(!aiMode);
+        source.setEnabled(!aiMode && !trimMode);
+        quality.setEnabled(!aiMode && !trimMode);
+        wifiQuality.setEnabled(!aiMode && !trimMode);
+        swap.setEnabled(!aiMode && !trimMode);
         cameraChoice = source;
         source.setOnClickListener(view -> chooseSetting("차량 카메라", CAMERAS, camera, value -> {
             noFrameSince = 0;

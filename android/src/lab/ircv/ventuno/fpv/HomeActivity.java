@@ -51,6 +51,16 @@ public final class HomeActivity extends Activity {
         heading.setPadding(0,dp(7),0,dp(20));body.addView(heading);
         LinearLayout row=new LinearLayout(this);choice(row,false);choice(row,true);
         body.addView(row,new LinearLayout.LayoutParams(-1,-2));
+        TextView cal=text("자동 보정    /    서보 중립 · 카메라 정렬     ›",16,0xff8ee5ea,true);
+        cal.setGravity(Gravity.CENTER_VERTICAL);
+        cal.setPadding(dp(18),0,dp(18),0);
+        cal.setFocusable(true);
+        GradientDrawable border=new GradientDrawable();
+        border.setCornerRadius(dp(14));border.setStroke(dp(1),0xff38616b);border.setColor(0xff12242c);
+        cal.setBackground(border);
+        cal.setForeground(getDrawable(android.R.drawable.list_selector_background));
+        cal.setOnClickListener(v->startActivity(new Intent(this,MainActivity.class).putExtra("alignment",true)));
+        LinearLayout.LayoutParams c=new LinearLayout.LayoutParams(-1,dp(54));c.topMargin=dp(12);body.addView(cal,c);
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.addView(body);
         setContentView(scroll);
     }

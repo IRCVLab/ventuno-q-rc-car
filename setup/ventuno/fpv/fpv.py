@@ -2,6 +2,7 @@
 
 import argparse
 from agent_control import Agent, LOCAL
+from alignment import Alignment
 import base64
 import fcntl
 import hashlib
@@ -111,9 +112,10 @@ class Camera:
         preview = ""
         if preset == 3:
             quality = 82
-            if self.modes is MODES:
+            if self.modes is MODES or getattr(self,'measuring',False):
                 preview = ("tee name=both ! queue max-size-buffers=1 leaky=downstream ! videoscale ! "
-                    "video/x-raw,width=160,height=90 ! jpegenc quality=36 ! appsink name=thumb "
+                    + ("video/x-raw,width=160,height=90 ! jpegenc quality=36 ! " if self.modes is MODES else
+                       "video/x-raw,width=384,height=216 ! jpegenc quality=48 ! ") + "appsink name=thumb "
                     "max-buffers=1 drop=true sync=false both. ! queue max-size-buffers=1 leaky=downstream ! ")
         if self.test_pattern:
             source = f"videotestsrc is-live=true pattern=ball ! video/x-raw,framerate={fps}/1"
@@ -212,7 +214,9 @@ class DriveGuard:
 
 
 class Session:
-    def __init__(self, link, drive, camera, provision=None):
+    def __init__(self, link, drive, camera, provision=None, bridge=None):
+        self.bridge=bridge
+        self.alignment=None
         self.link = link
         self.drive = drive
         self.camera = camera
@@ -252,7 +256,19 @@ class Session:
         try:
             while not self.halted.is_set():
                 owner = self.agent or self.viewer
-                if owner is not None and not owner.stop.is_set():
+                if self.alignment is not None:
+                    align=self.alignment
+                    self.camera.measuring=True
+                    frame=self.camera.latest(3,0)
+                    if self.halted.is_set():break
+                    align.m.feed(frame)
+                    try:self.video_requests.get_nowait()
+                    except queue.Empty:continue
+                    sample=self.camera.thumb.emit("try-pull-sample",0) if self.camera.thumb else None
+                    buf=sample.get_buffer() if sample else None
+                    jpeg=buf.extract_dup(0,buf.get_size()) if buf and buf.get_size()<self.camera.max_jpeg-20 else b""
+                    index=0
+                elif owner is not None and not owner.stop.is_set():
                     mode=self.view+(3 if self.camera.modes is MODES else 0)
                     owner.view=mode
                     jpeg=self.camera.latest(1 if self.camera.modes is WIFI_MODES else 3,0)
@@ -282,6 +298,8 @@ class Session:
                         continue
                     if index>=3:jpeg=b""
                     else:jpeg=self.camera.latest(preset,index)
+                if self.bridge and jpeg.startswith(b"\xff\xd8") and len(jpeg)+18<=self.camera.max_jpeg:
+                    jpeg=jpeg[:2]+b"\xff\xef\x00\x06VQC1"+jpeg[2:]
                 if LOCAL and jpeg.startswith(b"\xff\xd8") and len(jpeg)+10<=self.camera.max_jpeg:
                     # APP15 negotiates display capability without changing legacy JPEG clients.
                     jpeg=jpeg[:2]+b"\xff\xef\x00\x08VQSEG"+bytes([index-1 if index>=3 else 1])+jpeg[2:]
@@ -341,7 +359,20 @@ class Session:
                     first_packet = False
                     kind, first, second = struct.unpack(">cbb", commands)
                     commands.clear()
-                    if kind == b"I" and first == 1 and 1 <= second <= 100:
+                    if kind==b"C" and self.bridge and not self.camera.test_pattern:
+                        if not armed or self.agent or self.viewer or self.ai_fault:break
+                        if self.alignment is None:
+                            if (first,second)!=(0,0) or not self.drive(0,0):break
+                            self.alignment=Alignment(self.bridge)
+                            if video.ident is None:video.start()
+                        if first==4 and received_at-last_control>.22:first=2
+                        last_control=received_at
+                        self.send(b"C",self.alignment.handle(first,second))
+                        self.send(b"A",b"\x01")
+                    elif self.alignment and (kind!=b"V" or second!=0):
+                        # Switching modes requires a fresh authenticated connection.
+                        break
+                    elif kind == b"I" and first == 1 and 1 <= second <= 100:
                         now = time.monotonic()
                         if not armed or now-last_control > .24 or self.camera.test_pattern:
                             self.fault_code=b"LINK" if now-last_control>.24 else b"MCU"
@@ -410,6 +441,7 @@ class Session:
             self.close()
             self.cancel_agent()
             self.close_viewer()
+            if self.alignment:self.alignment.close()
             if drive_requested:
                 emit("neutral_on_close")
                 self.drive(0, 0)
@@ -521,7 +553,7 @@ def run_service(test_pattern, wifi=None, wifi_host="0.0.0.0", bluetooth=True):
                 if direct:
                     return direct_payload(device, wifi) if direct_on else None
                 return wifi_setup_payload(device, wifi, bound_ip)
-            session = Session(link, drive, Camera(test_pattern, is_wifi), provision)
+            session = Session(link, drive, Camera(test_pattern, is_wifi), provision, bridge)
             logging.info("%s session opened", "Wi-Fi" if is_wifi else "Bluetooth")
             emit("session", 2 if via_ap else int(is_wifi))
             active = session, device

@@ -65,6 +65,11 @@ int fpvSteerTarget = 0;
 bool returningToCenter = false;
 uint32_t lastSteerMs = 0;
 bool motorPwmFault = false;
+// A measuring run is a single encoder-limited stroke. Polls cannot start a new stroke.
+// 0 idle, 1 moving, 2 reached, 3 cancelled, 4 expired, 5 encoder fault, 6 PWM fault.
+int alignState = 0, alignSign = 1, alignTicks = 0;
+int32_t alignLeft = 0, alignRight = 0;
+uint32_t alignStarted = 0, alignLease = 0;
 uint32_t lastCommandMs = 0, lastRampMs = 0, stoppedMs = 0;
 uint32_t lastCalibrationMs = 0, steeringTestStartedMs = 0;
 
@@ -312,15 +317,73 @@ bool setFpvDrive(int nextThrottle, int nextSteer) {
   if (!steeringReady || calibrating || testingSteering || (motorPwmFault && nextThrottle != 0) ||
       nextThrottle < -kFpvRange || nextThrottle > kFpvRange ||
       nextSteer < -kFpvRange || nextSteer > kFpvRange) return false;
+  if (alignState == 1) {
+    if (nextThrottle != 0 || nextSteer != 0) return false;
+    alignState = 3;
+    stopDrive(now);
+  }
   if (!fpvOwnsDrive && (nextThrottle != 0 || nextSteer != 0)) return false;
   if (!fpvOwnsDrive) stopDrive(now);
   fpvOwnsDrive = true;
-  // Older phones send variable negative values. Any reverse request uses the same duty.
-  const int signedDuty = nextThrottle < 0 ? -kDriveDuty
+  // Reverse follows the requested percentage up to the existing 30% limit.
+  const int signedDuty = nextThrottle < 0 ? -min(kDriveDuty, (-nextThrottle * kFullScale + 50) / 100)
       : (nextThrottle * kFullScale + kFpvRange / 2) / kFpvRange;
   // The Linux guard also sends 30 when pre-limiting a hard turn.
   applyCommand(nextThrottle == 30 ? kDriveDuty : signedDuty, nextSteer, now);
   return true;
+}
+
+bool beginAlignment(int power, int ticks) {
+  const uint32_t now = millis();
+  if (power == 0 || power < -16 || power > 16 || ticks < 20 || ticks > 260 ||
+      alignState == 1 || !steeringReady || motorPwmFault || calibrating || testingSteering ||
+      fpvOwnsDrive || commandActive || returningToCenter || steer != 0 ||
+      duty || appliedLeft || appliedRight || now - stoppedMs < 200) return false;
+  noInterrupts();
+  alignLeft = leftEncoder.count;
+  alignRight = rightEncoder.count;
+  interrupts();
+  alignSign = power > 0 ? 1 : -1;
+  alignTicks = ticks;
+  alignLease = alignStarted = now;
+  alignState = 1;
+  fpvOwnsDrive = true;
+  trackingStraight = false;
+  applyCommand(power * kFullScale / 100, 0, now);
+  return true;
+}
+
+void updateAlignment(uint32_t now) {
+  if (alignState != 1) return;
+  noInterrupts();
+  const int32_t l = leftEncoder.count, r = rightEncoder.count;
+  interrupts();
+  const int64_t dl = (int64_t(alignLeft) - l) * alignSign;
+  const int64_t dr = (int64_t(alignRight) - r) * alignSign;
+  if (motorPwmFault) alignState = 6;
+  else if (now - alignLease >= 140 || now - alignStarted >= 850) alignState = 4;
+  else if (dl < -4 || dr < -4 || dl - dr > 48 || dr - dl > 48 ||
+           (now - alignStarted > 500 && (dl < 3 || dr < 3))) alignState = 5;
+  else if (dl >= alignTicks || dr >= alignTicks) alignState = 2;
+  if (alignState != 1) stopDrive(now);
+}
+
+// Only poll(1) renews a live stroke. poll(0) is read-only, poll(-1) cancels.
+String alignmentStatus(int request) {
+  const uint32_t now = millis();
+  updateAlignment(now);
+  if (alignState == 1) {
+    if (request == 1) alignLease = lastCommandMs = now;
+    else if (request != 0) {
+      alignState = 3;
+      stopDrive(now);
+    }
+  }
+  noInterrupts();
+  const int32_t l = leftEncoder.count, r = rightEncoder.count;
+  interrupts();
+  return String(alignState) + "," + String(l) + "," + String(r) + "," +
+         String(steerCenterUs) + "," + String(appliedLeft) + "," + String(appliedRight) + "," + String(steer);
 }
 
 String setDrive(int nextThrottle, int nextSteer) {
@@ -344,6 +407,35 @@ String setDrive(int nextThrottle, int nextSteer) {
   const int32_t left = leftEncoder.count, right = rightEncoder.count;
   interrupts();
   return String(left) + "," + String(right);
+}
+
+// Read the D9 pad without changing its alternate function or issuing a motion.
+// Only sample at rest. micros() subtraction is unsigned across rollover.
+String servoSignal() {
+  if (!steeringReady || alignState == 1 || fpvOwnsDrive || commandActive ||
+      testingSteering || calibrating || returningToCenter || duty || targetDuty ||
+      appliedLeft || appliedRight || steer) return String("BUSY");
+  const uint32_t start = micros();
+  uint32_t rising[4], high[3];
+  for (int i=0; i<4; ++i) {
+    while (digitalRead(kServo) == HIGH) {
+      if (uint32_t(micros()-start) > 95000) return String("HIGH");
+    }
+    while (digitalRead(kServo) != HIGH) {
+      if (uint32_t(micros()-start) > 95000) return String("LOW");
+    }
+    rising[i] = micros();
+    if (i == 3) break;
+    while (digitalRead(kServo) == HIGH) {
+      if (uint32_t(micros()-start) > 95000) return String("HIGH");
+    }
+    high[i] = micros()-rising[i];
+  }
+  String report = String(steerCenterUs) + "," + String(steering.readMicroseconds());
+  for (int i=0; i<3; ++i) {
+    report += "," + String(high[i]) + "," + String(rising[i+1]-rising[i]);
+  }
+  return report;
 }
 
 // Independent read-only snapshot. Does not arm, steer or refresh the watchdog.
@@ -380,6 +472,9 @@ void setup() {
   if (Bridge.begin()) {
     Bridge.provide_safe("rc_motor_pins", motorPins);
     Bridge.provide_safe("rc_wheels", wheelSnapshot);
+    Bridge.provide_safe("rc_servo_signal", servoSignal);
+    Bridge.provide_safe("rc_align_start", beginAlignment);
+    Bridge.provide_safe("rc_align_status", alignmentStatus);
     Bridge.provide_safe("rc_set_drive", setDrive);
     Bridge.provide_safe("rc_fpv_drive", setFpvDrive);
     Bridge.provide_safe("rc_steering_targets", steeringTargets);
@@ -398,6 +493,7 @@ void loop() {
     steering.writeMicroseconds(steerCenterUs);
     calibrating = false;
   }
+  updateAlignment(now);
   if (commandActive && now - lastCommandMs >= kCommandTimeoutMs) {
     stopDrive(now);
   }

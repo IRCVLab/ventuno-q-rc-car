@@ -19,7 +19,7 @@ stage(){
     install -m600 "$here/car/app.yaml" "$dest/car/"
     install -m600 "$here/car/sketch"/{sketch.ino,sketch.yaml,SteeringTable.h} "$dest/car/sketch/"
     install -m600 "$here/car/python"/{main.py,keyboard.html} "$dest/car/python/"
-    install -m600 "$here/fpv"/{fpv,phone_pairing,rc_bridge,drive_trace,agent_control,relay_ai}.py "$root/board"/{discovery,phone_policy}.py "$dest/fpv-boot/"
+    install -m600 "$here/fpv"/{fpv,phone_pairing,rc_bridge,drive_trace,agent_control,relay_ai,alignment,align_vision}.py "$root/board"/{discovery,phone_policy}.py "$dest/fpv-boot/"
     install -m600 "$here/fpv/"*.service "$mirror/ventuno-display-mode.service" "$here/desktop/desktop-unlock.service" "$dest/units/"
     install -Dm600 "$here/fpv/ventuno-fpv.service.d/10-video-cache.conf" "$dest/units/ventuno-fpv.service.d/10-video-cache.conf"
     install -m700 "$mirror/ventuno-display-mode.py" "$here/desktop/desktop-unlock.py" "$dest/libexec/"
@@ -138,7 +138,7 @@ if arduino-app-cli app ps | grep -E '[[:space:]](starting|running)[[:space:]]' |
 fi
 sudo -v
 sudo apt-get update
-sudo apt-get install -y python3-venv python3-gi python3-dbus python3-cryptography gir1.2-secret-1 \
+sudo apt-get install -y python3-opencv python3-numpy python3-venv python3-gi python3-dbus python3-cryptography gir1.2-secret-1 \
     gir1.2-gstreamer-1.0 gstreamer1.0-tools gstreamer1.0-plugins-{base,good} gstreamer1.0-plugins-qcom-qmmfsrc \
     qcom-camera-server bluez openssl nftables wireless-tools gnome-remote-desktop avahi-daemon openssh-server zenity
 gst-inspect-1.0 qtiqmmfsrc >/dev/null

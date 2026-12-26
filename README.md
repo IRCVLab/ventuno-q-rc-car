@@ -6,7 +6,7 @@
 **[CAD 조립 확인](hardware/README.md#부품별-버전)** · 섀시 v10 · 왼쪽 너클 v4 · 오른쪽 너클 v4 · 타이로드 v3 · 푸시로드 v2 · 서보 혼 v5 · 커버 v8 · 왼쪽 옆창 v1 · 오른쪽 옆창 v1
 <!-- /rc-parts -->
 
-**[BISON 45](https://github.com/IRCVLab/ventuno-q-rc-car/releases/tag/rc-v1.0.45)** · [서보 혼 v5](hardware/cover/RC-Servo-Spline.png)에 공개 MG996R 치수표의 25T 치형을 적용했다. 다른 부품은 그대로 쓴다. [P1S 혼 한 개](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.45/RC-Horn-v5-P1S.3mf) · [P2S 혼 한 개](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.45/RC-Horn-v5-P2S.3mf)
+**[BISON 45](https://github.com/IRCVLab/ventuno-q-rc-car/releases/tag/rc-v1.0.45-r1)** · [서보 혼 v5](hardware/cover/RC-Servo-Spline.png)에 공개 MG996R 치수표의 25T 치형을 적용했다. 다른 부품은 그대로 쓴다. [P1S 혼 한 개](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.45-r1/RC-Horn-v5-P1S.3mf) · [P2S 혼 한 개](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.45-r1/RC-Horn-v5-P2S.3mf)
 
 **최대 안쪽 앞바퀴 50.00° · 바깥쪽 29.60° · 전방 SMG IMX219 160° 두 대 · 3S 배터리 한 팩**
 

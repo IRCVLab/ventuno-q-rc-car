@@ -1,10 +1,10 @@
 # RC카 최신 설계와 출력 파일
 
-**공개판 rc-v1.0.45 · BISON 45**
+**공개판 rc-v1.0.45-r1 · BISON 45**
 
 **[서보 혼 v4와 v5 비교](cover/RC-Servo-Spline.png)** · [MakerWorld 공개 치수표](https://www.3dgo.app/models/makerworld/777516)의 MG996R 값을 사용해 25T 홈을 다시 그렸다. 기준 외경 5.68 mm, 이 높이 0.30 mm, 밑폭 0.70 mm, 끝폭 0.10 mm다. 옆면이 만나는 최소 내경은 CAD에서 약 5.17 mm, P1S·P2S 단품 2~12층의 압출 폭을 반영한 추정값은 약 5.28 mm다. 톱니 옆면이 공칭 치형에 맞아 일괄 지름 보정은 하지 않았다. 삽입 깊이 2.40 mm, 암 길이 12 mm, 푸시로드 핀과 중심 나사는 유지했다. 자동 서포트에서 축 구멍을 차단했다.
 
-혼만 바꿀 때는 [P1S 편집용](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.45/RC-Horn-v5-P1S.3mf) · [P1S 슬라이스](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.45/RC-Horn-v5-P1S.gcode.3mf) · [P2S 편집용](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.45/RC-Horn-v5-P2S.3mf) · [P2S 슬라이스](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.45/RC-Horn-v5-P2S.gcode.3mf) 중 기종에 맞게 고른다. 직진 중립을 확인하고 전원을 끈다. 커버를 벗기고 상부 보드와 배선을 옆으로 치워 중심 나사 위에 공구가 들어갈 공간을 확보한다. 푸시로드를 분리하고 중심 나사를 풀어 헌 혼을 들어낸다. 직진 중립에 맞춰 새 혼을 손으로 수직으로 끼우고 완전히 앉은 뒤 서보 동봉 나사로 고정한다. 들어가지 않으면 나사로 강제 압입하지 않는다. 푸시로드를 다시 끼우고 배선과 보드를 원위치한다. 조립도의 매끈한 Ø5.50 mm 축은 위치 표시용으로, 톱니 자리에 반경 약 0.164 mm가 겹친다. 실물 축의 치형·마모와 체결력은 확인 전이다.
+혼만 바꿀 때는 [P1S 편집용](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.45-r1/RC-Horn-v5-P1S.3mf) · [P1S 슬라이스](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.45-r1/RC-Horn-v5-P1S.gcode.3mf) · [P2S 편집용](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.45-r1/RC-Horn-v5-P2S.3mf) · [P2S 슬라이스](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.45-r1/RC-Horn-v5-P2S.gcode.3mf) 중 기종에 맞게 고른다. 직진 중립을 확인하고 전원을 끈다. 커버를 벗기고 상부 보드와 배선을 옆으로 치워 중심 나사 위에 공구가 들어갈 공간을 확보한다. 푸시로드를 분리하고 중심 나사를 풀어 헌 혼을 들어낸다. 직진 중립에 맞춰 새 혼을 손으로 수직으로 끼우고 완전히 앉은 뒤 서보 동봉 나사로 고정한다. 들어가지 않으면 나사로 강제 압입하지 않는다. 푸시로드를 다시 끼우고 배선과 보드를 원위치한다. 조립도의 매끈한 Ø5.50 mm 축은 위치 표시용으로, 톱니 자리에 반경 약 0.164 mm가 겹친다. 실물 축의 치형·마모와 체결력은 확인 전이다.
 
 **[배터리 수납부와 카메라 통로](cover/RC-Camera-Clearance.png)** · 섀시 v10의 배터리 안쪽 폭은 47.90 → 49.90 mm다. 폭 47 mm 팩을 가운데 놓으면 양쪽에 1.45 mm씩 남는다. 다리 벽 두께는 2.55 mm를 유지했고 XT60 고리도 벽과 함께 1 mm 이동했다. 고리 중심은 왼쪽 끝에서 10 mm다.
 
@@ -12,7 +12,7 @@
 
 **[섀시 v10 서보 옆 끼움](cover/RC-Servo-Wire.png)** · MG996R 아래에서 나오는 선이 옆으로 지나가도록 오른쪽 받침의 뒤쪽을 열었다. 바닥을 2.15 mm 낮춰 새 통로의 높이는 8.90 mm, 바깥쪽 보강대 폭은 6 mm다. 기존 나사 구멍과 장착 높이는 유지했다.
 
-[서보 조립 영상](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.45/RC-BISON-43-Servo.mp4) · 타이로드를 달기 전에 시작한다. 오른쪽 지지대 밑의 서포트를 바깥쪽으로 모두 제거한다. 선을 오른쪽으로 빼고 낮아진 바닥에서 서보 밑면을 약 0.7 mm 띄운 채 차체 중앙에서 앞바퀴 쪽으로 수평으로 민다. 너무 높이 들면 나사 받침 아래에 선이 닿는다. 나사 구멍이 맞으면 선을 바깥으로 정리하고 서보를 안착시킨다. CAD에서 선 뿌리 5.65 × 5.10 mm를 가정해 15.3 mm 이동을 확인했다. 실물 전선 치수와 조립감은 확인 전이다.
+[서보 조립 영상](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.45-r1/RC-BISON-43-Servo.mp4) · 타이로드를 달기 전에 시작한다. 오른쪽 지지대 밑의 서포트를 바깥쪽으로 모두 제거한다. 선을 오른쪽으로 빼고 낮아진 바닥에서 서보 밑면을 약 0.7 mm 띄운 채 차체 중앙에서 앞바퀴 쪽으로 수평으로 민다. 너무 높이 들면 나사 받침 아래에 선이 닿는다. 나사 구멍이 맞으면 선을 바깥으로 정리하고 서보를 안착시킨다. CAD에서 선 뿌리 5.65 × 5.10 mm를 가정해 15.3 mm 이동을 확인했다. 실물 전선 치수와 조립감은 확인 전이다.
 
 **[너클 v4](cover/RC-Steering-Snap.png)** · 타이로드 v3와 만나는 좌우 핀을 변경했다. 푸시로드 v2와 서보 혼 v5를 쓴다. [커버 v8](cover/RC-Bison-Locks.png)은 뒤 고리 입구 양옆을 1.20 mm, 위를 0.80 mm 모따기했다. 앞쪽은 폭 48 mm 전체에서 범퍼 내벽부터 잠금부 직전까지 높이 14.72 mm, 깊이 7.80 mm의 연속 경사다. 입구 수평턱을 없애고 끝에는 기존 역경사 잠금면을 남겼다.
 

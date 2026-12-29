@@ -1,27 +1,29 @@
 # RC카 최신 설계와 출력 파일
 
-**공개판 rc-v1.0.46 · BISON 46**
+**공개판 rc-v1.0.47 · BISON 47**
 
 ## 원형 혼 조립
 
-**[분해도와 밑면](cover/RC-Servo-Spline.png)** · MG996R의 금속 축은 동봉 원형 혼에 직접 끼운다. 어댑터 v6는 동봉 혼에 붙여 회전을 푸시로드 v3로 전달한다. 조향 반경은 12 mm다. 축을 잡던 출력 톱니가 사라졌다. 기존 푸시로드 v2는 밑면이 1.40 mm 낮아 걸리므로 함께 교체한다.
+**[구멍 위치와 3D 조립도](cover/RC-Servo-Spline.png)** · 서보 축에 동봉된 원형 혼을 끼우고 그 위에 어댑터 v7을 고정한다. 푸시로드 v3와 조향 반경 12 mm를 유지했다. 푸시로드 v3가 있으면 [어댑터 하나](print/STL/MG996R_25T_Turn50_v7.stl)만 출력하면 된다.
 
-| 한 대에 더 필요한 부품 | 수량 | 선택 기준 |
+| 체결 부품 | 수량 | 규격 |
 |---|---:|---|
-| MG996R 동봉 원형 혼과 중심 나사 | 각 1 | 동봉품 재사용 |
-| M2×6 둥근머리 나사 | 2 | 머리 Ø3.8 × 높이 1.25 mm 이하 |
-| M2 육각 너트 | 2 | 대변 3.9~4.0 mm, 높이 1.6 mm |
+| MG996R 원형 혼과 중심 나사 | 각 1 | 동봉품 재사용 |
+| [M1.6×5 둥근머리 나사](https://www.westfieldfasteners.co.uk/Bolts-Screws-Metric/Torx-Pan-Screw-M1.6x5-A4-Stainless.html) | 3 | 머리 Ø3.2 × 높이 1.30 mm 이하 |
+| [M1.6 육각 너트](https://www.adfastcomponents.com/standard/din/din-934/) | 3 | 대변 3.2 mm, 높이 1.30 mm |
 
-[MG996R 구성품](https://www.rotorama.com/assets/docs/1df44e2667bda4fdad929e5e94711454/47748-1/mg996r-manual-en.pdf#page=3)과 [MG995 계열 도면](https://electra.store/wp-content/uploads/2022/07/Data-Sheet-4.pdf#page=3)의 Ø21 mm 원형 혼을 참고했다. 실물 규격은 다를 수 있다. **가정한 치수**는 원판 두께 1.70 mm, 허브 Ø8 mm, 구멍 간격 15.20 mm, 구멍 두 개를 잇는 선과 중심의 거리 3.80 mm다. 어댑터 밑면의 조립 높이는 차량 좌표로 48.41 mm다.
+[MG996R 구성품](https://www.rotorama.com/assets/docs/1df44e2667bda4fdad929e5e94711454/47748-1/mg996r-manual-en.pdf#page=3), [MG995 계열 도면](https://electra.store/wp-content/uploads/2022/07/Data-Sheet-4.pdf#page=3)과 [구매처 사진](https://www.devicemart.co.kr/goods/view?no=1313388)을 참고했다. **추정치**는 원판 Ø21 × 1.70 mm, 허브 Ø8 mm, 각 묶음의 가운데 구멍 반경 7.35 mm와 묶음 내 간격 3.40 mm다. 동봉품마다 다를 수 있다.
 
-1. 중립을 잡고 전원을 끈다. 상부 보드와 배선을 비켜 두고 기존 푸시로드와 혼을 분리한다. 원판과 어댑터를 먼저 포개 허브와 구멍 두 개가 동시에 맞는지 본다. 두 구멍은 중심에서 링크 핀 반대편에 있다. 어긋나면 억지로 조이지 않는다.
-2. 서보에서 분리한 원판의 **일치하는 기존 구멍**만 필요할 때 Ø2.1 mm로 넓힌다. 어댑터 위에서 M2×6을 넣고 원판 밑에서 너트의 한 평면을 중심축 쪽으로 맞춰 미리 조인다. 너트를 돌려 놓으면 서보 윗턱에 닿을 수 있다. 평면을 맞춘 CAD 여유도 최소 0.20 mm다.
+1. 서보를 중립에 놓고 전원을 끈다. 원판을 위에서 보고 푸시로드 핀을 6시 쪽으로 둔다. 위 묶음의 가운데와 좌우 묶음의 맨 아래 구멍을 쓴다. 아래 두 곳의 중심 거리는 14.70 mm, 위에서 각 아래 구멍까지는 13.02 mm다. 어댑터를 포개 세 중심과 허브가 함께 맞는지 먼저 확인한다. 맞지 않으면 가공하지 않는다.
+2. 서보에서 분리한 원판의 **일치하는 기존 구멍 세 곳**에 나사가 통과하지 않을 때만 Ø1.75 mm로 넓힌다. 어댑터의 Ø1.96 mm 구멍에 위에서 나사를 넣는다. 원판 아래에서 너트의 평평한 면을 축 쪽으로 맞춰 세 곳을 번갈아 조인다. 원판이 휘거나 나사 끝이 너트 밖으로 나오면 장착을 중단한다.
 3. 원형 혼과 어댑터를 함께 축에 끼우고 **동봉 중심 나사**로 고정한다. 중심 나사는 원판에 직접 닿아야 한다. 원판과 어댑터가 흔들리거나 나사가 먼저 바닥에 닿으면 사용하지 않는다.
 4. 푸시로드의 v3 글자가 위로 오게 두고 얕은 쪽을 어댑터에, 깊은 쪽을 타이로드에 끼운다. 손으로 천천히 움직여 간섭과 복귀를 확인한다. 동봉 혼의 중립이 달라질 수 있으므로 직진과 양쪽 끝을 다시 맞춘다.
 
-CAD에서 안쪽 앞바퀴 −50°~+50°를 0.5° 간격으로 검사했다. 푸시로드와 추가 나사 머리 사이는 최소 0.54 mm다. 실물 체결력과 마모 수명은 측정 전이다.
+CAD에서 안쪽 앞바퀴 −50°~+50°를 0.5° 간격으로 검사했다. 푸시로드와 추가 나사 머리 사이는 최소 0.59 mm, 너트와 서보 윗면 사이는 최소 0.31 mm다. 실물 체결력과 마모 수명은 측정 전이다.
 
-**교체용 두 부품 한 판** · [P1S 편집용](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.46/RC-Horn-v6-Push-v3-P1S.3mf) · [P1S 슬라이스](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.46/RC-Horn-v6-Push-v3-P1S.gcode.3mf) · [P2S 편집용](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.46/RC-Horn-v6-Push-v3-P2S.3mf) · [P2S 슬라이스](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.46/RC-Horn-v6-Push-v3-P2S.gcode.3mf)
+**어댑터 v7 단품** · [P1S 편집용](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.47/RC-Adapter-v7-P1S.3mf) · [P1S 슬라이스](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.47/RC-Adapter-v7-P1S.gcode.3mf) · [P2S 편집용](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.47/RC-Adapter-v7-P2S.3mf) · [P2S 슬라이스](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.47/RC-Adapter-v7-P2S.gcode.3mf)
+
+**교체용 두 부품 한 판** · [P1S 편집용](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.47/RC-Horn-v7-Push-v3-P1S.3mf) · [P1S 슬라이스](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.47/RC-Horn-v7-Push-v3-P1S.gcode.3mf) · [P2S 편집용](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.47/RC-Horn-v7-Push-v3-P2S.3mf) · [P2S 슬라이스](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.47/RC-Horn-v7-Push-v3-P2S.gcode.3mf)
 
 **[배터리 수납부와 카메라 통로](cover/RC-Camera-Clearance.png)** · 섀시 v10의 배터리 안쪽 폭은 47.90 → 49.90 mm다. 폭 47 mm 팩을 가운데 놓으면 양쪽에 1.45 mm씩 남는다. 다리 벽 두께는 2.55 mm를 유지했고 XT60 고리도 벽과 함께 1 mm 이동했다. 고리 중심은 왼쪽 끝에서 10 mm다.
 
@@ -29,9 +31,9 @@ CAD에서 안쪽 앞바퀴 −50°~+50°를 0.5° 간격으로 검사했다. 푸
 
 **[섀시 v10 서보 옆 끼움](cover/RC-Servo-Wire.png)** · MG996R 아래에서 나오는 선이 옆으로 지나가도록 오른쪽 받침의 뒤쪽을 열었다. 바닥을 2.15 mm 낮춰 새 통로의 높이는 8.90 mm, 바깥쪽 보강대 폭은 6 mm다. 기존 나사 구멍과 장착 높이는 유지했다.
 
-[서보 조립 영상](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.46/RC-BISON-43-Servo.mp4) · 타이로드를 달기 전에 시작한다. 오른쪽 지지대 밑의 서포트를 바깥쪽으로 모두 제거한다. 선을 오른쪽으로 빼고 낮아진 바닥에서 서보 밑면을 약 0.7 mm 띄운 채 차체 중앙에서 앞바퀴 쪽으로 수평으로 민다. 너무 높이 들면 나사 받침 아래에 선이 닿는다. 나사 구멍이 맞으면 선을 바깥으로 정리하고 서보를 안착시킨다. CAD에서 선 뿌리 5.65 × 5.10 mm를 가정해 15.3 mm 이동을 확인했다. 실물 전선 치수와 조립감은 확인 전이다.
+[서보 조립 영상](https://github.com/IRCVLab/ventuno-q-rc-car/releases/download/rc-v1.0.47/RC-BISON-43-Servo.mp4) · 타이로드를 달기 전에 시작한다. 오른쪽 지지대 밑의 서포트를 바깥쪽으로 모두 제거한다. 선을 오른쪽으로 빼고 낮아진 바닥에서 서보 밑면을 약 0.7 mm 띄운 채 차체 중앙에서 앞바퀴 쪽으로 수평으로 민다. 너무 높이 들면 나사 받침 아래에 선이 닿는다. 나사 구멍이 맞으면 선을 바깥으로 정리하고 서보를 안착시킨다. CAD에서 선 뿌리 5.65 × 5.10 mm를 가정해 15.3 mm 이동을 확인했다. 실물 전선 치수와 조립감은 확인 전이다.
 
-**[너클 v4](cover/RC-Steering-Snap.png)** · 타이로드 v3와 만나는 좌우 핀을 변경했다. 푸시로드 v3와 서보 혼 v6를 쓴다. [커버 v8](cover/RC-Bison-Locks.png)은 뒤 고리 입구 양옆을 1.20 mm, 위를 0.80 mm 모따기했다. 앞쪽은 폭 48 mm 전체에서 범퍼 내벽부터 잠금부 직전까지 높이 14.72 mm, 깊이 7.80 mm의 연속 경사다. 입구 수평턱을 없애고 끝에는 기존 역경사 잠금면을 남겼다.
+**[너클 v4](cover/RC-Steering-Snap.png)** · 타이로드 v3와 만나는 좌우 핀을 변경했다. 푸시로드 v3와 서보 혼 v7를 쓴다. [커버 v8](cover/RC-Bison-Locks.png)은 뒤 고리 입구 양옆을 1.20 mm, 위를 0.80 mm 모따기했다. 앞쪽은 폭 48 mm 전체에서 범퍼 내벽부터 잠금부 직전까지 높이 14.72 mm, 깊이 7.80 mm의 연속 경사다. 입구 수평턱을 없애고 끝에는 기존 역경사 잠금면을 남겼다.
 
 | 너클 한쪽 | v3 | v4 |
 |---|---:|---:|
@@ -49,7 +51,7 @@ P1S와 P2S의 본체 한 판, 조향 5개, 너클 교체용 판에 각각 차단
 
 [왼쪽 전원선 고리 위치와 3D 배선 비교](cover/RC-Bison-Compare.png) · [부품별 파일 대조](part-versions.json) · [조향 스토퍼 단면](steering/steering-stop-sections.png)
 
-섀시 기둥은 v10, 커버 뒤판 안쪽은 v8, 좌우 너클은 v4, 타이로드는 v3, 서보 혼은 v6, 푸시로드는 v3로 각인했다. 조립 참조 ID 안의 v1 또는 v2는 고정 식별자다. 출력용 파일과 각인으로 판본을 확인한다.
+섀시 기둥은 v10, 커버 뒤판 안쪽은 v8, 좌우 너클은 v4, 타이로드는 v3, 서보 혼은 v7, 푸시로드는 v3로 각인했다. 조립 참조 ID 안의 v1 또는 v2는 고정 식별자다. 출력용 파일과 각인으로 판본을 확인한다.
 
 <!-- rc-parts -->
 ## 부품별 버전
@@ -63,7 +65,7 @@ P1S와 P2S의 본체 한 판, 조향 5개, 너클 교체용 판에 각각 차단
 | 오른쪽 너클 | **v4** | [STEP](print/STEP/Knuckle_R_730_v4.stp) · [STL](print/STL/Knuckle_R_730_v4.stl) |
 | 타이로드 | **v3** | [STEP](print/STEP/Tie_Rod_Turn50_v3.stp) · [STL](print/STL/Tie_Rod_Turn50_v3.stl) |
 | 푸시로드 | **v3** | [STEP](print/STEP/Pushrod_Mirror_662_v3.stp) · [STL](print/STL/Pushrod_Mirror_662_v3.stl) |
-| 서보 혼 | **v6** | [STEP](print/STEP/MG996R_25T_Turn50_v6.stp) · [STL](print/STL/MG996R_25T_Turn50_v6.stl) |
+| 서보 혼 | **v7** | [STEP](print/STEP/MG996R_25T_Turn50_v7.stp) · [STL](print/STL/MG996R_25T_Turn50_v7.stl) |
 | 커버 | **v8** | [STEP](print/STEP/RC_Bison_Pickup_v8.stp) · [STL](print/STL/RC_Bison_Pickup_v8.stl) |
 | 왼쪽 옆창 | **v1** | [STEP](print/STEP/RC_Bison_Glass_L_v1.stp) · [STL](print/STL/RC_Bison_Glass_L_v1.stl) |
 | 오른쪽 옆창 | **v1** | [STEP](print/STEP/RC_Bison_Glass_R_v1.stp) · [STL](print/STL/RC_Bison_Glass_R_v1.stl) |
@@ -97,9 +99,9 @@ ZIP을 전부 푼 뒤 [외장 포함 조립품](catia/RC_MG996R_v1_Bison50.CATPr
 
 | 플레이트 | P1S | P2S |
 | --- | --- | --- |
-| **본체와 조향 5개 한 판** | [편집용 3MF](print/3MF/P1S/RC_IMX219_Complete_P1S_chassisv10-leftv4-rightv4-tiev3-pushv3-hornv6.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Complete_P1S_chassisv10-leftv4-rightv4-tiev3-pushv3-hornv6.gcode.3mf) · 272.90 g · 10시간 5분 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Complete_P2S_chassisv10-leftv4-rightv4-tiev3-pushv3-hornv6.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Complete_P2S_chassisv10-leftv4-rightv4-tiev3-pushv3-hornv6.gcode.3mf) · 272.80 g · 10시간 13분 |
+| **본체와 조향 5개 한 판** | [편집용 3MF](print/3MF/P1S/RC_IMX219_Complete_P1S_chassisv10-leftv4-rightv4-tiev3-pushv3-hornv7.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Complete_P1S_chassisv10-leftv4-rightv4-tiev3-pushv3-hornv7.gcode.3mf) · 273.17 g · 10시간 6분 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Complete_P2S_chassisv10-leftv4-rightv4-tiev3-pushv3-hornv7.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Complete_P2S_chassisv10-leftv4-rightv4-tiev3-pushv3-hornv7.gcode.3mf) · 273.07 g · 10시간 13분 40초 |
 | 본체 1개 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Chassis_P1S_v10.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Chassis_P1S_v10.gcode.3mf) · 252.93 g · 9시간 15분 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Chassis_P2S_v10.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Chassis_P2S_v10.gcode.3mf) · 252.83 g · 9시간 21분 |
-| 조향 5개 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Steering_P1S_leftv4-rightv4-tiev3-pushv3-hornv6.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Steering_P1S_leftv4-rightv4-tiev3-pushv3-hornv6.gcode.3mf) · 20.06 g · 58분 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Steering_P2S_leftv4-rightv4-tiev3-pushv3-hornv6.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Steering_P2S_leftv4-rightv4-tiev3-pushv3-hornv6.gcode.3mf) · 19.97 g · 1시간 |
+| 조향 5개 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Steering_P1S_leftv4-rightv4-tiev3-pushv3-hornv7.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Steering_P1S_leftv4-rightv4-tiev3-pushv3-hornv7.gcode.3mf) · 20.33 g · 59분 16초 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Steering_P2S_leftv4-rightv4-tiev3-pushv3-hornv7.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Steering_P2S_leftv4-rightv4-tiev3-pushv3-hornv7.gcode.3mf) · 20.24 g · 1시간 40초 |
 | 좌우 너클 교체용 | [편집용 3MF](print/3MF/P1S/RC_IMX219_Knuckles_P1S_v4.3mf) · [슬라이스 3MF](print/GCODE/P1S/RC_IMX219_Knuckles_P1S_v4.gcode.3mf) · 7.80 g · 0시간 31분 | [편집용 3MF](print/3MF/P2S/RC_IMX219_Knuckles_P2S_v4.3mf) · [슬라이스 3MF](print/GCODE/P2S/RC_IMX219_Knuckles_P2S_v4.gcode.3mf) · 7.71 g · 0시간 33분 |
 
 P1S와 P2S 모두 Generic PLA, Ø0.4 mm 노즐, 0.20 mm Standard, Textured PEI 55°C 및 자동 서포트를 사용했다. 부품별 벽 보강과 필요한 면의 서포트 표시를 유지했다. 기본 베드 55°C에서 Bambu Studio의 베드 온도 경고가 표시된다. 장비와 소재가 다르면 편집용 3MF에서 다시 슬라이스한다.
